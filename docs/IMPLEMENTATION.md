@@ -115,6 +115,36 @@ native output boundary, a `0.216575 s` / `1.3786%` reduction. See the raw
 result in [`results/`](../results/pika_flex_modal_speedkit_v039_dense_int8_native_int8_convrot_comfystreamer_704x704.json)
 and the detailed table in [`RESULTS.md`](RESULTS.md).
 
+The selected output contract and direct `SaveVideo` comparison are recorded in
+[`BEST_CONFIG.md`](BEST_CONFIG.md). The selected benchmark is a warm,
+repeated-input result: ComfyUI caches conditioning across requests that reuse
+the same first-frame image and prompt.
+
+## Opt-in end-to-end profiler boundary
+
+The isolated Modal benchmark worker installs
+[`integration/nodes/pika_flex_streaming/profiler.py`](../integration/nodes/pika_flex_streaming/profiler.py)
+only under `PIKA_PROFILE_WORKER=1`. The hooks wrap the pinned ComfyUI 0.39
+prompt executor, node executor, text encoder, video VAE encoder and H3 model
+forward. Each ordinary request checks one `extra_data` flag and runs without
+a trace; exactly one `--profile-e2e` request collects CPU and CUDA activities
+after five ordinary warmups. That option requires the selected dense/native
+INT8/streaming graph and fails unless all required ranges and six transformer
+forwards appear.
+
+The runner copies the identical input bytes to a unique ComfyUI input filename
+before the diagnostic request. This invalidates the conditioning node cache
+while retaining warmed model weights and the original pixels. The full
+Chrome trace and small summary are copied to the existing `h3-weights` Modal
+Volume; the ordinary JSON result includes the labeled ranges and the stream
+report. Background NVENC timing comes from ComfyStreamerH3 because it is
+outside the PyTorch worker thread. See [`E2E_PROFILE_2026-12-02.md`](E2E_PROFILE_2026-12-02.md)
+for the exact stage numbers, profiler overhead and trace retrieval command.
+
+Tradeoff: these opt-in wrappers follow exact, pinned ComfyUI method
+signatures. They are benchmark instrumentation, not part of the production
+worker, and must be reviewed if the ComfyUI version changes.
+
 ## RowChunk and Rapid-H3 candidate integration
 
 `integration/pika_flex_workflow.py` already contains the two requested

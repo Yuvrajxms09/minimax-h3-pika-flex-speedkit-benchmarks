@@ -1,10 +1,14 @@
 # SpeedKit + H3 video VAE A/B, 2026-12-01
 
+**Historical VAE comparison.** The later ComfyStreamerH3 output-path A/B
+selected the same dense/native INT8 model stack with streaming output at
+15.493 s median. See [the current best configuration](BEST_CONFIG.md).
+
 ## Decision
 
 The fastest measured Pika Flex candidate at 704×704 is SpeedKit dense INT8 plus ComfyUI's native 36-block INT8 ConvRot video VAE: **15.709 s median end to end**, 2.696 s / 14.65% below the 18.406 s Sage baseline, or 17.16% faster by ratio. **Select native INT8 ConvRot for the next SpeedKit optimization and quality qualification.**
 
-The second-best measured candidate is SpeedKit's fused Sage-preserving path
+Within this VAE comparison, the second candidate is SpeedKit's fused Sage-preserving path
 plus the same native INT8 ConvRot video VAE: **16.590 s median end to end**,
 1.816 s / 9.87% below the Sage baseline, or 10.95% faster by ratio. This is
 the fastest measured configuration that keeps SageAttention. Keep the FP16

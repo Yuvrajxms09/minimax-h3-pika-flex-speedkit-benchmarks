@@ -1,6 +1,11 @@
 # Benchmark results
 
-Run date: 2026-12-01 (Asia/Kolkata).
+Benchmark dates: 2026-12-01; best-configuration PyTorch profile: 2026-12-02
+(Asia/Kolkata).
+
+The exact selected contract and direct output-path evidence are in
+[`BEST_CONFIG.md`](BEST_CONFIG.md). The profiler breakdown and its different
+timing boundary are in [`E2E_PROFILE_2026-12-02.md`](E2E_PROFILE_2026-12-02.md).
 
 For the repository-level evidence assessment and remaining optimization plan, see [`REPOSITORY_ASSESSMENT.md`](REPOSITORY_ASSESSMENT.md). This results file records measured runs; it does not promote alternate repository recipes into production.
 
@@ -87,15 +92,16 @@ just denoising time.
 | ---: | --- | ---: | ---: | ---: | --- |
 | 1 | **SpeedKit dense INT8 + native INT8 ConvRot VAE + ComfyStreamerH3 output** | **15.492775 s** | **2.912973 s lower / 15.83% lower latency** | **18.80% faster by ratio** | Fastest measured complete output path; dense attention remains experimental |
 | 2 | **SpeedKit dense INT8 + native INT8 ConvRot VAE + native `SaveVideo`** | **15.709350 s** | **2.696398 s lower / 14.65% lower latency** | **17.16% faster by ratio** | Direct output-path control |
-| 3 | **SpeedKit fused kernels + SageAttention + native INT8 ConvRot VAE** | **16.589912 s** | **1.815836 s lower / 9.87% lower latency** | **10.95% faster by ratio** | Fastest measured Sage-preserving configuration |
+| 3 | SpeedKit dense INT8 + PyOpt INT8 decoder + native output | 16.084645 s | 2.321103 s lower / 12.61% lower latency | 14.43% faster by ratio | Rejected: slower and farther from FP16 output than native INT8 VAE on the compared seed |
+| 4 | **SpeedKit fused kernels + SageAttention + native INT8 ConvRot VAE** | **16.589912 s** | **1.815836 s lower / 9.87% lower latency** | **10.95% faster by ratio** | Fastest measured Sage-preserving configuration |
 
 The first-ranked arm changes attention, video VAE and output path relative to
 the baseline. It is the fastest measured candidate, not an unconditional
-production decision. The third-ranked arm keeps SageAttention and adds the
+production decision. The fourth-ranked arm keeps SageAttention and adds the
 native INT8 ConvRot VAE on top of SpeedKit's Sage-preserving fused path; it is
 the relevant Sage-preserving performance result.
 
-The third-ranked Sage/native-INT8 run used warmups of `64.253, 20.723,
+The fourth-ranked Sage/native-INT8 run used warmups of `64.253, 20.723,
 16.435, 16.379, 16.422 s` and measured requests of `16.450, 16.590, 16.593,
 16.490, 16.737 s`. Its ComfyUI internal median was `16.12 s`. The native VAE
 guard logged `144/144 INT8 ConvRot decoder linears across 36 blocks` during
@@ -113,14 +119,16 @@ the attention and VAE changes and should not be described as a VAE-only gain.
 All ranked arms used CUDA 13.0, ComfyUI 0.39.0, Comfy-Kitchen 0.2.36,
 RTX PRO 6000/SM120, 704×704, 124 frames at 24 FPS, six LCM forwards, the
 fixed Pika Flex LoRA at strength 1.0, no offload and no Sol or sparse
-attention. Native INT8 video and audio/output quality still require broader
-representative-input qualification before either arm replaces the current
-FP16 VAE production path.
+attention. The selected native INT8 video VAE and streaming output still
+require broader representative-input quality qualification. The PyOpt arm
+remains a rejected VAE candidate. SageAttention and FP16 VAE remain the
+production defaults.
 
 Raw ranked results:
 
 - [`SpeedKit dense INT8 + native INT8 VAE + ComfyStreamerH3 output`](../results/pika_flex_modal_speedkit_v039_dense_int8_native_int8_convrot_comfystreamer_704x704.json)
 - [`SpeedKit dense INT8 + native INT8 VAE`](../results/pika_flex_modal_speedkit_v039_dense_int8_native_int8_convrot_704x704.json)
+- [`SpeedKit dense INT8 + PyOpt INT8 decoder`](../results/pika_flex_modal_speedkit_v039_dense_int8_pyopt_int8_decoder_704x704.json)
 - [`SpeedKit fused + Sage + native INT8 VAE`](../results/pika_flex_modal_speedkit_v039_sage_native_int8_convrot_704x704.json)
 - [`Sage baseline`](../results/pika_flex_modal_sage_cuda13_v039_704_square_5warm.json)
 
@@ -141,8 +149,11 @@ encoded through H.264 NVENC while later decode work continues.
 
 The first warmup includes model initialization and kernel compilation; it is
 not included in the measured median. The five measured runs had a 15.381–15.535
-second range and a 15.473 second mean. This is a modest but real improvement
-over the native `SaveVideo` reference for this workload, not a DiT speedup:
+second range and a 15.473 second mean. The observed improvement over native
+`SaveVideo` is modest: matching-seed deltas were `+0.173, -0.002, +0.381,
++0.200, +0.283 s` (native minus streaming), so four of five favored
+streaming and one was effectively tied. This is an output-path result, not a
+DiT speedup:
 ComfyStreamerH3 targets temporal VAE output, color packing, host staging and
 video encoding, while the six DiT forwards remain SpeedKit dense INT8.
 

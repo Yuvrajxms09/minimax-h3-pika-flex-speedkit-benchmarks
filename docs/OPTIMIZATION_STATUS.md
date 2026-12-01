@@ -1,6 +1,6 @@
 # Pika Flex optimization status
 
-Status: 2026-12-01. This is the handoff document for the fixed MiniMax H3 Pika Flex I2V workflow.
+Status: 2026-12-02. This is the handoff document for the fixed MiniMax H3 Pika Flex I2V workflow.
 
 ## Selected best measured configuration
 
@@ -25,16 +25,22 @@ The optional upstream audio side-thread is disabled explicitly on ComfyUI 0.39
 because it races the global model cache; audio remains on the serial ComfyUI
 node.
 
+The [best-configuration record](BEST_CONFIG.md) contains the exact source and
+weight revisions, graph hash, six sigmas, five paired-seed timing arrays,
+runtime evidence, reproduction command and measurement limitations.
+
 This is the best measured candidate, not yet the unconditional production default. The measured arm uses SpeedKit dense INT8 attention, while the production attention contract remains SageAttention. Native INT8 video VAE still needs broader visual, temporal and audio qualification before replacing the FP16 VAE in production.
 
 The [PyTorch end-to-end profile](E2E_PROFILE_2026-12-02.md) of this exact
 candidate recorded six transformer forwards (11.386 s CUDA range total),
-video VAE decode (2.678 s), text encoding (0.718 s), first-frame VAE encode
-(0.126 s), audio VAE decode (0.112 s), and overlapping NVENC compression
-(2.932 s). The profile forced the same image bytes through fresh conditioning;
+temporal VAE decode and stream handoff (2.678 s), text encoding (0.718 s),
+first-frame VAE encode (0.126 s), audio VAE decode (0.112 s), and an
+overlapping streaming encoder session (2.932 s, including producer wait).
+The session value is not isolated NVENC compute time. The profile forced the
+same image bytes through fresh conditioning;
 its instrumented wall time is not comparable to the unprofiled median.
 
-The second-best measured complete stack is **SpeedKit fused kernels +
+The fastest Sage-preserving measured stack is **SpeedKit fused kernels +
 SageAttention + native INT8 ConvRot video VAE**, at **16.590 s median**.
 It is the fastest measured configuration that preserves the production Sage
 attention contract. It is **1.816 s / 9.87% lower latency** than the
@@ -81,8 +87,8 @@ All rows below are complete request wall times after five warmups, with five mea
 | Same-image control: SpeedKit dense INT8 + native FP16 VAE | 17.311 s | Direct control for the VAE A/B |
 | **Selected: SpeedKit dense INT8 + native INT8 ConvRot VAE** | **15.709 s** | **9.25% faster than the same-image FP16 control** |
 | **Selected stack + ComfyStreamerH3 output** | **15.493 s** | **1.38% faster than the 15.709 s native-output reference** |
-| **SpeedKit fused path + SageAttention + native INT8 ConvRot VAE** | **16.590 s** | **9.87% lower than Sage baseline; 10.95% faster by ratio** |
 | SpeedKit dense INT8 + PyOpt INT8 decoder | 16.085 s | 7.09% faster than the same-image FP16 control; not selected |
+| **SpeedKit fused path + SageAttention + native INT8 ConvRot VAE** | **16.590 s** | **9.87% lower than Sage baseline; 10.95% faster by ratio** |
 
 The selected native INT8 arm saves 1.602 s against its direct FP16 VAE control. Relative to the earlier Sage baseline, it is 14.65% lower wall time, or 2.696 s faster, but that comparison changes both the attention backend and the video VAE. The direct 9.25% figure isolates the native VAE change within the later dense SpeedKit image.
 
@@ -95,7 +101,11 @@ The ranking is therefore:
    attention, VAE and output. Dense INT8 attention remains quality-gated.
 2. **SpeedKit dense INT8 + native INT8 ConvRot VAE + native `SaveVideo` —
    15.709 s median.** This is the direct output-path control.
-3. **SpeedKit fused kernels + SageAttention + native INT8 ConvRot VAE —
+3. **SpeedKit dense INT8 + PyOpt INT8 decoder + native output — 16.085 s
+   median.** This was faster than the Sage-preserving arm but slower than
+   native INT8 VAE and had materially worse visual agreement with the FP16
+   control on the compared seed. It was rejected as the VAE choice.
+4. **SpeedKit fused kernels + SageAttention + native INT8 ConvRot VAE —
    16.590 s median.** This is **1.816 s / 9.87% lower latency** than the same
    Sage baseline, or **10.95% faster by ratio**. It is the fastest measured
    Sage-preserving stack and the correct performance reference for the fixed
@@ -155,8 +165,8 @@ This is the fastest measured DiT attention choice in the fixed benchmark, but it
 
 SpeedKit's surrounding fusions work with SageAttention. With the native FP16
 VAE, the fused Sage path measured **18.151 s**. With the native INT8 ConvRot
-VAE added, it measured **16.590 s**, making it the second-best complete stack
-and the fastest measured Sage-preserving configuration. Sage remains the
+VAE added, it measured **16.590 s**, making it the fastest measured
+Sage-preserving configuration. Sage remains the
 production default because it is the fixed attention contract and avoids
 adopting the dense INT8 attention change without a quality decision.
 
