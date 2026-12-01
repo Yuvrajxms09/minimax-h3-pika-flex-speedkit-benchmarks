@@ -6,6 +6,10 @@ This repository contains the actual SpeedKit integration used for the ComfyUI 0.
 
 The full repository-by-repository optimization triage—including published evidence, realistic Pika E2E expectations, the fixed production constraints, excluded paths, and the remaining work queue—is in [`docs/REPOSITORY_ASSESSMENT.md`](docs/REPOSITORY_ASSESSMENT.md). Read it before treating any cloned repository's benchmark or workflow as applicable to production.
 
+The current plan beyond the 17.030 s SpeedKit result, including the RTX PRO
+6000 profiler interpretation and completed RowChunk stacking decision, is in
+[`docs/NEXT_SPEEDUP_ANALYSIS.md`](docs/NEXT_SPEEDUP_ANALYSIS.md).
+
 All qualification tests are hard-gated to CUDA 13.0, PyTorch `2.12.0+cu130`,
 Triton 3.7.0, ComfyUI 0.39.0 at the pinned commit, Comfy-Kitchen 0.2.36,
 SageAttention 2.2.0, and the RTX PRO 6000/SM120. The compatibility-port rule

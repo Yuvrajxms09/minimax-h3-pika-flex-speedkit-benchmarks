@@ -2,6 +2,9 @@
 
 Status: authoritative repository triage and optimization plan as of 2026-12-01.
 
+The current incremental plan beyond SpeedKit and the existing RTX PRO 6000
+stage breakdown are in [`NEXT_SPEEDUP_ANALYSIS.md`](NEXT_SPEEDUP_ANALYSIS.md).
+
 This document records what each checked-out H3 repository is useful for, what its published measurements actually prove, and what can realistically improve the fixed Pika Flex I2V workload. It is deliberately separate from the benchmark results: a repository claim is not an RTX PRO 6000 result, and a kernel result is not automatically a production recommendation.
 
 ## 1. Production contract
@@ -169,6 +172,7 @@ default; Rapid-H3 custom INT8 attention remains a separate explicit A/B path.
 
 RowChunk is attractive because its claimed mechanism is narrow: split large INT8 TensorWise GEMM row ranges so the backend selects a better kernel. It does not change attention semantics, LoRA weights, sigma schedule, or arithmetic. The 27% first-stage result is not transferable because it came from a different two-stage, low-resolution workload with a different token shape. The relevant acceptance test is whether the Pika graph logs a nonzero split count and improves the complete fixed-shape request without output drift.
 
+The RowChunk stacking decision is complete for the current SpeedKit build.
 RowChunk is not an extra optimization inside SpeedKit. It is a competing
 linear-dispatch implementation that may touch some of the same QKV and
 projection calls. SpeedKit already optimizes those surfaces with its own fused
@@ -248,17 +252,17 @@ Sparse attention, token pruning, Sol Attention, alternate sampling, alternate Lo
 
 ### P1: finish the production-compatible DiT candidates
 
-1. **Sage-preserving SpeedKit kernels.** The current 1.38% result is real but modest. Profile whether the remaining gap is attention, QKV/RoPE, FC2/gate, or non-DiT overhead. Tune SM120 launch geometry only after the hit report and output parity are stable.
+1. **SpeedKit incremental work.** The current best measured complete request is the dense INT8 arm at 17.030 s for 704×704; Sage-preserving SpeedKit is 18.151 s. Use the existing profiler records and the [current incremental plan](NEXT_SPEEDUP_ANALYSIS.md) to select a specific missing operation or output stage. A separate attention-quality decision remains before treating dense INT8 as production-ready.
 2. **Rapid-H3 Sage-preserving linears.** The first isolated 576×1024 run measured 22.666 s median with 250 `int8_rot` linears patched and Sage preserved. The remaining work is per-surface attribution and quality comparison against the native Sage graph; do not stack with RowChunk or SpeedKit.
 3. **RowChunk sweep.** Test 1024, 2048 and 4096 row thresholds. Require logged nonzero splits, stable output hashes where promised, and a complete E2E result. Disable it if the target token shape does not trigger useful splits. Do not stack it with SpeedKit or Rapid-H3 during qualification.
-4. **Reduce non-DiT overhead.** Measure text encoding, first-frame VAE encode, audio VAE, video VAE decode, CreateVideo/mux, and file I/O separately. Only then decide whether PyOpt or a launch/residency change matters to product latency.
+4. **Reduce non-DiT overhead.** The existing RTX PRO 6000 megakernel profiler already separates text encoding, DiT, video and audio decode for its own FastH3 recipe. Use those records to prioritize FP16 PyOpt and SpeedKit's output path, then measure the selected candidate on the fixed Pika graph. The external stage shares are not Pika timings.
 
 ### P2: qualify alternate attention, still without Sol
 
 1. **Dense INT8 attention.** The current 7.47% same-stack result is the best measured latency candidate, but it is a backend change. Run fixed-seed quality and temporal/audio checks before considering any deployment experiment.
 2. **Rapid-H3 INT8 attention.** The strict 576×1024 A/B measured 21.762 s median versus 22.666 s for the Sage-preserving Rapid arm (3.99% lower wall time), with 3,000 logged custom dispatches and no fallback. This remains performance-only evidence; compare visual/temporal/audio quality before any deployment consideration. Keep Sage as the default and report its kernel hits separately.
 3. **FlashAttention.** Use the strict H3 adapter only for the exact supported self-attention shape. A mask, unsupported sequence/layout, missing kernel, or execution error must be a hard failure—not a silent Sage, SDPA, or PyTorch fallback.
-4. **BSAI/Spark-H3.** Treat as algorithmic sparse attention, not a free kernel swap. It requires a quality decision because block selection can alter motion and temporal consistency.
+4. **BSAI/Spark-H3.** Excluded from the current work queue because it uses sparse attention, which this production contract rules out.
 
 ### P3: VAE and graph-boundary work
 
