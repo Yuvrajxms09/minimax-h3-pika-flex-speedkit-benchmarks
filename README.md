@@ -4,6 +4,8 @@ Private handoff repository for the fixed MiniMax H3 Pika Flex I2V workflow on an
 
 This repository contains the actual SpeedKit integration used for the ComfyUI 0.39 benchmark, the repeatable Modal and MagicHour harnesses, pinned compatibility data, and the raw JSON timing evidence. It does not contain model weights, API keys, compiled CUDA binaries, or production deployment credentials.
 
+The current handoff decision and complete tried/rejected optimization list are in [`docs/OPTIMIZATION_STATUS.md`](docs/OPTIMIZATION_STATUS.md). The selected best measured stack is native INT8 ConvRot video VAE on top of SpeedKit dense INT8.
+
 The full repository-by-repository optimization triage—including published evidence, realistic Pika E2E expectations, the fixed production constraints, excluded paths, and the remaining work queue—is in [`docs/REPOSITORY_ASSESSMENT.md`](docs/REPOSITORY_ASSESSMENT.md). Read it before treating any cloned repository's benchmark or workflow as applicable to production.
 
 The plan following the original 17.030 s SpeedKit result, including the RTX PRO

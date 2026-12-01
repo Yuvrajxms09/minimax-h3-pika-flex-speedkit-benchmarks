@@ -55,6 +55,34 @@ The Modal harness aborts if the report is incomplete, if SpeedKit emits failure/
 
 No CUDA graph capture, torch.compile, TensorRT, Sol Attention, alternate LoRA, or offloading was included in these runs.
 
+## Native INT8 ConvRot VAE arm
+
+`apply_speedkit_native_int8_vae` first applies the existing SpeedKit dense graph
+transform, then changes only the production video VAE loader to
+`minimax_h3_video_vae_int8_convrot.safetensors`. It routes both the first-frame
+I2V encoder and final video decoder through the same VAE and leaves the audio
+VAE, LoRA, sampler and six-step schedule unchanged.
+
+The checkpoint is downloaded to the existing Modal `h3-weights` volume with a
+pinned Hugging Face revision and `snapshot_download`; it is not committed to
+Git. CPU preflight checks the 36-block checkpoint layout. The in-graph
+`H3VAEInt8Guard` then verifies the loaded ComfyUI model contains 36 decoder
+blocks and all 144 QKV, attention-output, FFN-up and FFN-down linears as native
+INT8 ConvRot tensors with group size 256 and FP32 per-output-row scales. A
+failed guard aborts the request rather than allowing a dequantized or wrong
+VAE to be labeled optimized.
+
+The selected native INT8 arm measured 15.709 s median at 704×704, versus
+17.311 s for the same-image native FP16 control. This is the current best
+measured stack, not a claim that the native VAE has passed the final production
+quality gate. The measured output comparison and Hivemind evidence are in
+[`VAE_INT8_SPEEDKIT_AB_2026-12-01.md`](VAE_INT8_SPEEDKIT_AB_2026-12-01.md).
+
+PyOpt INT8 was implemented as a separate comparison arm. It uses a direct
+INT8 decoder loader configuration and a namespaced cache so it cannot reuse a
+different VAE runtime. Its result was slower and visually farther from the
+FP16 control on the compared seed, so it is not the selected path.
+
 ## RowChunk and Rapid-H3 candidate integration
 
 `integration/pika_flex_workflow.py` already contains the two requested

@@ -38,6 +38,44 @@ Raw files:
 
 All dense runs reported `attention_backend=dense_int8`; all Sage runs reported `attention_backend=sage`. All runs had complete 50-block hit reports, no SpeedKit failure/fallback lines, and no Sage fallback evidence.
 
+## Native INT8 ConvRot VAE A/B on SpeedKit
+
+The later VAE comparison uses the same isolated CUDA 13 / ComfyUI 0.39 image,
+same input and seed sequence, and the SpeedKit dense INT8 DiT path for every
+arm. It is the authoritative measurement for the selected best measured
+configuration. The native INT8 VAE is ComfyUI's matching 36-block ConvRot
+checkpoint and feeds both the first-frame encoder and final video decoder.
+
+| Video VAE arm | Warmup wall times (s) | Measured wall times (s) | Median | vs same-image FP16 |
+| --- | --- | --- | ---: | ---: |
+| Native FP16 control | 66.117, 21.324, 17.145, 17.172, 17.172 | 17.324, 17.240, 17.410, 17.311, 17.258 | 17.311 | — |
+| PyOpt INT8 decoder | 158.834, 20.176, 16.192, 16.542, 16.045 | 16.502, 16.056, 16.085, 16.469, 16.030 | 16.085 | 7.09% faster |
+| **Native INT8 ConvRot** | **61.988, 19.719, 15.534, 15.450, 15.626** | **15.555, 15.491, 15.916, 15.728, 15.709** | **15.709** | **9.25% faster** |
+
+Native INT8 is therefore the selected best measured VAE configuration on top
+of SpeedKit dense INT8. It is 7.76% faster than the earlier 17.030 s SpeedKit
+dense result, but that older result came from a separate image build; the
+17.311 s same-image FP16 control is the direct comparison. Relative to the
+18.406 s Sage baseline, the selected stack is 14.65% faster, but that figure
+changes both the attention backend and the video VAE.
+
+The native VAE guard verified all 144 decoder linears across 36 blocks as
+INT8 ConvRot with group size 256 and FP32 per-output-row scales. The selected
+run had complete SpeedKit hit reports and no fallback evidence. Quality and
+Hivemind context, including the mixed black-output reports from older or
+multistage setups, are recorded in [`OPTIMIZATION_STATUS.md`](OPTIMIZATION_STATUS.md)
+and [`VAE_INT8_SPEEDKIT_AB_2026-12-01.md`](VAE_INT8_SPEEDKIT_AB_2026-12-01.md).
+
+Raw files:
+
+- [`pika_flex_modal_speedkit_v039_dense_int8_native_fp16_control_704x704.json`](../results/pika_flex_modal_speedkit_v039_dense_int8_native_fp16_control_704x704.json)
+- [`pika_flex_modal_speedkit_v039_dense_int8_native_int8_convrot_704x704.json`](../results/pika_flex_modal_speedkit_v039_dense_int8_native_int8_convrot_704x704.json)
+- [`pika_flex_modal_speedkit_v039_dense_int8_pyopt_int8_decoder_704x704.json`](../results/pika_flex_modal_speedkit_v039_dense_int8_pyopt_int8_decoder_704x704.json)
+
+The dense attention backend remains an experimental A/B. SageAttention remains
+the production default until attention and native INT8 VAE quality are both
+approved.
+
 ## Isolated Rapid-H3 candidate A/B
 
 These runs use the same `576×1024`, 124-frame Pika Flex graph and the same

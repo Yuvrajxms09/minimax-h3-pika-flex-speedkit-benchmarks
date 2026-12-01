@@ -5,6 +5,10 @@ Status: authoritative repository triage and optimization plan as of 2026-12-01.
 The current incremental plan beyond SpeedKit and the existing RTX PRO 6000
 stage breakdown are in [`NEXT_SPEEDUP_ANALYSIS.md`](NEXT_SPEEDUP_ANALYSIS.md).
 
+The consolidated handoff, including exact timings, tried candidates, rejected
+stacking combinations and the current selected configuration, is in
+[`OPTIMIZATION_STATUS.md`](OPTIMIZATION_STATUS.md).
+
 This document records what each checked-out H3 repository is useful for, what its published measurements actually prove, and what can realistically improve the fixed Pika Flex I2V workload. It is deliberately separate from the benchmark results: a repository claim is not an RTX PRO 6000 result, and a kernel result is not automatically a production recommendation.
 
 ## 1. Production contract
@@ -21,7 +25,8 @@ Every comparison in this document is subordinate to the following fixed contract
 | Attention exclusion | Sol Attention is forbidden; it is lossy for this workflow and is not a production option |
 | Diffusion checkpoint | `minimax_h3_fl2va_pruned_int8_convrot.safetensors` |
 | Text encoder | `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` |
-| Video VAE | `minimax_h3_video_vae_fp16.safetensors` |
+| Video VAE production default | `minimax_h3_video_vae_fp16.safetensors` |
+| Best measured video VAE candidate | `minimax_h3_video_vae_int8_convrot.safetensors` |
 | Audio VAE | `minimax_h3_audio_vae_fp32.safetensors` |
 | LoRA | `minimax/pika_h3_flex_fl2va_v1_bf16.safetensors` |
 | LoRA strength | `1.0` |
@@ -103,6 +108,15 @@ The current same-stack RTX PRO 6000 measurement confirms the scale of the opport
 | SpeedKit fused kernels + Sage | 18.151 s |
 | SpeedKit fused kernels + dense INT8 attention | 17.030 s |
 
+The later same-image VAE A/B selected **SpeedKit dense INT8 plus the native
+36-block INT8 ConvRot video VAE** as the best measured stack: 15.709 s median
+versus 17.311 s for the same-image native FP16 control, a 9.25% reduction.
+Relative to the 18.406 s Sage baseline, it is 14.65% lower wall time, but that
+comparison changes both attention and video VAE. Sage remains the production
+attention default and FP16 remains the production VAE default until the
+broader quality gate passes. See [`RESULTS.md`](RESULTS.md) and
+[`OPTIMIZATION_STATUS.md`](OPTIMIZATION_STATUS.md).
+
 The dense INT8 arm is 7.47% below Sage on this workload. The Sage-preserving SpeedKit arm is 1.38% below the baseline. Both runs used CUDA 13, the same RTX PRO 6000 target, the same Pika Flex LoRA and six-step graph, five warmups, and five measured runs. This is the strongest direct evidence in this project; it does not authorize changing the production default because the dense arm replaces Sage and visual/temporal parity remains a separate gate.
 
 ## 3. Repository-by-repository assessment
@@ -112,9 +126,10 @@ The dense INT8 arm is 7.47% below Sage on this workload. The Sage-preserving Spe
 | Candidate | Repository evidence | What it targets | Realistic Pika E2E expectation | Disposition |
 | --- | --- | --- | ---: | --- |
 | Rapid-H3 fused SM120 linears | GB10 reports a 1.73× full-render result, but that number combines custom INT8 attention, different recipes, and VAE changes. Its profiler attributes 56% of each step to attention, 12% to pre-attention, and 31% to post-attention work. | Fused norm/modulation/quantization, QKV preparation, ConvRot INT8 GEMMs, SwiGLU and gated-residual epilogues; optional custom attention and VAE paths. | **5–15%** for the Sage-preserving linear/fusion subset. | High-value port/reference; qualify on SM120. Keep custom attention as A/B only. |
-| SpeedKit fused kernels | RTX 5090 measurements report 6.49% lower DiT time and 6.72% lower full-cycle time with the same INT8 VAE. Its public 13.19% result uses Larry/eight-step workflow assumptions. | SM120 ConvRot GEMMs, fused norm/modulation/quantization, QKV/RoPE preparation, dense INT8 attention, FC1/FC2/gate epilogues, optional VAE/output kernels. | **4–10%** for a compatible Pika port; the current direct result is 7.47% with dense INT8 attention and 1.38% with Sage preserved. | Strongest measured candidate. Dense path is A/B only; Sage-preserving path is the production-compatible direction. |
+| SpeedKit fused kernels | RTX 5090 measurements report 6.49% lower DiT time and 6.72% lower full-cycle time with the same INT8 VAE. Its public 13.19% result uses Larry/eight-step workflow assumptions. | SM120 ConvRot GEMMs, fused norm/modulation/quantization, QKV/RoPE preparation, dense INT8 attention, FC1/FC2/gate epilogues, optional VAE/output kernels. | **4–10%** for a compatible Pika port; direct measurements are 7.47% with dense INT8 attention and 1.38% with Sage preserved. | **Measured and selected as the DiT base.** Native INT8 ConvRot VAE on top of its dense arm is the current best measured complete stack. Dense attention remains A/B only. |
+| Native ComfyUI INT8 ConvRot VAE | Matching Comfy-Org 36-block MiniMax H3 VAE; CPU and in-graph structure checks passed. Same-image A/B: 17.311 s FP16 control → 15.709 s native INT8. | Native INT8 ConvRot QKV, attention-output, FFN-up and FFN-down decoder linears; FP16 encoder path. | **9.25% E2E** within the later dense SpeedKit image; bounded by VAE share. | **Selected best measured VAE candidate.** Broader video/audio quality qualification remains. |
 | INT8 RowChunk | GB10 result: 751.5 s → 674.6 s for a two-stage graph (10%); the first stage alone improved 315 s → 230 s (27%), while the second improved only about 4%. The repository reports bit-identical output. | Row-chunked INT8 TensorWise/ConvRot linear GEMMs, primarily QKV and large projection calls. | **0–10%, likely 2–8%** on this single-stage Pika graph. | Safest first isolated DiT experiment because it preserves Sage, LoRA, sampler, and arithmetic. Must verify nonzero splits on SM120. |
-| PyOpt FP16 VAE | The repository records roughly 12% decode improvement on an RTX PRO 5000 workload, but that is VAE-only. Its current summary reports separate best FP16/INT8 modes, not one combined E2E run. | PyTorch/Triton VAE fusions, tile batching, `torch.compile`, FP16 decoder path, optional INT8 encode/decode. | **1–3%** E2E for FP16 VAE work; more only if VAE dominates a different workload. | First VAE candidate. Start with FP16; keep INT8 behind reconstruction/quality gates. |
+| PyOpt FP16/INT8 VAE | Repository reports VAE-only improvements on another RTX PRO 5000 workload. Our PyOpt INT8 arm measured 16.085 s versus 17.311 s same-image FP16, slower than native INT8 and farther from FP16 on the compared output. | PyTorch/Triton VAE fusions, tile batching, compile path, FP16 decoder and optional runtime INT8 decoder. | **Measured: 7.09% E2E** for the tested INT8 decoder; native INT8 is 9.25% faster than the same control. | Implemented as a comparison arm; not selected. Its Torch 2.12/Triton 3.7 run did not enable the upstream Torch 2.11/Triton 3.6 `norm1_quant` specialization. |
 | PyOpt fixed-shape CUDA Graph | The graph boundary captures only a fixed video-VAE decoder tile. There is no repository evidence for a large standalone full-workflow gain. | CUDA Graph replay for the fixed decoder tile after compilation. | **Usually <1–3%** E2E. | Low-risk experiment after PyOpt FP16 works. It is not a DiT graph capture. |
 | TensorRT VAE | The strict same-tile comparison records PyOpt encode+decode at `23.420 s` versus TensorRT at `26.237 s`; TensorRT was slower overall and particularly slower on encode. | TensorRT encoder and decoder engines for the video VAE only. It does not replace the H3 transformer or attention. | **0% or a regression until a new RTX PRO 6000-specific build proves otherwise.** | Qualification-only. Requires real encoder and decoder ONNX inputs, fixed-profile engine builds, deserialization, and reconstruction tests. |
 | FlashAttention | Rapid-H3 H3 attention data shows FlashAttention slower than its optimized Sage-style INT8 variants at long H3 sequence lengths. Generic FlashAttention numbers do not establish an H3 win. | Alternate dense attention kernel. | **Uncertain; currently more likely neutral or regressive.** | Strict Sage A/B only. No masks or unsupported H3 shapes may silently fall back. |
@@ -252,23 +267,25 @@ Sparse attention, token pruning, Sol Attention, alternate sampling, alternate Lo
 
 ### P1: finish the production-compatible DiT candidates
 
-1. **SpeedKit incremental work.** The current best measured complete request is the dense INT8 arm at 17.030 s for 704×704; Sage-preserving SpeedKit is 18.151 s. Use the existing profiler records and the [current incremental plan](NEXT_SPEEDUP_ANALYSIS.md) to select a specific missing operation or output stage. A separate attention-quality decision remains before treating dense INT8 as production-ready.
+1. **SpeedKit and native INT8 VAE quality gate.** The current best measured complete request is 15.709 s at 704×704 with native INT8 ConvRot VAE on SpeedKit dense INT8. The direct same-image FP16 VAE control is 17.311 s. A separate attention-quality decision and broader VAE video/audio quality gate remain before treating the full stack as production-ready.
 2. **Rapid-H3 Sage-preserving linears.** The first isolated 576×1024 run measured 22.666 s median with 250 `int8_rot` linears patched and Sage preserved. The remaining work is per-surface attribution and quality comparison against the native Sage graph; do not stack with RowChunk or SpeedKit.
 3. **RowChunk sweep.** Test 1024, 2048 and 4096 row thresholds. Require logged nonzero splits, stable output hashes where promised, and a complete E2E result. Disable it if the target token shape does not trigger useful splits. Do not stack it with SpeedKit or Rapid-H3 during qualification.
 4. **Reduce non-DiT overhead.** The existing RTX PRO 6000 megakernel profiler already separates text encoding, DiT, video and audio decode for its own FastH3 recipe. Use those records to prioritize FP16 PyOpt and SpeedKit's output path, then measure the selected candidate on the fixed Pika graph. The external stage shares are not Pika timings.
 
 ### P2: qualify alternate attention, still without Sol
 
-1. **Dense INT8 attention.** The current 7.47% same-stack result is the best measured latency candidate, but it is a backend change. Run fixed-seed quality and temporal/audio checks before considering any deployment experiment.
+1. **Dense INT8 attention.** It is part of the current 15.709 s best measured stack and remains a backend change. Run fixed-seed quality and temporal/audio checks before considering any deployment experiment. Sage remains the default.
 2. **Rapid-H3 INT8 attention.** The strict 576×1024 A/B measured 21.762 s median versus 22.666 s for the Sage-preserving Rapid arm (3.99% lower wall time), with 3,000 logged custom dispatches and no fallback. This remains performance-only evidence; compare visual/temporal/audio quality before any deployment consideration. Keep Sage as the default and report its kernel hits separately.
 3. **FlashAttention.** Use the strict H3 adapter only for the exact supported self-attention shape. A mask, unsupported sequence/layout, missing kernel, or execution error must be a hard failure—not a silent Sage, SDPA, or PyTorch fallback.
 4. **BSAI/Spark-H3.** Excluded from the current work queue because it uses sparse attention, which this production contract rules out.
 
 ### P3: VAE and graph-boundary work
 
-1. **PyOpt FP16 VAE.** Build its compatible CUDA 13 image and stage the external FL2VA model-code bundle. Measure encoder and decoder separately, then E2E.
-2. **Fixed-shape CUDA Graph.** Capture only after PyOpt's compiled decoder is warm. Report compile/capture/replay separately; any capture or shape failure must abort the requested variant.
-3. **TensorRT VAE.** Obtain or produce the exact encoder and decoder ONNX files, build Linux/SM120 fixed-profile engines, and compare against PyOpt FP16 on the actual card. Do not assume TensorRT wins because it is TensorRT.
+1. **Native INT8 ConvRot VAE quality and stability.** Repeat across representative faces, motion, dark scenes, fine textures and audio with the fixed Pika graph. Check for black frames, temporal drift and audio corruption. The first A/B passed valid-output and structure checks, but one input is not enough.
+2. **Native VAE fusion work inspired by megakernel.** Target the matching 36-block ComfyUI VAE and preserve its tensor layout and arithmetic contract. The existing 26-block FastVideo decoder is not reusable as a drop-in.
+3. **Precision-preserving output path.** Measure SpeedKit's optional RGB8, pinned-transfer and bounded-export path separately. Preserve color, frame order, audio synchronization and file completion.
+4. **Fixed-shape CUDA Graph.** Capture only a proven fixed decoder tile after the native/PyOpt path is independently qualified. Report compile, capture and replay separately; any shape failure must abort the requested variant.
+5. **TensorRT VAE.** Obtain or produce exact encoder and decoder ONNX files, build Linux/SM120 fixed-profile engines and compare against the native INT8 and FP16 paths. Do not assume TensorRT wins because it is TensorRT.
 
 ### P4: architectural work
 
