@@ -1,0 +1,98 @@
+# MiniMax H3 Pika Flex · SpeedKit and MagicHour benchmarks
+
+Private handoff repository for the fixed MiniMax H3 Pika Flex I2V workflow on an RTX PRO 6000 Blackwell (SM120).
+
+This repository contains the actual SpeedKit integration used for the ComfyUI 0.39 benchmark, the repeatable Modal and MagicHour harnesses, pinned compatibility data, and the raw JSON timing evidence. It does not contain model weights, API keys, compiled CUDA binaries, or production deployment credentials.
+
+## Fixed production contract
+
+- GPU: RTX PRO 6000 Blackwell, compute capability 12.0.
+- CUDA: 13.0; PyTorch `2.12.0+cu130`; Triton 3.7.0.
+- Workflow: Pika Flex MiniMax H3 I2V, 6 LCM steps, 124 frames at 24 FPS.
+- LoRA: `minimax/pika_h3_flex_fl2va_v1_bf16.safetensors`, strength `1.0`.
+- No Sol Attention and no alternate turbo LoRA.
+- No intentional offloading.
+- SageAttention is the production default. Dense INT8 is an explicit A/B arm only.
+
+## What is implemented
+
+The `speedkit/` tree is the checked-out SpeedKit source with the local integration changes:
+
+- source baseline: `Tokha233/ComfyUI-H3-SpeedKit` commit `c96d050c4c553a9403f16bed72d0e3dbb2912d7b`;
+
+- explicit `dense_int8` and `sage` attention backends;
+- fused SM120 norm/modulation/quantization, QKV/RoPE preparation, ConvRot projections, FC1 and FC2/gate epilogues;
+- Sage mode reuses the native QKV kernel's BF16 Q/K/V buffer and dispatches the existing ComfyUI Sage override;
+- strict source, geometry, weight-layout, kernel-manifest, hit-count and fallback checks;
+- explicit experimental ComfyUI 0.39 source-hash profile;
+- upstream ComfyUI 0.39 forward is retained with `release_embeddings=false`, because the original SpeedKit vendor forward cleanup is pinned to the 0.34 H3 source.
+
+Dense mode removes the competing Sage node and installs SpeedKit's dense INT8 attention. Sage mode retains the Sage node and places SpeedKit around it. Neither mode changes the Pika Flex LoRA or sampler contract.
+
+## Results
+
+All Modal results below use ComfyUI 0.39.0, CUDA 13, the same GPU, 704×704, 124 frames, 6 steps and the same input/seed protocol.
+
+| Configuration | Median measured time |
+| --- | ---: |
+| ComfyUI 0.39 Sage baseline | 18.406 s |
+| SpeedKit dense INT8 | **17.030 s** |
+| SpeedKit fused kernels + SageAttention | **18.151 s** |
+| MagicHour API rendering interval | **17.849 s** |
+
+Relative to the same ComfyUI 0.39 Sage baseline, dense SpeedKit is 7.47% faster and fused SpeedKit + Sage is 1.38% faster. Dense SpeedKit is 6.58% faster than SpeedKit + Sage on this workload.
+
+MagicHour's five-run inference intervals were `19.729, 17.831, 17.849, 18.009, 17.427 s`: median **17.849 s**, mean **18.169 s**. MagicHour queue and download time are excluded from that field.
+
+Important resolution distinction: MagicHour returned **720×720** for the `720p` + `1:1` request. Modal was deliberately run at **704×704**, the local 32-aligned canvas used to represent the provider's square 720p bucket. They are not the same pixel dimensions.
+
+Raw evidence is in [`results/`](results/), with interpretation and timing boundaries in [`docs/RESULTS.md`](docs/RESULTS.md).
+
+## Reproduce
+
+Run local graph checks:
+
+```bash
+python3 -m unittest integration.test_pika_flex_workflow
+```
+
+Run the five-run MagicHour benchmark. Put `MAGICHOUR_API_KEY` in the environment or the workspace `.env`; never commit `.env`.
+
+```bash
+python3 integration/magichour_pika_flex_i2v_benchmark.py \
+  --runs 5 \
+  --result-path results/magichour_pika_flex_720p_square_5s_5runs.json
+```
+
+Run the Modal dense arm on the experimental ComfyUI 0.39 profile:
+
+```bash
+H3_SPEEDKIT_COMFYUI_PROFILE=v039 \
+modal run integration/modal_pika_flex_speedkit_benchmark.py \
+  --attention-backend dense_int8 \
+  --warmup-runs 5 --measured-runs 5 \
+  --width 704 --height 704 \
+  --result-path results/pika_flex_modal_speedkit_dense_int8_v039_704_square_5warm.json
+```
+
+Run the Sage-on-SpeedKit arm:
+
+```bash
+H3_SPEEDKIT_COMFYUI_PROFILE=v039 \
+modal run integration/modal_pika_flex_speedkit_benchmark.py \
+  --attention-backend sage \
+  --warmup-runs 5 --measured-runs 5 \
+  --width 704 --height 704 \
+  --result-path results/pika_flex_modal_speedkit_sage_v039_704_square_5warm.json
+```
+
+The Modal image builds SageAttention 2.2.0 for SM120 and SpeedKit's CUTLASS 4.5 kernels. Model files are loaded from the existing `h3-weights` Modal Volume through `snapshot_download`; the benchmark app is ephemeral and does not alter the production `h3-render` deployment.
+
+## Repository layout
+
+- [`speedkit/`](speedkit/) — modified SpeedKit source, native-kernel build tooling and compatibility manifest.
+- [`integration/pika_flex_workflow.py`](integration/pika_flex_workflow.py) — fail-closed graph transforms.
+- [`integration/modal_pika_flex_speedkit_benchmark.py`](integration/modal_pika_flex_speedkit_benchmark.py) — CUDA 13 Modal runner and evidence checks.
+- [`integration/magichour_pika_flex_i2v_benchmark.py`](integration/magichour_pika_flex_i2v_benchmark.py) — five-run API timing harness.
+- [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md) — code-level architecture and 0.39 port boundary.
+- [`docs/RESULTS.md`](docs/RESULTS.md) — exact run arrays, medians, comparison rules and fallback evidence.

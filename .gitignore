@@ -1,0 +1,13 @@
+.env
+.DS_Store
+__pycache__/
+*.py[cod]
+*.so
+speedkit/h3_speedkit/_native/
+weights/
+models/
+results/**/*.mp4
+results/**/*.png
+results/**/*.webp
+results/**/*.jpg
+*.log

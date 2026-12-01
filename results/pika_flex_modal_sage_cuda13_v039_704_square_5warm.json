@@ -1,0 +1,453 @@
+{
+  "app": "h3-pika-flex-sage-cuda13-v039-20261201",
+  "comfy_server_ready_seconds": 10.105609262,
+  "comfyui_commit": "b0b743566f65daafc423b4fea8a2fbda94b3384a",
+  "comfyui_ref": "v0.39.0",
+  "comparison_scope": {
+    "comfy_kitchen": "0.2.36",
+    "comfyui_ref": "v0.39.0",
+    "launch_flag": "default ComfyUI launch (no --disable-cuda-malloc)",
+    "production_like_sage_baseline": true,
+    "speedkit_installed": false
+  },
+  "compute_capability": [
+    12,
+    0
+  ],
+  "contract": {
+    "attention": "sage:auto",
+    "comfy_kitchen": "0.2.36",
+    "fps": 24,
+    "frames": 124,
+    "lora": "minimax/pika_h3_flex_fl2va_v1_bf16.safetensors",
+    "lora_strength": 1.0,
+    "offload_requested": false,
+    "sampler": "lcm",
+    "shape": [
+      704,
+      704
+    ],
+    "sol_attention": false,
+    "steps": 6
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "gpu_request": "RTX-PRO-6000",
+  "graph_sha256": "cde41fa59611aaa1af465f9382856266292132cbfa5050e68e2c5e3dc8c8939d",
+  "preflight": {
+    "comfy_kitchen_distribution": "0.2.36",
+    "comfy_kitchen_module": "/usr/local/lib/python3.12/site-packages/comfy_kitchen/__init__.py",
+    "compute_capability": [
+      12,
+      0
+    ],
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "registered_nodes": 1281,
+    "required_nodes": [
+      "BasicGuider",
+      "CLIPLoader",
+      "ComfyMathExpression",
+      "CreateVideo",
+      "KSamplerSelect",
+      "LoadImage",
+      "LoraLoaderModelOnly",
+      "ManualSigmas",
+      "MiniMaxH3ImageToVideo",
+      "PathchSageAttentionKJ",
+      "PrimitiveFloat",
+      "PrimitiveInt",
+      "RandomNoise",
+      "SamplerCustomAdvanced",
+      "SaveVideo",
+      "UNETLoader",
+      "VAEDecode",
+      "VAEDecodeAudio",
+      "VAELoader"
+    ],
+    "sageattention_distribution": "2.2.0",
+    "sageattention_module": "/usr/local/lib/python3.12/site-packages/sageattention/__init__.py",
+    "system_stats": {
+      "devices": [
+        {
+          "index": 0,
+          "name": "cuda:0 NVIDIA RTX PRO 6000 Blackwell Server Edition : cudaMallocAsync",
+          "torch_vram_free": 0,
+          "torch_vram_total": 0,
+          "type": "cuda",
+          "vram_free": 101447434240,
+          "vram_total": 102038896640
+        }
+      ],
+      "system": {
+        "argv": [
+          "main.py",
+          "--listen",
+          "127.0.0.1",
+          "--port",
+          "8188",
+          "--disable-auto-launch",
+          "--dont-print-server",
+          "--extra-model-paths-config",
+          "/opt/ComfyUI/extra_model_paths.yaml",
+          "--input-directory",
+          "/tmp/comfy/input",
+          "--output-directory",
+          "/tmp/comfy/output",
+          "--user-directory",
+          "/tmp/comfy/user",
+          "--temp-directory",
+          "/tmp/comfy/temp"
+        ],
+        "comfy_package_versions": [
+          {
+            "installed": "1.53.10",
+            "name": "comfyui-frontend-package",
+            "required": "1.53.10"
+          },
+          {
+            "installed": "0.11.76",
+            "name": "comfyui-workflow-templates",
+            "required": "0.11.76"
+          },
+          {
+            "installed": "0.5.13",
+            "name": "comfyui-embedded-docs",
+            "required": "0.5.13"
+          },
+          {
+            "installed": "0.2.36",
+            "name": "comfy-kitchen",
+            "required": "0.2.37"
+          },
+          {
+            "installed": "0.5.5",
+            "name": "comfy-aimdo",
+            "required": "0.5.5"
+          }
+        ],
+        "comfyui_version": "0.39.0",
+        "deploy_environment": "local-git",
+        "embedded_python": false,
+        "installed_templates_version": "0.11.76",
+        "os": "linux",
+        "python_version": "3.12.1 (main, Jan  8 2024, 04:46:10) [Clang 17.0.6 ]",
+        "pytorch_version": "2.12.0+cu130",
+        "ram_free": 1094727847936,
+        "ram_total": 1099511627776,
+        "required_frontend_version": "1.53.10",
+        "required_templates_version": "0.11.76"
+      }
+    },
+    "torch": "2.12.0+cu130",
+    "torch_cuda": "13.0"
+  },
+  "steady_comfy_execution_summary_seconds": {
+    "max": 18.18,
+    "mean": 17.964,
+    "median": 17.87,
+    "min": 17.83
+  },
+  "steady_runs": [
+    {
+      "comfy_execution_seconds": 17.86,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41405,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41405,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "steady_1",
+      "outputs": [
+        {
+          "bytes": 1318204,
+          "filename": "steady_1_257954614085187_00001_.mp4",
+          "subfolder": "benchmark/pika_flex_sage_cuda13",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "605619f9-6a0f-4893-bb65-ae86da055519",
+      "sage_log_evidence": [],
+      "seed": 257954614085187,
+      "wall_seconds": 18.405747787999985
+    },
+    {
+      "comfy_execution_seconds": 18.08,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41405,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41405,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "steady_2",
+      "outputs": [
+        {
+          "bytes": 1218707,
+          "filename": "steady_2_257954614085188_00001_.mp4",
+          "subfolder": "benchmark/pika_flex_sage_cuda13",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "bb519e6e-e498-46a5-bfb1-a4817804d120",
+      "sage_log_evidence": [],
+      "seed": 257954614085188,
+      "wall_seconds": 18.618596669
+    },
+    {
+      "comfy_execution_seconds": 18.18,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41405,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41405,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "steady_3",
+      "outputs": [
+        {
+          "bytes": 1320262,
+          "filename": "steady_3_257954614085189_00001_.mp4",
+          "subfolder": "benchmark/pika_flex_sage_cuda13",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "ba9e7183-6285-4eae-8e16-58be46c069cc",
+      "sage_log_evidence": [],
+      "seed": 257954614085189,
+      "wall_seconds": 18.680890374
+    },
+    {
+      "comfy_execution_seconds": 17.87,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41405,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41405,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "steady_4",
+      "outputs": [
+        {
+          "bytes": 1321053,
+          "filename": "steady_4_257954614085190_00001_.mp4",
+          "subfolder": "benchmark/pika_flex_sage_cuda13",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "c67553c0-5355-4190-b7ec-5e3e5c93c537",
+      "sage_log_evidence": [],
+      "seed": 257954614085190,
+      "wall_seconds": 18.36347383100002
+    },
+    {
+      "comfy_execution_seconds": 17.83,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41405,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41405,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "steady_5",
+      "outputs": [
+        {
+          "bytes": 1306383,
+          "filename": "steady_5_257954614085191_00001_.mp4",
+          "subfolder": "benchmark/pika_flex_sage_cuda13",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "7ec254c9-9e4a-45a4-be69-17d88071486f",
+      "sage_log_evidence": [],
+      "seed": 257954614085191,
+      "wall_seconds": 18.322601859000002
+    }
+  ],
+  "steady_wall_summary_seconds": {
+    "max": 18.680890374,
+    "mean": 18.478262104200002,
+    "median": 18.405747787999985,
+    "min": 18.322601859000002
+  },
+  "timestamp_utc": "2026-12-01T05:56:37.529521+00:00",
+  "torch": "2.12.0+cu130",
+  "torch_cuda": "13.0",
+  "warmup_first_vs_later": {
+    "first_exact_pika_wall_seconds": 54.908001789,
+    "later_exact_pika_wall_seconds": [
+      18.36958403899999,
+      18.318323492000005,
+      18.366165792999993,
+      18.339609427
+    ]
+  },
+  "warmup_runs": [
+    {
+      "comfy_execution_seconds": 54.37,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41405,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 565,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "warmup_1",
+      "outputs": [
+        {
+          "bytes": 1298869,
+          "filename": "warmup_1_257954614085182_00001_.mp4",
+          "subfolder": "benchmark/pika_flex_sage_cuda13",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "d9182a70-b7ca-48d0-88ae-6c2344e845e1",
+      "sage_log_evidence": [
+        "\u001b[32m[INFO]\u001b[0m Using sage attention mode: auto"
+      ],
+      "seed": 257954614085182,
+      "wall_seconds": 54.908001789
+    },
+    {
+      "comfy_execution_seconds": 17.88,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41405,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41405,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "warmup_2",
+      "outputs": [
+        {
+          "bytes": 1088869,
+          "filename": "warmup_2_257954614085183_00001_.mp4",
+          "subfolder": "benchmark/pika_flex_sage_cuda13",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "dc6184d2-f57c-4863-93f1-6e12ac1be74d",
+      "sage_log_evidence": [],
+      "seed": 257954614085183,
+      "wall_seconds": 18.36958403899999
+    },
+    {
+      "comfy_execution_seconds": 17.83,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41405,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41405,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "warmup_3",
+      "outputs": [
+        {
+          "bytes": 1290500,
+          "filename": "warmup_3_257954614085184_00001_.mp4",
+          "subfolder": "benchmark/pika_flex_sage_cuda13",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "099f8661-912f-4431-8b91-43d4887ce56a",
+      "sage_log_evidence": [],
+      "seed": 257954614085184,
+      "wall_seconds": 18.318323492000005
+    },
+    {
+      "comfy_execution_seconds": 17.85,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41405,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41405,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "warmup_4",
+      "outputs": [
+        {
+          "bytes": 1149654,
+          "filename": "warmup_4_257954614085185_00001_.mp4",
+          "subfolder": "benchmark/pika_flex_sage_cuda13",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "1d8510a2-4926-42f1-b58e-86b02d33a939",
+      "sage_log_evidence": [],
+      "seed": 257954614085185,
+      "wall_seconds": 18.366165792999993
+    },
+    {
+      "comfy_execution_seconds": 17.84,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41405,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41405,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "warmup_5",
+      "outputs": [
+        {
+          "bytes": 1302989,
+          "filename": "warmup_5_257954614085186_00001_.mp4",
+          "subfolder": "benchmark/pika_flex_sage_cuda13",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "15d47763-b151-4556-99ff-a943a60a24a5",
+      "sage_log_evidence": [],
+      "seed": 257954614085186,
+      "wall_seconds": 18.339609427
+    }
+  ]
+}

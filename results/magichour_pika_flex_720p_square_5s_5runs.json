@@ -1,0 +1,1018 @@
+{
+  "timestamp_utc": "2026-12-01T08:32:35.324035+00:00",
+  "provider": "magic_hour",
+  "api_endpoint": "/v1/image-to-video",
+  "runs_requested": 5,
+  "contract": {
+    "model": "minimax-h3",
+    "resolution_bucket": "720p",
+    "requested_aspect_ratio": "1:1",
+    "duration_seconds": 5.0,
+    "audio": true,
+    "prompt": "make a woman kick him",
+    "source_frame": "/Users/yuvraj/Downloads/rdj_far.webp"
+  },
+  "aspect_ratio_method": {
+    "source": "/Users/yuvraj/Downloads/rdj_far.webp",
+    "normalized": "/Users/yuvraj/Desktop/minimax_h3/optimization_repos/results/magichour_pika_flex_720p_square_5s_batch_20261201_140019/input_square.png",
+    "width": 1080,
+    "height": 1080,
+    "method": "center-crop to square; I2V output ratio follows start-frame ratio"
+  },
+  "timing_definition": {
+    "inference_field": "timing.rendering_interval_seconds",
+    "definition": "first observed rendering status to first observed complete status",
+    "queue_excluded": true,
+    "download_excluded": true,
+    "poll_interval_seconds": 0.5,
+    "polling_uncertainty_seconds": 0.5
+  },
+  "summary": {
+    "rendering_interval_seconds": {
+      "median": 17.849438250006642,
+      "mean": 18.169119866611435,
+      "min": 17.427254542009905,
+      "max": 19.72930083301617
+    },
+    "submit_to_first_rendering_seconds": {
+      "median": 3.5212274589866865,
+      "mean": 3.0848906335944775,
+      "min": 0.8116306249867193,
+      "max": 5.977460708993021
+    },
+    "submit_to_complete_seconds": {
+      "median": 21.52982416699524,
+      "mean": 21.254010500205915,
+      "min": 18.238885166996624,
+      "max": 23.992082375014434
+    }
+  },
+  "runs": [
+    {
+      "timestamp_utc": "2026-12-01T08:30:49.560398+00:00",
+      "run_number": 1,
+      "provider": "magic_hour",
+      "api_endpoint": "/v1/image-to-video",
+      "project_id": "cmx4fsn0703qagu01li9uwnr2",
+      "contract": {
+        "model": "minimax-h3",
+        "resolution_bucket": "720p",
+        "requested_aspect_ratio": "1:1",
+        "duration_seconds": 5.0,
+        "audio": true,
+        "prompt": "make a woman kick him",
+        "source_frame": "/Users/yuvraj/Downloads/rdj_far.webp"
+      },
+      "aspect_ratio_method": {
+        "source": "/Users/yuvraj/Downloads/rdj_far.webp",
+        "normalized": "/Users/yuvraj/Desktop/minimax_h3/optimization_repos/results/magichour_pika_flex_720p_square_5s_batch_20261201_140019/input_square.png",
+        "width": 1080,
+        "height": 1080,
+        "method": "center-crop to square; I2V output ratio follows start-frame ratio"
+      },
+      "timing": {
+        "upload_seconds": 2.3003287499886937,
+        "submit_seconds": 0.9641845409933012,
+        "submit_to_first_rendering_seconds": 4.262781541998265,
+        "rendering_interval_seconds": 19.72930083301617,
+        "submit_to_complete_seconds": 23.992082375014434,
+        "poll_interval_seconds": 0.5,
+        "rendering_interval_definition": "first observed rendering status to first observed complete status",
+        "queue_excluded_from_rendering_interval": true,
+        "polling_uncertainty_seconds": 0.5,
+        "status_observations": [
+          {
+            "status": "queued",
+            "elapsed_seconds": 1.500011421740055e-06,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "queued",
+            "elapsed_seconds": 1.664705375005724,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "queued",
+            "elapsed_seconds": 2.492078292008955,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "queued",
+            "elapsed_seconds": 3.3553513340011705,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 4.262781541998265,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 5.083789500000421,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 5.9633183749974705,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 6.81957799999509,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 7.69234658399364,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 8.54637116700178,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 9.409700624994002,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 10.258484249992762,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 11.239316916995449,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 12.062841292005032,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 12.903386541991495,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 13.74949225000455,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 14.6254075000179,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 15.475521834014216,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 16.295095500012394,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 17.153950292005902,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 18.004684250016,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 18.836237375013297,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 19.67237099999329,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 20.502882083994336,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 21.37365662501543,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 22.235978542012163,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 23.143235541996546,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          },
+          {
+            "status": "complete",
+            "elapsed_seconds": 23.992082375014434,
+            "server_created_at": "2026-12-01T08:30:22.328Z"
+          }
+        ],
+        "download_seconds": 2.1609905840014108
+      },
+      "provider_final": {
+        "id": "cmx4fsn0703qagu01li9uwnr2",
+        "name": "Pika Flex fixture / MiniMax H3 I2V / 720p square / 5s",
+        "status": "complete",
+        "type": "IMAGE_TO_VIDEO",
+        "created_at": "2026-12-01T08:30:22.328Z",
+        "width": 720,
+        "height": 720,
+        "enabled": true,
+        "start_seconds": 0,
+        "end_seconds": 5,
+        "total_frame_cost": 240,
+        "credits_charged": 240,
+        "fps": 24,
+        "error": null
+      },
+      "video": {
+        "width": 720,
+        "height": 720,
+        "fps": "24/1",
+        "duration_seconds": 5.166667,
+        "frames": 124,
+        "bytes": 1674544,
+        "format_duration_seconds": 5.167
+      },
+      "output": "/Users/yuvraj/Desktop/minimax_h3/optimization_repos/results/magichour_pika_flex_720p_square_5s_batch_20261201_140019/run_01/output.mp4",
+      "output_bytes": 1674544,
+      "submission": {
+        "name": "Pika Flex fixture / MiniMax H3 I2V / 720p square / 5s",
+        "model": "minimax-h3",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "audio": true,
+        "end_seconds": 5.0,
+        "style": {
+          "prompt": "make a woman kick him"
+        },
+        "assets": {
+          "image_file_path": "api-assets/cmm10xp7400pu4e0z6dobrje3/5ad786bc-6201-4f0b-9531-a44725201a8c-image-0.png"
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-01T08:31:13.310777+00:00",
+      "run_number": 2,
+      "provider": "magic_hour",
+      "api_endpoint": "/v1/image-to-video",
+      "project_id": "cmx4ft9q903dzjo01u1ury6cm",
+      "contract": {
+        "model": "minimax-h3",
+        "resolution_bucket": "720p",
+        "requested_aspect_ratio": "1:1",
+        "duration_seconds": 5.0,
+        "audio": true,
+        "prompt": "make a woman kick him",
+        "source_frame": "/Users/yuvraj/Downloads/rdj_far.webp"
+      },
+      "aspect_ratio_method": {
+        "source": "/Users/yuvraj/Downloads/rdj_far.webp",
+        "normalized": "/Users/yuvraj/Desktop/minimax_h3/optimization_repos/results/magichour_pika_flex_720p_square_5s_batch_20261201_140019/input_square.png",
+        "width": 1080,
+        "height": 1080,
+        "method": "center-crop to square; I2V output ratio follows start-frame ratio"
+      },
+      "timing": {
+        "upload_seconds": 1.7479695419897325,
+        "submit_seconds": 0.86176070800866,
+        "submit_to_first_rendering_seconds": 0.8513528330076952,
+        "rendering_interval_seconds": 17.83100900001591,
+        "submit_to_complete_seconds": 18.682361833023606,
+        "poll_interval_seconds": 0.5,
+        "rendering_interval_definition": "first observed rendering status to first observed complete status",
+        "queue_excluded_from_rendering_interval": true,
+        "polling_uncertainty_seconds": 0.5,
+        "status_observations": [
+          {
+            "status": "queued",
+            "elapsed_seconds": 1.3750104699283838e-06,
+            "server_created_at": "2026-12-01T08:30:51.777Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 0.8513528330076952,
+            "server_created_at": "2026-12-01T08:30:51.777Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 1.7367907080042642,
+            "server_created_at": "2026-12-01T08:30:51.777Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 2.573284833022626,
+            "server_created_at": "2026-12-01T08:30:51.777Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 3.4046467920124996,
+            "server_created_at": "2026-12-01T08:30:51.777Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 4.2567557920119725,
+            "server_created_at": "2026-12-01T08:30:51.777Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 5.099020042020129,
+            "server_created_at": "2026-12-01T08:30:51.777Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 5.954531708004652,
+            "server_created_at": "2026-12-01T08:30:51.777Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 6.810720792011125,
+            "server_created_at": "2026-12-01T08:30:51.777Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 8.312302500009537,
+            "server_created_at": "2026-12-01T08:30:51.777Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 9.157573208009126,
+            "server_created_at": "2026-12-01T08:30:51.777Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 11.581420542002888,
+            "server_created_at": "2026-12-01T08:30:51.777Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 12.414502041996457,
+            "server_created_at": "2026-12-01T08:30:51.777Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 13.348107124998933,
+            "server_created_at": "2026-12-01T08:30:51.777Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 14.225068542000372,
+            "server_created_at": "2026-12-01T08:30:51.777Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 15.064043457998196,
+            "server_created_at": "2026-12-01T08:30:51.777Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 15.914380166999763,
+            "server_created_at": "2026-12-01T08:30:51.777Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 16.76656762501807,
+            "server_created_at": "2026-12-01T08:30:51.777Z"
+          },
+          {
+            "status": "complete",
+            "elapsed_seconds": 18.682361833023606,
+            "server_created_at": "2026-12-01T08:30:51.777Z"
+          }
+        ],
+        "download_seconds": 2.002429291984299
+      },
+      "provider_final": {
+        "id": "cmx4ft9q903dzjo01u1ury6cm",
+        "name": "Pika Flex fixture / MiniMax H3 I2V / 720p square / 5s",
+        "status": "complete",
+        "type": "IMAGE_TO_VIDEO",
+        "created_at": "2026-12-01T08:30:51.777Z",
+        "width": 720,
+        "height": 720,
+        "enabled": true,
+        "start_seconds": 0,
+        "end_seconds": 5,
+        "total_frame_cost": 240,
+        "credits_charged": 240,
+        "fps": 24,
+        "error": null
+      },
+      "video": {
+        "width": 720,
+        "height": 720,
+        "fps": "24/1",
+        "duration_seconds": 5.166667,
+        "frames": 124,
+        "bytes": 1933239,
+        "format_duration_seconds": 5.167
+      },
+      "output": "/Users/yuvraj/Desktop/minimax_h3/optimization_repos/results/magichour_pika_flex_720p_square_5s_batch_20261201_140019/run_02/output.mp4",
+      "output_bytes": 1933239,
+      "submission": {
+        "name": "Pika Flex fixture / MiniMax H3 I2V / 720p square / 5s",
+        "model": "minimax-h3",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "audio": true,
+        "end_seconds": 5.0,
+        "style": {
+          "prompt": "make a woman kick him"
+        },
+        "assets": {
+          "image_file_path": "api-assets/cmm10xp7400pu4e0z6dobrje3/95743de6-a590-46b5-a9f1-9d275ec2f858-image-0.png"
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-01T08:31:43.355587+00:00",
+      "run_number": 3,
+      "provider": "magic_hour",
+      "api_endpoint": "/v1/image-to-video",
+      "project_id": "cmx4fts2h03regu01g01bfz0h",
+      "contract": {
+        "model": "minimax-h3",
+        "resolution_bucket": "720p",
+        "requested_aspect_ratio": "1:1",
+        "duration_seconds": 5.0,
+        "audio": true,
+        "prompt": "make a woman kick him",
+        "source_frame": "/Users/yuvraj/Downloads/rdj_far.webp"
+      },
+      "aspect_ratio_method": {
+        "source": "/Users/yuvraj/Downloads/rdj_far.webp",
+        "normalized": "/Users/yuvraj/Desktop/minimax_h3/optimization_repos/results/magichour_pika_flex_720p_square_5s_batch_20261201_140019/input_square.png",
+        "width": 1080,
+        "height": 1080,
+        "method": "center-crop to square; I2V output ratio follows start-frame ratio"
+      },
+      "timing": {
+        "upload_seconds": 1.8422131249972153,
+        "submit_seconds": 0.7708897500124294,
+        "submit_to_first_rendering_seconds": 5.977460708993021,
+        "rendering_interval_seconds": 17.849438250006642,
+        "submit_to_complete_seconds": 23.826898958999664,
+        "poll_interval_seconds": 0.5,
+        "rendering_interval_definition": "first observed rendering status to first observed complete status",
+        "queue_excluded_from_rendering_interval": true,
+        "polling_uncertainty_seconds": 0.5,
+        "status_observations": [
+          {
+            "status": "queued",
+            "elapsed_seconds": 6.250047590583563e-07,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "queued",
+            "elapsed_seconds": 0.8133060839900281,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "queued",
+            "elapsed_seconds": 1.657150624989299,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "queued",
+            "elapsed_seconds": 2.621882541978266,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "queued",
+            "elapsed_seconds": 3.4946224589948542,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "queued",
+            "elapsed_seconds": 4.3253796249919105,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "queued",
+            "elapsed_seconds": 5.138939041993581,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 5.977460708993021,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 6.802177584002493,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 7.6581797919934615,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 8.507278916978976,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 9.351942624984076,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 10.17329945898382,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 11.020226749998983,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 11.88227379199816,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 12.720613624987891,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 13.560356917005265,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 14.406799624994164,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 15.376558541989652,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 16.490091124986066,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 18.340756124991458,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 19.389101749984547,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 20.2474688749935,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 21.106209666992072,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 21.91537495900411,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 22.796968209004262,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          },
+          {
+            "status": "complete",
+            "elapsed_seconds": 23.826898958999664,
+            "server_created_at": "2026-12-01T08:31:15.545Z"
+          }
+        ],
+        "download_seconds": 2.8866665420064237
+      },
+      "provider_final": {
+        "id": "cmx4fts2h03regu01g01bfz0h",
+        "name": "Pika Flex fixture / MiniMax H3 I2V / 720p square / 5s",
+        "status": "complete",
+        "type": "IMAGE_TO_VIDEO",
+        "created_at": "2026-12-01T08:31:15.545Z",
+        "width": 720,
+        "height": 720,
+        "enabled": true,
+        "start_seconds": 0,
+        "end_seconds": 5,
+        "total_frame_cost": 240,
+        "credits_charged": 240,
+        "fps": 24,
+        "error": null
+      },
+      "video": {
+        "width": 720,
+        "height": 720,
+        "fps": "24/1",
+        "duration_seconds": 5.166667,
+        "frames": 124,
+        "bytes": 1373949,
+        "format_duration_seconds": 5.167
+      },
+      "output": "/Users/yuvraj/Desktop/minimax_h3/optimization_repos/results/magichour_pika_flex_720p_square_5s_batch_20261201_140019/run_03/output.mp4",
+      "output_bytes": 1373949,
+      "submission": {
+        "name": "Pika Flex fixture / MiniMax H3 I2V / 720p square / 5s",
+        "model": "minimax-h3",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "audio": true,
+        "end_seconds": 5.0,
+        "style": {
+          "prompt": "make a woman kick him"
+        },
+        "assets": {
+          "image_file_path": "api-assets/cmm10xp7400pu4e0z6dobrje3/65cb4fa2-5e54-48db-a54e-f4eff380c26f-image-0.png"
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-01T08:32:10.352511+00:00",
+      "run_number": 4,
+      "provider": "magic_hour",
+      "api_endpoint": "/v1/image-to-video",
+      "project_id": "cmx4fufm303s4jn018gu6os6c",
+      "contract": {
+        "model": "minimax-h3",
+        "resolution_bucket": "720p",
+        "requested_aspect_ratio": "1:1",
+        "duration_seconds": 5.0,
+        "audio": true,
+        "prompt": "make a woman kick him",
+        "source_frame": "/Users/yuvraj/Downloads/rdj_far.webp"
+      },
+      "aspect_ratio_method": {
+        "source": "/Users/yuvraj/Downloads/rdj_far.webp",
+        "normalized": "/Users/yuvraj/Desktop/minimax_h3/optimization_repos/results/magichour_pika_flex_720p_square_5s_batch_20261201_140019/input_square.png",
+        "width": 1080,
+        "height": 1080,
+        "method": "center-crop to square; I2V output ratio follows start-frame ratio"
+      },
+      "timing": {
+        "upload_seconds": 2.128545999992639,
+        "submit_seconds": 1.0132415000116453,
+        "submit_to_first_rendering_seconds": 3.5212274589866865,
+        "rendering_interval_seconds": 18.008596708008554,
+        "submit_to_complete_seconds": 21.52982416699524,
+        "poll_interval_seconds": 0.5,
+        "rendering_interval_definition": "first observed rendering status to first observed complete status",
+        "queue_excluded_from_rendering_interval": true,
+        "polling_uncertainty_seconds": 0.5,
+        "status_observations": [
+          {
+            "status": "queued",
+            "elapsed_seconds": 7.499766070395708e-07,
+            "server_created_at": "2026-12-01T08:31:46.059Z"
+          },
+          {
+            "status": "queued",
+            "elapsed_seconds": 0.8381885419948958,
+            "server_created_at": "2026-12-01T08:31:46.059Z"
+          },
+          {
+            "status": "queued",
+            "elapsed_seconds": 1.6674474999890663,
+            "server_created_at": "2026-12-01T08:31:46.059Z"
+          },
+          {
+            "status": "queued",
+            "elapsed_seconds": 2.5715426669921726,
+            "server_created_at": "2026-12-01T08:31:46.059Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 3.5212274589866865,
+            "server_created_at": "2026-12-01T08:31:46.059Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 4.385255834000418,
+            "server_created_at": "2026-12-01T08:31:46.059Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 5.240911624976434,
+            "server_created_at": "2026-12-01T08:31:46.059Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 6.066226666996954,
+            "server_created_at": "2026-12-01T08:31:46.059Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 6.9246562919870485,
+            "server_created_at": "2026-12-01T08:31:46.059Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 11.238661041978048,
+            "server_created_at": "2026-12-01T08:31:46.059Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 12.09147387498524,
+            "server_created_at": "2026-12-01T08:31:46.059Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 12.9410688339849,
+            "server_created_at": "2026-12-01T08:31:46.059Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 13.785394249978708,
+            "server_created_at": "2026-12-01T08:31:46.059Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 14.66633979199105,
+            "server_created_at": "2026-12-01T08:31:46.059Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 15.484485541994218,
+            "server_created_at": "2026-12-01T08:31:46.059Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 16.33522058397648,
+            "server_created_at": "2026-12-01T08:31:46.059Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 17.297975708992453,
+            "server_created_at": "2026-12-01T08:31:46.059Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 18.13087349999114,
+            "server_created_at": "2026-12-01T08:31:46.059Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 18.955219083989505,
+            "server_created_at": "2026-12-01T08:31:46.059Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 19.85287179198349,
+            "server_created_at": "2026-12-01T08:31:46.059Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 20.696436833997723,
+            "server_created_at": "2026-12-01T08:31:46.059Z"
+          },
+          {
+            "status": "complete",
+            "elapsed_seconds": 21.52982416699524,
+            "server_created_at": "2026-12-01T08:31:46.059Z"
+          }
+        ],
+        "download_seconds": 1.8990260419959668
+      },
+      "provider_final": {
+        "id": "cmx4fufm303s4jn018gu6os6c",
+        "name": "Pika Flex fixture / MiniMax H3 I2V / 720p square / 5s",
+        "status": "complete",
+        "type": "IMAGE_TO_VIDEO",
+        "created_at": "2026-12-01T08:31:46.059Z",
+        "width": 720,
+        "height": 720,
+        "enabled": true,
+        "start_seconds": 0,
+        "end_seconds": 5,
+        "total_frame_cost": 240,
+        "credits_charged": 240,
+        "fps": 24,
+        "error": null
+      },
+      "video": {
+        "width": 720,
+        "height": 720,
+        "fps": "24/1",
+        "duration_seconds": 5.166667,
+        "frames": 124,
+        "bytes": 1603605,
+        "format_duration_seconds": 5.167
+      },
+      "output": "/Users/yuvraj/Desktop/minimax_h3/optimization_repos/results/magichour_pika_flex_720p_square_5s_batch_20261201_140019/run_04/output.mp4",
+      "output_bytes": 1603605,
+      "submission": {
+        "name": "Pika Flex fixture / MiniMax H3 I2V / 720p square / 5s",
+        "model": "minimax-h3",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "audio": true,
+        "end_seconds": 5.0,
+        "style": {
+          "prompt": "make a woman kick him"
+        },
+        "assets": {
+          "image_file_path": "api-assets/cmm10xp7400pu4e0z6dobrje3/6b054c85-f665-4c98-be49-5c43caf4cf61-image-0.png"
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-01T08:32:35.323595+00:00",
+      "run_number": 5,
+      "provider": "magic_hour",
+      "api_endpoint": "/v1/image-to-video",
+      "project_id": "cmx4fv02c01oth001v97yuhe3",
+      "contract": {
+        "model": "minimax-h3",
+        "resolution_bucket": "720p",
+        "requested_aspect_ratio": "1:1",
+        "duration_seconds": 5.0,
+        "audio": true,
+        "prompt": "make a woman kick him",
+        "source_frame": "/Users/yuvraj/Downloads/rdj_far.webp"
+      },
+      "aspect_ratio_method": {
+        "source": "/Users/yuvraj/Downloads/rdj_far.webp",
+        "normalized": "/Users/yuvraj/Desktop/minimax_h3/optimization_repos/results/magichour_pika_flex_720p_square_5s_batch_20261201_140019/input_square.png",
+        "width": 1080,
+        "height": 1080,
+        "method": "center-crop to square; I2V output ratio follows start-frame ratio"
+      },
+      "timing": {
+        "upload_seconds": 1.7283775419928133,
+        "submit_seconds": 1.0151116249908227,
+        "submit_to_first_rendering_seconds": 0.8116306249867193,
+        "rendering_interval_seconds": 17.427254542009905,
+        "submit_to_complete_seconds": 18.238885166996624,
+        "poll_interval_seconds": 0.5,
+        "rendering_interval_definition": "first observed rendering status to first observed complete status",
+        "queue_excluded_from_rendering_interval": true,
+        "polling_uncertainty_seconds": 0.5,
+        "status_observations": [
+          {
+            "status": "queued",
+            "elapsed_seconds": 1.0420044418424368e-06,
+            "server_created_at": "2026-12-01T08:32:12.564Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 0.8116306249867193,
+            "server_created_at": "2026-12-01T08:32:12.564Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 1.6423195840034168,
+            "server_created_at": "2026-12-01T08:32:12.564Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 2.4638940419827122,
+            "server_created_at": "2026-12-01T08:32:12.564Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 3.4992903749807738,
+            "server_created_at": "2026-12-01T08:32:12.564Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 4.3186335419886746,
+            "server_created_at": "2026-12-01T08:32:12.564Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 5.14361616698443,
+            "server_created_at": "2026-12-01T08:32:12.564Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 6.012837999995099,
+            "server_created_at": "2026-12-01T08:32:12.564Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 6.882239541999297,
+            "server_created_at": "2026-12-01T08:32:12.564Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 7.720517834008206,
+            "server_created_at": "2026-12-01T08:32:12.564Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 8.547182833979605,
+            "server_created_at": "2026-12-01T08:32:12.564Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 9.37676279200241,
+            "server_created_at": "2026-12-01T08:32:12.564Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 10.539378666988341,
+            "server_created_at": "2026-12-01T08:32:12.564Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 11.420065791986417,
+            "server_created_at": "2026-12-01T08:32:12.564Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 12.261210166994715,
+            "server_created_at": "2026-12-01T08:32:12.564Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 13.312898624979425,
+            "server_created_at": "2026-12-01T08:32:12.564Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 14.169301416986855,
+            "server_created_at": "2026-12-01T08:32:12.564Z"
+          },
+          {
+            "status": "rendering",
+            "elapsed_seconds": 15.014156749995891,
+            "server_created_at": "2026-12-01T08:32:12.564Z"
+          },
+          {
+            "status": "complete",
+            "elapsed_seconds": 18.238885166996624,
+            "server_created_at": "2026-12-01T08:32:12.564Z"
+          }
+        ],
+        "download_seconds": 1.9350350410095416
+      },
+      "provider_final": {
+        "id": "cmx4fv02c01oth001v97yuhe3",
+        "name": "Pika Flex fixture / MiniMax H3 I2V / 720p square / 5s",
+        "status": "complete",
+        "type": "IMAGE_TO_VIDEO",
+        "created_at": "2026-12-01T08:32:12.564Z",
+        "width": 720,
+        "height": 720,
+        "enabled": true,
+        "start_seconds": 0,
+        "end_seconds": 5,
+        "total_frame_cost": 240,
+        "credits_charged": 240,
+        "fps": 24,
+        "error": null
+      },
+      "video": {
+        "width": 720,
+        "height": 720,
+        "fps": "24/1",
+        "duration_seconds": 5.166667,
+        "frames": 124,
+        "bytes": 1536710,
+        "format_duration_seconds": 5.167
+      },
+      "output": "/Users/yuvraj/Desktop/minimax_h3/optimization_repos/results/magichour_pika_flex_720p_square_5s_batch_20261201_140019/run_05/output.mp4",
+      "output_bytes": 1536710,
+      "submission": {
+        "name": "Pika Flex fixture / MiniMax H3 I2V / 720p square / 5s",
+        "model": "minimax-h3",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "audio": true,
+        "end_seconds": 5.0,
+        "style": {
+          "prompt": "make a woman kick him"
+        },
+        "assets": {
+          "image_file_path": "api-assets/cmm10xp7400pu4e0z6dobrje3/b787ed91-0319-4f00-9e70-808d0989eadb-image-0.png"
+        }
+      }
+    }
+  ],
+  "batch_directory": "/Users/yuvraj/Desktop/minimax_h3/optimization_repos/results/magichour_pika_flex_720p_square_5s_batch_20261201_140019"
+}

@@ -1,0 +1,440 @@
+{
+  "schema_version": 1,
+  "baseline": {
+    "workflow": "workflows/i2v_v1_pika_flex.json",
+    "gpu": "RTX-PRO-6000",
+    "compute_capability": "sm_120",
+    "comfyui": "v0.36.0",
+    "pytorch": "2.8.0+cu128",
+    "sage_attention": "v2.2.0",
+    "weights_volume": "h3-weights",
+    "steady_state_seconds": 58.57
+  },
+  "production_contract": {
+    "diffusion_model": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+    "video_vae": "minimax_h3_video_vae_fp16.safetensors",
+    "audio_vae": "minimax_h3_audio_vae_fp32.safetensors",
+    "text_encoder": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+    "lora": "minimax/pika_h3_flex_fl2va_v1_bf16.safetensors",
+    "lora_strength": 1.0,
+    "sampler": "lcm",
+    "sigmas": "1.0, 0.972973, 0.923077, 0.8, 0.571429, 0.333333, 0.0",
+    "width": 576,
+    "height": 1024,
+    "duration_seconds": 5.0,
+    "frames": 124,
+    "fps": 24,
+    "attention": "sage",
+    "sol_attention": false,
+    "intentional_offload": false
+  },
+  "runtime_logging": {
+    "required_fields": [
+      "variant",
+      "graph_sha256",
+      "repository_commits",
+      "comfyui_version",
+      "pytorch_version",
+      "cuda_runtime",
+      "triton_version",
+      "gpu_name",
+      "compute_capability",
+      "sage_backend",
+      "alternate_attention_backend",
+      "kernel_hits",
+      "fallback_reasons",
+      "compile_status",
+      "cuda_graph_status",
+      "model_sha256",
+      "lora_sha256",
+      "peak_vram_bytes",
+      "stage_timings_ms",
+      "first_request_ms",
+      "warm_request_ms"
+    ],
+    "stage_timings": ["text_encode", "model_load", "denoise", "video_vae_decode", "audio_vae_decode", "mux"],
+    "measurement_rule": "Report first exact request separately, then warmup count and steady-state median/p10/p90; do not use tqdm time without CUDA synchronization."
+  },
+  "kernel_surfaces": {
+    "convrot_int8_gemm": {
+      "repository": "rapid_h3",
+      "source": "Rapid-H3/custom_nodes/rapid_h3/csrc/fp8_rowwise.cu",
+      "integration": "RapidH3LinearQuant mode=int8_rot",
+      "targets": ["qkv_proj", "out_proj", "fc1", "fc2"],
+      "sm_target": "sm_120",
+      "status": "wired_as_sage_preserving_candidate"
+    },
+    "fused_norm_modulation_quantization": {
+      "repository": "rapid_h3",
+      "source": "Rapid-H3/custom_nodes/rapid_h3/triton_fp8.py and fused block in __init__.py",
+      "entry_points": ["norm_mod_rot_quant_rows_i8", "rot_quant_heads_i8", "swiglu_rot_quant_rows_i8"],
+      "sm_target": "sm_120",
+      "status": "wired_as_sage_preserving_candidate"
+    },
+    "qkv_projection_and_attention_prep": {
+      "repository": "rapid_h3",
+      "source": "Rapid-H3/custom_nodes/rapid_h3/cutlass_fp8.py and attn_int8.py",
+      "entry_points": ["int8_gemm_qkv_prep", "attention_rr", "attention_pre"],
+      "sm_target": "sm_120",
+      "status": "attention_prep_is_ab_only"
+    },
+    "gated_residual_and_swiglu": {
+      "repository": "rapid_h3",
+      "source": "Rapid-H3/custom_nodes/rapid_h3/csrc/fp8_rowwise.cu",
+      "entry_points": ["int8_gemm_gated_residual", "int8_gemm_swiglu"],
+      "sm_target": "sm_120",
+      "status": "wired_through_rapid_fused_block"
+    },
+    "speedkit_sm120": {
+      "repository": "speedkit",
+      "source": "ComfyUI-H3-SpeedKit/kernels/{convrot,norm_quant,gemm,residual_quant,dense}",
+      "build_script": "ComfyUI-H3-SpeedKit/tools/build_kernels.py",
+      "sm_targets": ["sm_120", "sm_120a"],
+      "toolchain": {
+        "pytorch": "2.12.0+cu130",
+        "triton": "3.7.0",
+        "cuda_toolkit": "13.0",
+        "comfy_kitchen": "0.2.36",
+        "cutlass": "4.5.0"
+      },
+      "status": "wired_as_explicit_alternate_attention_candidate"
+    },
+    "rapid_int8_attention": {
+      "repository": "rapid_h3",
+      "source": "Rapid-H3/custom_nodes/rapid_h3/csrc/attn_int8.cu",
+      "node": "RapidH3Int8Attention",
+      "configured_config": 190,
+      "sm_target": "sm_120a",
+      "status": "attention_ab_only"
+    },
+    "sage_attention_baseline": {
+      "repository": "local Comfy-Kitchen/SageAttention",
+      "node": "PathchSageAttentionKJ",
+      "settings": {"sage_attention": "auto", "allow_compile": false},
+      "production_default": true,
+      "sol_attention": false
+    },
+    "pyopt_video_vae": {
+      "repository": "pyopt",
+      "source": "ComfyUI-H3VAE-PyOpt/pytorch_decoder_optim.py",
+      "features": ["torch.compile", "decoder fusions", "fixed-shape warmup", "optional StaticCUDAGraphDecoder reference"],
+      "status": "wired_fp16_loader; fixed-shape CUDA graph adapter wired"
+    },
+    "tensorrt_video_vae": {
+      "repository": "tensorrt_vae",
+      "source": "ComfyUI-H3VAE_TRT/minimax_trt_node.py",
+      "status": "loader_and_linux_sm120_builder_wired; engine_qualification_required",
+      "i2v_requirement": "decoder_and_encoder_engines_are_mandatory",
+      "no_engine_offload": true
+    },
+    "flashattention_h3": {
+      "repository": "pika_flex_runtime",
+      "source": "pika_flex_runtime/attention.py",
+      "status": "strict_h3_shape_gated_ab_adapter",
+      "fallback": "existing_sage_override",
+      "errors": "strict; no silent SDPA fallback"
+    },
+    "cuda_graph_video_vae": {
+      "repository": "pika_flex_runtime",
+      "source": "pika_flex_runtime/nodes.py + pyopt/pytorch_decoder_optim.py",
+      "status": "fixed_shape_decoder_tile_boundary_wired",
+      "shape": [1, 24, 7, 16, 16],
+      "tile_batch": 1,
+      "scope": "video_vae_decoder_tile_only"
+    }
+  },
+  "repositories": {
+    "rowchunk": {
+      "url": "https://github.com/barkeslim-ops/ComfyUI-H3-Int8RowChunk.git",
+      "commit": "269e9ef20a2c6d36c6fb93361c38df4140547ad9",
+      "role": "ComfyUI model patch for row-chunked INT8 TensorWise/ConvRot GEMMs"
+    },
+    "pyopt": {
+      "url": "https://github.com/fishelegs/ComfyUI-H3VAE-PyOpt.git",
+      "commit": "5face9697f0170c4e67a39f3728cc8da3f6607e7",
+      "role": "ComfyUI H3 VAE loader with Triton and torch.compile optimizations"
+    },
+    "speedkit": {
+      "url": "https://github.com/Tokha233/ComfyUI-H3-SpeedKit.git",
+      "commit": "c96d05099ef67fd4594655c51180cc929f82bccc",
+      "role": "SM120 kernel source and selective DiT integration reference"
+    },
+    "rapid_h3": {
+      "url": "https://github.com/jeet0733/Rapid-H3.git",
+      "commit": "b9c78763122a172d7efad51799c1ce10ca1af598",
+      "role": "H3 INT8 GEMM, quantization, fusion, timing, and quality reference"
+    },
+    "tensorrt_vae": {
+      "url": "https://github.com/Windowsislamicgroup6102/ComfyUI-H3VAE_TRT.git",
+      "commit": "4008b2044a49034782c9c489b112836ec7cccedb",
+      "role": "TensorRT/ONNX VAE reference; Linux/Modal adapter still required"
+    },
+    "pika_flex_runtime": {
+      "path": "pika_flex_runtime",
+      "commit": "workspace",
+      "role": "strict H3 FlashAttention A/B, fixed-shape PyOpt CUDA Graph VAE adapter, and runtime telemetry"
+    }
+  },
+  "variants": {
+    "baseline": {
+      "status": "ready",
+      "transform": "none"
+    },
+    "rowchunk_1024": {
+      "status": "ready_to_build",
+      "transform": "rowchunk",
+      "chunk_rows": 1024,
+      "repository": "rowchunk",
+      "image": {
+        "custom_nodes": ["rowchunk"],
+        "python_packages": [],
+        "compile_architecture": "sm_120"
+      }
+    },
+    "rowchunk_2048": {
+      "status": "ready_to_build",
+      "transform": "rowchunk",
+      "chunk_rows": 2048,
+      "repository": "rowchunk",
+      "image": {
+        "custom_nodes": ["rowchunk"],
+        "python_packages": [],
+        "compile_architecture": "sm_120"
+      }
+    },
+    "rowchunk_4096": {
+      "status": "ready_to_build",
+      "transform": "rowchunk",
+      "chunk_rows": 4096,
+      "repository": "rowchunk",
+      "image": {
+        "custom_nodes": ["rowchunk"],
+        "python_packages": [],
+        "compile_architecture": "sm_120"
+      }
+    },
+    "pyopt_fp16": {
+      "status": "ready_to_build_with_asset_prerequisite",
+      "transform": "pyopt_fp16",
+      "repository": "pyopt",
+      "required_asset": "/weights/h3vae/FL2VA/video_vae",
+      "image": {
+        "custom_nodes": ["pyopt"],
+        "python_packages": ["safetensors", "triton==3.6.0"],
+        "torch_stack": {
+          "pytorch": "2.11.0",
+          "cuda_toolkit": "13.0",
+          "triton": "3.6.0",
+          "compile_architecture": "sm_120"
+        }
+      },
+      "settings": {
+        "dtype": "fp16",
+        "decoder_tile_size": 256,
+        "tile_batch": 8,
+        "compile_decoder": true,
+        "compile_encoder": true,
+        "encoder_staged_batch": 4,
+        "cudnn_benchmark": true,
+        "warmup": "both",
+        "warmup_frames": 124,
+        "warmup_width": 576,
+        "warmup_height": 1024,
+        "log_calls": true,
+        "encoder_tile_size": 0,
+        "fast_linear": false,
+        "decode_fusions": true,
+        "int8_decode": false,
+        "int8_encode": false
+      }
+    },
+    "rowchunk_pyopt_2048": {
+      "status": "ready_to_build_after_isolated_passes",
+      "transform": "rowchunk_then_pyopt_fp16",
+      "chunk_rows": 2048,
+      "repositories": ["rowchunk", "pyopt"]
+    },
+    "speedkit_sm120": {
+      "status": "attention_ab_only_ready_to_build",
+      "transform": "speedkit_sm120",
+      "repository": "speedkit",
+      "target": "Pika Flex DiT only",
+      "attention_backend": "comfy_kitchen_int8_dense",
+      "image": {
+        "custom_nodes": ["speedkit"],
+        "python_packages": ["comfy-kitchen==0.2.36"],
+        "torch_stack": {
+          "pytorch": "2.12.0+cu130",
+          "cuda_toolkit": "13.0",
+          "triton": "3.7.0",
+          "compile_architecture": ["sm_120", "sm_120a"]
+        },
+        "kernel_build": "ComfyUI-H3-SpeedKit/tools/build_kernels.py"
+      },
+      "excluded": ["Sage in this A/B graph", "Larry LoRA", "Turbo sampler", "Sol attention", "INT8 VAE"]
+    },
+    "speedkit_sm120_pyopt_ab": {
+      "status": "attention_ab_only_after_isolated_passes",
+      "transform": "speedkit_sm120_then_pyopt_fp16",
+      "repositories": ["speedkit", "pyopt"],
+      "required_asset": "/weights/h3vae/FL2VA/video_vae",
+      "attention_backend": "comfy_kitchen_int8_dense"
+    },
+    "rapid_h3_sm120": {
+      "status": "ready_to_build_with_sm120_jit_qualification",
+      "transform": "rapid_h3_linear_sage",
+      "repository": "rapid_h3",
+      "target": "Pika Flex DiT only",
+      "attention_backend": "sage",
+      "kernel_surfaces": [
+        "convrot_int8_gemm",
+        "fused_norm_modulation_quantization",
+        "qkv_projection_and_attention_prep",
+        "gated_residual_and_swiglu"
+      ],
+      "image": {
+        "custom_nodes": ["rapid_h3"],
+        "python_packages": ["safetensors"],
+        "env": {
+          "RAPIDH3_VAE_FAST": "0",
+          "RAPIDH3_BUILD": "/data/rapid_h3_build",
+          "RAPIDH3_CUTLASS": "/opt/cutlass"
+        },
+        "compile_architecture": "sm_120"
+      },
+      "excluded": ["Rapid custom attention", "ts_h2", "ts_s6", "Turbo LoRA", "Sol attention", "alternate sampler"]
+    },
+    "rapid_h3_linear_sage_instrumented": {
+      "status": "instrumentation_only",
+      "transform": "rapid_h3_linear_sage_instrumented",
+      "repository": "rapid_h3",
+      "image": {
+        "custom_nodes": ["rapid_h3"],
+        "env": {
+          "RAPIDH3_VAE_FAST": "0",
+          "RAPIDH3_STEPS": "/data/output/rapidh3_steps.jsonl"
+        }
+      },
+      "measurement_warning": "CUDA-synchronized per-step logging adds overhead; never use this graph for final throughput numbers."
+    },
+    "rapid_h3_linear_sage_profiled": {
+      "status": "instrumentation_only",
+      "transform": "rapid_h3_linear_sage_profiled",
+      "repository": "rapid_h3",
+      "profile_step": 3,
+      "image": {
+        "custom_nodes": ["rapid_h3"],
+        "env": {
+          "RAPIDH3_VAE_FAST": "0",
+          "RAPIDH3_PROFILE": "/data/output/rapidh3_profile.txt",
+          "RAPIDH3_PROFILE_PERIOD": "8"
+        }
+      },
+      "measurement_warning": "torch.profiler is diagnostic only and is not a performance variant."
+    },
+    "rapid_h3_int8_attention_190_ab": {
+      "status": "attention_ab_only_ready_to_build",
+      "transform": "rapid_h3_int8_attention",
+      "repository": "rapid_h3",
+      "config": 190,
+      "attention_backend": "rapid_int8_attention",
+      "production_default": false,
+      "image": {
+        "custom_nodes": ["rapid_h3"],
+        "env": {
+          "RAPIDH3_VAE_FAST": "0",
+          "RAPIDH3_ATTN_CONFIG": "190",
+          "RAPIDH3_BUILD": "/data/rapid_h3_build",
+          "RAPIDH3_CUTLASS": "/opt/cutlass"
+        },
+        "compile_architecture": ["sm_120", "sm_120a"]
+      },
+      "excluded": ["Sol attention", "exact_rows", "alternate LoRA", "alternate sampler"]
+    },
+    "rapid_h3_linear_sage_pyopt_fp16": {
+      "status": "ready_to_build_after_isolated_passes",
+      "transform": "rapid_h3_linear_sage_then_pyopt_fp16",
+      "repositories": ["rapid_h3", "pyopt"],
+      "required_asset": "/weights/h3vae/FL2VA/video_vae"
+    },
+    "rapid_h3_int8_attention_190_pyopt_ab": {
+      "status": "attention_ab_only_after_isolated_passes",
+      "transform": "rapid_h3_int8_attention_then_pyopt_fp16",
+      "repositories": ["rapid_h3", "pyopt"],
+      "config": 190,
+      "required_asset": "/weights/h3vae/FL2VA/video_vae"
+    },
+    "rapid_h3_vae_fast4": {
+      "status": "not_graph_integrated_fail_closed",
+      "transform": "none",
+      "repository": "rapid_h3",
+      "target": "production video VAE decode only",
+      "attention_backend": "sage",
+      "image": {
+        "custom_nodes": ["rapid_h3"],
+        "env": {
+          "RAPIDH3_VAE_FAST": "4",
+          "RAPIDH3_VAE_TILES": "28",
+          "RAPIDH3_BUILD": "/data/rapid_h3_build",
+          "RAPIDH3_CUTLASS": "/opt/cutlass"
+        },
+        "compile_architecture": "sm_120"
+      },
+      "audio_vae": "native_fp32",
+      "excluded": ["Sol attention", "alternate LoRA", "alternate sampler"]
+    },
+    "flashattention_ab": {
+      "status": "ready_to_build_attention_ab",
+      "transform": "flashattention_h3",
+      "repository": "pika_flex_runtime",
+      "baseline_backend": "sage",
+      "candidate_backend": "flashattention",
+      "production_default": "sage",
+      "image": {
+        "custom_nodes": ["pika_flex_runtime"],
+        "python_packages": ["flash-attn"],
+        "compile_architecture": "sm_120"
+      },
+      "graph_status": "strict_h3_shape_gated_override_wired",
+      "sol_attention": false,
+      "comparison_contract": "same graph, Pika LoRA, seed, six-sigma schedule, 576x1024x124 shape, and synchronized warm-run protocol"
+    },
+    "tensorrt_vae": {
+      "status": "adapter_required",
+      "transform": "tensorrt_video_vae",
+      "repository": "tensorrt_vae",
+      "graph_status": "wired_when_decoder_and_encoder_engines_are_supplied",
+      "cli_requirements": ["--decoder-engine", "--encoder-engine"],
+      "target_shape": {
+        "frames": 124,
+        "width": 576,
+        "height": 1024,
+        "latent_shape": "derive_from_the_actual_H3_VAE_export"
+      },
+      "production_audio_vae": "native_fp32",
+      "engine_warning": "The checked-out compiler is Windows-oriented; use tensorrt_h3/build_h3_vae_engines.py for Linux/SM120 fixed-profile builds, then validate deserialization and reconstruction quality on the target RTX PRO 6000."
+    },
+    "compile_cuda_graph": {
+      "status": "ready_to_build_with_pyopt_adapter",
+      "transform": "pyopt_cuda_graph",
+      "repositories": ["pyopt", "pika_flex_runtime"],
+      "required_asset": "/weights/h3vae/FL2VA/video_vae",
+      "warmup": 3,
+      "capture_scope": "video_vae_decoder_tile_only",
+      "fixed_shape": {
+        "latent": [1, 24, 7, 16, 16],
+        "frames": 124,
+        "width": 576,
+        "height": 1024
+      },
+      "reference": "ComfyUI-H3VAE-PyOpt/pytorch_decoder_optim.py::StaticCUDAGraphDecoder",
+      "full_comfyui_graph": false,
+      "graph_status": "lazy_capture_on_first_matching_tile; shape_mismatch_or_capture_failure_is_fatal",
+      "rules": [
+        "capture only after all model weights and LoRA are resident",
+        "do not capture text encoding, image conditioning, muxing, or dynamic file I/O",
+        "report compile and capture time separately from warm inference"
+      ]
+    }
+  }
+}
