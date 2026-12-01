@@ -2,6 +2,8 @@
 
 Run date: 2026-12-01 (Asia/Kolkata).
 
+For the repository-level evidence assessment and remaining optimization plan, see [`REPOSITORY_ASSESSMENT.md`](REPOSITORY_ASSESSMENT.md). This results file records measured runs; it does not promote alternate repository recipes into production.
+
 ## Shared Modal contract
 
 - GPU: NVIDIA RTX PRO 6000 Blackwell Server Edition, SM120.

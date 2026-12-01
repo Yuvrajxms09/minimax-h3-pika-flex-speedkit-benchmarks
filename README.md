@@ -4,6 +4,8 @@ Private handoff repository for the fixed MiniMax H3 Pika Flex I2V workflow on an
 
 This repository contains the actual SpeedKit integration used for the ComfyUI 0.39 benchmark, the repeatable Modal and MagicHour harnesses, pinned compatibility data, and the raw JSON timing evidence. It does not contain model weights, API keys, compiled CUDA binaries, or production deployment credentials.
 
+The full repository-by-repository optimization triage—including published evidence, realistic Pika E2E expectations, the fixed production constraints, excluded paths, and the remaining work queue—is in [`docs/REPOSITORY_ASSESSMENT.md`](docs/REPOSITORY_ASSESSMENT.md). Read it before treating any cloned repository's benchmark or workflow as applicable to production.
+
 ## Fixed production contract
 
 - GPU: RTX PRO 6000 Blackwell, compute capability 12.0.
@@ -13,6 +15,8 @@ This repository contains the actual SpeedKit integration used for the ComfyUI 0.
 - No Sol Attention and no alternate turbo LoRA.
 - No intentional offloading.
 - SageAttention is the production default. Dense INT8 is an explicit A/B arm only.
+
+The Pika Flex LoRA is fixed at strength `1.0`; changing it invalidates the comparison. The six-step LCM sigma schedule is also fixed. Repository examples using Turbo, Larry, FastH3, sparse attention, or another sampler are research references only.
 
 ## What is implemented
 

@@ -1,5 +1,7 @@
 # Implementation notes
 
+The repository-level triage and remaining work queue are in [`REPOSITORY_ASSESSMENT.md`](REPOSITORY_ASSESSMENT.md). This file is limited to the implemented SpeedKit/ComfyUI integration boundary.
+
 ## Baseline graph
 
 The source graph is `integration/workflows/i2v_v1_pika_flex.json`. The graph preserves the original first-frame input, prompt, Pika Flex LoRA, LCM sampler, manual sigma list, 6-step schedule, 124-frame output and audio path.
