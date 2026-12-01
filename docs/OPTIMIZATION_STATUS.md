@@ -11,9 +11,10 @@ SpeedKit dense INT8 DiT path
 + ComfyUI native 36-block INT8 ConvRot video VAE
 + FP32 audio VAE
 + fixed Pika Flex LoRA
++ ComfyStreamerH3 temporal decode, Triton RGB24 packing, pinned staging and NVENC output
 ```
 
-The native INT8 ConvRot VAE is applied after the SpeedKit graph transform. It is used for both the first-frame I2V encode and final video decode. The audio VAE, LoRA, sampler, sigmas, frame count and output path remain unchanged.
+The native INT8 ConvRot VAE is applied after the SpeedKit graph transform. It is used for both the first-frame I2V encode and final video decode. The audio VAE, LoRA, sampler, sigmas and frame count remain unchanged.
 
 The selected stack's ComfyStreamerH3 output-boundary qualification measured
 **15.493 s median** at 704×704 after five warmups and five measured requests,
@@ -25,6 +26,13 @@ because it races the global model cache; audio remains on the serial ComfyUI
 node.
 
 This is the best measured candidate, not yet the unconditional production default. The measured arm uses SpeedKit dense INT8 attention, while the production attention contract remains SageAttention. Native INT8 video VAE still needs broader visual, temporal and audio qualification before replacing the FP16 VAE in production.
+
+The [PyTorch end-to-end profile](E2E_PROFILE_2026-12-02.md) of this exact
+candidate recorded six transformer forwards (11.386 s CUDA range total),
+video VAE decode (2.678 s), text encoding (0.718 s), first-frame VAE encode
+(0.126 s), audio VAE decode (0.112 s), and overlapping NVENC compression
+(2.932 s). The profile forced the same image bytes through fresh conditioning;
+its instrumented wall time is not comparable to the unprofiled median.
 
 The second-best measured complete stack is **SpeedKit fused kernels +
 SageAttention + native INT8 ConvRot video VAE**, at **16.590 s median**.
@@ -80,12 +88,14 @@ The selected native INT8 arm saves 1.602 s against its direct FP16 VAE control. 
 
 The ranking is therefore:
 
-1. **SpeedKit dense INT8 + native INT8 ConvRot VAE — 15.709 s median.**
-   This is **2.696 s / 14.65% lower latency** than the 18.406 s Sage
-   baseline, or **17.16% faster by ratio**. It is the overall fastest measured
-   stack, but dense INT8 attention changes the arithmetic and remains an
-   experimental, quality-gated A/B.
-2. **SpeedKit fused kernels + SageAttention + native INT8 ConvRot VAE —
+1. **SpeedKit dense INT8 + native INT8 ConvRot VAE + ComfyStreamerH3 output — 15.493 s median.**
+   This is **0.217 s / 1.38% lower latency** than the 15.709 s native-output
+   version of the same model stack. Against the earlier 18.406 s Sage baseline,
+   it is 2.913 s / 15.83% lower latency; that broader comparison changes
+   attention, VAE and output. Dense INT8 attention remains quality-gated.
+2. **SpeedKit dense INT8 + native INT8 ConvRot VAE + native `SaveVideo` —
+   15.709 s median.** This is the direct output-path control.
+3. **SpeedKit fused kernels + SageAttention + native INT8 ConvRot VAE —
    16.590 s median.** This is **1.816 s / 9.87% lower latency** than the same
    Sage baseline, or **10.95% faster by ratio**. It is the fastest measured
    Sage-preserving stack and the correct performance reference for the fixed

@@ -78,24 +78,24 @@ approved.
 
 ## Ranked complete-stack configurations
 
-The two fastest measured configurations are ranked below against the same
+The measured configurations are ranked below against the same
 recorded ComfyUI 0.39 Sage baseline at **18.405748 s median**. These are full
 request wall times from prompt submission through verified MP4 output, not
 just denoising time.
 
 | Rank | Configuration | Median | Difference vs Sage baseline | Relative speed | Status |
 | ---: | --- | ---: | ---: | ---: | --- |
-| 1 | **SpeedKit dense INT8 + native INT8 ConvRot VAE** | **15.709350 s** | **2.696398 s lower / 14.65% lower latency** | **17.16% faster by ratio** | Fastest measured; dense attention remains experimental |
-| 2 | **SpeedKit fused kernels + SageAttention + native INT8 ConvRot VAE** | **16.589912 s** | **1.815836 s lower / 9.87% lower latency** | **10.95% faster by ratio** | Fastest measured Sage-preserving configuration |
+| 1 | **SpeedKit dense INT8 + native INT8 ConvRot VAE + ComfyStreamerH3 output** | **15.492775 s** | **2.912973 s lower / 15.83% lower latency** | **18.80% faster by ratio** | Fastest measured complete output path; dense attention remains experimental |
+| 2 | **SpeedKit dense INT8 + native INT8 ConvRot VAE + native `SaveVideo`** | **15.709350 s** | **2.696398 s lower / 14.65% lower latency** | **17.16% faster by ratio** | Direct output-path control |
+| 3 | **SpeedKit fused kernels + SageAttention + native INT8 ConvRot VAE** | **16.589912 s** | **1.815836 s lower / 9.87% lower latency** | **10.95% faster by ratio** | Fastest measured Sage-preserving configuration |
 
-The first-ranked arm changes both the attention backend and the video VAE
-relative to the baseline. It is therefore the fastest measured candidate, not
-an unconditional production decision. The second-ranked arm keeps
-SageAttention and adds the same native INT8 ConvRot VAE on top of SpeedKit's
-Sage-preserving fused path; it is the relevant production-compatible
-performance result while Sage remains the fixed attention default.
+The first-ranked arm changes attention, video VAE and output path relative to
+the baseline. It is the fastest measured candidate, not an unconditional
+production decision. The third-ranked arm keeps SageAttention and adds the
+native INT8 ConvRot VAE on top of SpeedKit's Sage-preserving fused path; it is
+the relevant Sage-preserving performance result.
 
-The second-ranked Sage/native-INT8 run used warmups of `64.253, 20.723,
+The third-ranked Sage/native-INT8 run used warmups of `64.253, 20.723,
 16.435, 16.379, 16.422 s` and measured requests of `16.450, 16.590, 16.593,
 16.490, 16.737 s`. Its ComfyUI internal median was `16.12 s`. The native VAE
 guard logged `144/144 INT8 ConvRot decoder linears across 36 blocks` during
@@ -103,14 +103,14 @@ model loading; this is startup evidence for the loaded VAE structure, while
 the strict runner separately verified all SpeedKit kernel-hit and fallback
 conditions.
 
-The first-ranked dense/native-INT8 run used warmups of `61.988, 19.719,
+The second-ranked dense/native-INT8 native-output run used warmups of `61.988, 19.719,
 15.534, 15.450, 15.626 s` and measured requests of `15.555, 15.491, 15.916,
 15.728, 15.709 s`. Its median is `15.709350 s`. The direct same-image FP16
 control was `17.311186 s`, so the native VAE itself reduced that dense-path
 control by `1.601836 s` or **9.25%**. The baseline comparison above combines
 the attention and VAE changes and should not be described as a VAE-only gain.
 
-Both ranked arms used CUDA 13.0, ComfyUI 0.39.0, Comfy-Kitchen 0.2.36,
+All ranked arms used CUDA 13.0, ComfyUI 0.39.0, Comfy-Kitchen 0.2.36,
 RTX PRO 6000/SM120, 704×704, 124 frames at 24 FPS, six LCM forwards, the
 fixed Pika Flex LoRA at strength 1.0, no offload and no Sol or sparse
 attention. Native INT8 video and audio/output quality still require broader
@@ -119,6 +119,7 @@ FP16 VAE production path.
 
 Raw ranked results:
 
+- [`SpeedKit dense INT8 + native INT8 VAE + ComfyStreamerH3 output`](../results/pika_flex_modal_speedkit_v039_dense_int8_native_int8_convrot_comfystreamer_704x704.json)
 - [`SpeedKit dense INT8 + native INT8 VAE`](../results/pika_flex_modal_speedkit_v039_dense_int8_native_int8_convrot_704x704.json)
 - [`SpeedKit fused + Sage + native INT8 VAE`](../results/pika_flex_modal_speedkit_v039_sage_native_int8_convrot_704x704.json)
 - [`Sage baseline`](../results/pika_flex_modal_sage_cuda13_v039_704_square_5warm.json)
@@ -163,6 +164,12 @@ an explicit compatibility choice, not a silent fallback. The measured output
 optimization is the temporal decode/Triton/pinned/NVENC path.
 
 Raw file: [`pika_flex_modal_speedkit_v039_dense_int8_native_int8_convrot_comfystreamer_704x704.json`](../results/pika_flex_modal_speedkit_v039_dense_int8_native_int8_convrot_comfystreamer_704x704.json)
+
+The [full PyTorch Profiler stage breakdown](E2E_PROFILE_2026-12-02.md) was
+collected separately on this best configuration. The profile forced text and
+first-frame VAE encode to run after warmup by copying the identical input
+image under a new filename. Its instrumented wall time is diagnostic only and
+does not replace the five-run 15.493 s median.
 
 ## Isolated Rapid-H3 candidate A/B
 

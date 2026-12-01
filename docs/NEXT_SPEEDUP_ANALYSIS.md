@@ -23,7 +23,7 @@ Its [Milestone 2 profiler](../../optimization_repos/h3-megakernel/docs/milestone
 | Candidate | Status | Evidence |
 | --- | --- | --- |
 | SpeedKit dense INT8 | Measured at 704×704 | 17.030 s median before the native VAE A/B; dense attention remains an experimental backend. |
-| SpeedKit dense INT8 + native INT8 ConvRot VAE | Measured at 704×704 | **15.709 s median; current best measured complete stack.** Direct FP16 VAE control: 17.311 s. Quality gate open. |
+| SpeedKit dense INT8 + native INT8 ConvRot VAE + native `SaveVideo` | Measured at 704×704 | **15.709 s median; direct control for the faster streaming output path.** Direct FP16 VAE control: 17.311 s. Quality gate open. |
 | SpeedKit dense INT8 + native INT8 ConvRot VAE + ComfyStreamerH3 | Measured at 704×704 | **15.493 s median; current best measured output path.** Output contract passed; quality gate open. |
 | SpeedKit fused + SageAttention + native INT8 ConvRot VAE | Measured at 704×704 | **16.590 s median; second-best complete stack and fastest Sage-preserving result.** Quality gate open. |
 | SpeedKit dense INT8 + PyOpt INT8 decoder | Measured at 704×704 | 16.085 s median; slower than native INT8 and not selected. |

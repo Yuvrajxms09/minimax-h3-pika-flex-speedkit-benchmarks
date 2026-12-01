@@ -76,7 +76,7 @@ if not COMFYUI_CONFIG["qualification"]:
         "and cannot run a benchmark"
     )
 COMFY = "/opt/ComfyUI"
-APP_NAME = f"h3-pika-flex-speedkit-{COMFYUI_PROFILE}-output-ab-20261201"
+APP_NAME = f"h3-pika-flex-speedkit-{COMFYUI_PROFILE}-e2e-profile-20261202"
 WEIGHTS_ROOT = "/weights"
 WEIGHTS_VOLUME_NAME = "h3-weights"
 GPU = "RTX-PRO-6000"
@@ -631,6 +631,7 @@ class PikaFlexSpeedKitBenchmark:
         environment.update({
             "PYTHONNOUSERSITE": "1",
             "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+            "PIKA_PROFILE_WORKER": "1",
         })
         self.log_path = Path("/tmp/comfy/comfyui.log")
         self.log_handle = self.log_path.open("w", encoding="utf-8")
@@ -770,6 +771,7 @@ class PikaFlexSpeedKitBenchmark:
         attention_backend: str,
         video_vae_backend: str,
         streaming_output: bool,
+        profile_e2e: bool = False,
     ) -> dict[str, Any]:
         import requests
 
@@ -792,7 +794,8 @@ class PikaFlexSpeedKitBenchmark:
         before = _gpu_snapshot()
         response = requests.post(
             "http://127.0.0.1:8188/prompt",
-            json={"prompt": graph, "client_id": client_id},
+            json={"prompt": graph, "client_id": client_id,
+                  "extra_data": {"pika_e2e_profile": profile_e2e}},
             timeout=60,
         )
         if not response.ok:
@@ -827,6 +830,23 @@ class PikaFlexSpeedKitBenchmark:
         log_delta = self.log_path.read_text(errors="replace")[log_before:].splitlines()
         evidence = _speedkit_evidence(log_delta)
         stream_evidence = _streaming_evidence(log_delta) if streaming_output else None
+        profile_summary = None
+        if profile_e2e:
+            profile_path = Path("/tmp/comfy/output/profiles") / f"{prompt_id}.summary.json"
+            if not profile_path.is_file():
+                raise RuntimeError(f"PyTorch profiler summary missing for {prompt_id}; log tail: {log_delta[-30:]}")
+            profile_summary = json.loads(profile_path.read_text(encoding="utf-8"))
+            if profile_summary.get("prompt_id") != prompt_id or not profile_summary.get("torch_ranges"):
+                raise RuntimeError(f"PyTorch profiler did not record this prompt: {profile_summary!r}")
+            trace_path = profile_path.with_name(f"{prompt_id}.trace.json")
+            if not trace_path.is_file() or trace_path.stat().st_size == 0:
+                raise RuntimeError(f"PyTorch profiler trace is empty or missing: {trace_path}")
+            target_dir = Path("/weights/benchmark_results/profiles")
+            target_dir.mkdir(parents=True, exist_ok=True)
+            for source in (profile_path, trace_path):
+                shutil.copy2(source, target_dir / source.name)
+            profile_summary["volume_trace_path"] = f"benchmark_results/profiles/{trace_path.name}"
+            profile_summary["volume_summary_path"] = f"benchmark_results/profiles/{profile_path.name}"
         sage_lines = _sage_lines(log_delta)
         sage_fallback_lines = _sage_fallback_lines(log_delta)
         sage_dispatch_seen = any("attention_backend=sage" in line for line in evidence["hit_reports"])
@@ -871,6 +891,7 @@ class PikaFlexSpeedKitBenchmark:
             "native_int8_vae_evidence": native_int8_vae_lines,
             "outputs": _output_metadata(history),
             "streaming_output_evidence": stream_evidence,
+            "diagnostic_profile": profile_summary,
         }
         print(
             f"{label}: wall={item['wall_seconds']:.3f}s "
@@ -931,6 +952,7 @@ class PikaFlexSpeedKitBenchmark:
         kitchen_version: str = QUALIFICATION_KITCHEN_VERSION,
         release_embeddings: bool = False,
         streaming_output: bool = False,
+        profile_e2e: bool = False,
     ) -> str:
         if attention_backend not in ("dense_int8", "sage"):
             raise ValueError(f"Unsupported SpeedKit attention backend: {attention_backend!r}")
@@ -962,6 +984,11 @@ class PikaFlexSpeedKitBenchmark:
             _find_single_node_id(workflow, "ComfyStreamerH3BenchmarkOutput")
             if "92" in workflow:
                 raise RuntimeError("Streaming output graph still contains the SaveVideo node")
+        if profile_e2e and not (streaming_output and attention_backend == "dense_int8"
+                                and video_vae_backend == "native_int8_convrot"):
+            raise ValueError("E2E profile is pinned to the best dense INT8/native INT8 VAE/streaming graph")
+        if profile_e2e and measured_runs != 1:
+            raise ValueError("Profile exactly one measured request after warmup")
         if warmup_runs < 1:
             raise ValueError("warmup_runs must be positive")
         if measured_runs < 1:
@@ -994,17 +1021,51 @@ class PikaFlexSpeedKitBenchmark:
             )
             for index in range(warmup_runs)
         ]
+        measured_workflow = workflow
+        if profile_e2e:
+            # An identical image under a new filename invalidates only the
+            # conditioning branch. It forces text and I2V encode to execute
+            # while retaining the warmed model weights and exact image pixels.
+            source = Path("/tmp/comfy/input", first_frame_name)
+            profile_name = f"{source.stem}_pika_profile_{uuid.uuid4().hex}{source.suffix}"
+            shutil.copy2(source, source.with_name(profile_name))
+            measured_workflow = copy.deepcopy(workflow)
+            measured_workflow["114"]["inputs"]["image"] = profile_name
         measured = [
             self._run_once(
-                workflow,
+                measured_workflow,
                 f"steady_{index + 1}",
                 base_seed + warmup_runs + index,
                 attention_backend=attention_backend,
                 video_vae_backend=video_vae_backend,
                 streaming_output=streaming_output,
+                profile_e2e=profile_e2e,
             )
             for index in range(measured_runs)
         ]
+        if profile_e2e:
+            profiled = measured[0]["diagnostic_profile"]
+            required = {"MiniMaxH3ImageToVideo", "SamplerCustomAdvanced",
+                        "PikaFlexStreamingVideoDecode", "ComfyStreamerH3BenchmarkVAEDecodeAudio",
+                        "ComfyStreamerH3BenchmarkOutput"}
+            seen = {row["class_type"] for row in profiled["node_wall_ms"]}
+            ranges = {row["name"] for row in profiled["torch_ranges"]}
+            if not required.issubset(seen) or not {
+                "pika/substage/text_encode", "pika/substage/video_vae_encode",
+                "pika/substage/dit_forward",
+            }.issubset(ranges):
+                raise RuntimeError(f"E2E profiler missed required stages: nodes={sorted(seen)}, ranges={sorted(ranges)}")
+            if len(profiled["model_forward_wall_ms"]) != 6:
+                raise RuntimeError(
+                    "E2E profiler expected exactly six transformer forwards; "
+                    f"observed {len(profiled['model_forward_wall_ms'])}"
+                )
+            profiled["conditioning_cache_refresh"] = {
+                "method": "same_input_bytes_new_filename",
+                "source_filename": first_frame_name,
+                "profile_filename": profile_name,
+                "source_sha256": hashlib.sha256(first_frame_bytes).hexdigest(),
+            }
         if attention_backend == "sage" and not all(
             item["sage_dispatch_seen"] for item in [*warmups, *measured]
         ):
@@ -1077,6 +1138,7 @@ class PikaFlexSpeedKitBenchmark:
                 ),
             },
             "streaming_output": streaming_output,
+            "diagnostic_profile": measured[0]["diagnostic_profile"] if profile_e2e else None,
             "warmup_runs": warmups,
             "steady_runs": measured,
             "steady_wall_summary_seconds": {
@@ -1163,6 +1225,7 @@ def main(
     attention_backend: str = "dense_int8",
     video_vae_backend: str = "native_fp16",
     streaming_output: bool = False,
+    profile_e2e: bool = False,
     preflight_only: bool = False,
 ) -> None:
     workflow_file = Path(workflow_path).expanduser().resolve()
@@ -1173,6 +1236,8 @@ def main(
         raise FileNotFoundError(first_frame_file)
     if warmup_runs < 1:
         raise ValueError("warmup_runs must be positive")
+    if profile_e2e and measured_runs != 1:
+        raise ValueError("Use one measured run for the diagnostic PyTorch profile")
     actual_speedkit_hash = _speedkit_embedded_source_sha256()
     if actual_speedkit_hash != SPEEDKIT_EMBEDDED_SOURCE_SHA256:
         raise RuntimeError(
@@ -1272,6 +1337,7 @@ def main(
         kitchen_version=KITCHEN_VERSION,
         release_embeddings=RELEASE_EMBEDDINGS,
         streaming_output=streaming_output,
+        profile_e2e=profile_e2e,
     )
     result = json.loads(result_json)
     if (video_vae_backend != "native_fp16" or streaming_output) and result_path == str(RESULTS_DEFAULT):

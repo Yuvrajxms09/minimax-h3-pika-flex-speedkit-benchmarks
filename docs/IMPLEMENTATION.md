@@ -72,10 +72,12 @@ INT8 ConvRot tensors with group size 256 and FP32 per-output-row scales. A
 failed guard aborts the request rather than allowing a dequantized or wrong
 VAE to be labeled optimized.
 
-The selected native INT8 arm measured 15.709 s median at 704×704, versus
-17.311 s for the same-image native FP16 control. This is the current best
-measured stack, not a claim that the native VAE has passed the final production
-quality gate. The measured output comparison and Hivemind evidence are in
+The native INT8 arm with native output measured 15.709 s median at 704×704,
+versus 17.311 s for the same-image native FP16 control. The complete stack
+with ComfyStreamerH3 output measured 15.493 s and is the current fastest
+measured configuration. Neither result establishes that the native VAE has
+passed the final production quality gate. The measured output comparison and
+Hivemind evidence are in
 [`VAE_INT8_SPEEDKIT_AB_2026-12-01.md`](VAE_INT8_SPEEDKIT_AB_2026-12-01.md).
 
 PyOpt INT8 was implemented as a separate comparison arm. It uses a direct
