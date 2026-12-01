@@ -1,0 +1,29 @@
+diff --git a/custom_nodes/rapid_h3/__init__.py b/custom_nodes/rapid_h3/__init__.py
+index 0300f8f..6413cea 100644
+--- a/custom_nodes/rapid_h3/__init__.py
++++ b/custom_nodes/rapid_h3/__init__.py
+@@ -282,7 +282,12 @@ def _fused_block(block, qkv_q, out_q, fc1_q, fc2_q):
+                 ev[2].record()
+             o = torch.empty(1, a.heads, s, a.head_dim, dtype=x.dtype, device=x.device)
+             tb = transformer_options.get("rapidh3_text_bias")  # RapidH3TextAttnBias
++            if os.environ.get("RAPIDH3_QUALIFICATION_LOG") == "1":
++                print(
++                    f"[rapid-h3-qualification] custom_int8_attention call shape=[1,{a.heads},{s},{a.head_dim}] config={rr_cfg}",
++                    flush=True,
++                )
+             if tb is not None:
+                 attn_int8.attention_rr_bias(q[0], k[0], v, rope_freqs, qw, kw, a.q_norm.eps,
+                                             _text_rows(transformer_options), tb, config=rr_cfg,
+                                             out=o[0].transpose(0, 1))
+@@ -1032,6 +1037,11 @@ class RapidH3Int8Attention:
+                 out = torch.empty_like(q)
+                 attn_int8.attention(q[0].transpose(0, 1), k[0].transpose(0, 1), v[0].transpose(0, 1),
+                                     kwargs.get("scale"), config=config, out=out[0].transpose(0, 1))
++                if os.environ.get("RAPIDH3_QUALIFICATION_LOG") == "1":
++                    print(
++                        f"[rapid-h3-qualification] custom_int8_attention call shape={list(q.shape)} config={config}",
++                        flush=True,
++                    )
+                 if exact:
+                     for a, b in exact_spans(kwargs.get("transformer_options", {}), q.shape[2]):
+                         out[:, :, a:b] = F.scaled_dot_product_attention(q[:, :, a:b], k, v, scale=kwargs.get("scale"))

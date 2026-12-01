@@ -1,5 +1,45 @@
 {
   "schema_version": 1,
+  "qualification_requirements": {
+    "gpu": "RTX-PRO-6000",
+    "compute_capability": "sm_120",
+    "cuda": "13.0",
+    "pytorch": "2.12.0+cu130",
+    "triton": "3.7.0",
+    "comfyui": "v0.39.0",
+    "comfyui_commit": "b0b743566f65daafc423b4fea8a2fbda94b3384a",
+    "comfy_kitchen": "0.2.36",
+    "sageattention": "v2.2.0",
+    "warmup_runs_min": 5,
+    "measured_runs_min": 5,
+    "intentional_offload": false,
+    "all_candidate_tests_must_use_this_stack": true,
+    "failure_policy": "missing kernel evidence, unsupported shape, or fallback is fatal"
+  },
+  "qualification_baseline": {
+    "workflow": "workflows/i2v_v1_pika_flex.json",
+    "gpu": "RTX-PRO-6000",
+    "compute_capability": "sm_120",
+    "cuda": "13.0",
+    "pytorch": "2.12.0+cu130",
+    "triton": "3.7.0",
+    "comfyui": "v0.39.0",
+    "comfyui_commit": "b0b743566f65daafc423b4fea8a2fbda94b3384a",
+    "comfy_kitchen": "0.2.36",
+    "attention": "sage",
+    "shape": [704, 704],
+    "warmup_runs": 5,
+    "measured_runs": 5,
+    "steady_state_median_seconds": 18.405748
+  },
+  "incompatibility_rules": {
+    "rowchunk_with_speedkit": "forbidden: both patch INT8 DiT linear dispatch",
+    "rowchunk_with_rapid_h3": "forbidden: both patch QKV/MLP linear dispatch",
+    "rapid_h3_with_speedkit": "forbidden: both patch DiT linear/fusion surfaces",
+    "candidate_attention_ownership": "one DiT patch owner per qualification image and graph",
+    "vae_composition": "PyOpt VAE combinations are considered only after isolated qualification",
+    "quality_contract": "Pika Flex LoRA, Sage default, six LCM transitions, and no Sol are immutable"
+  },
   "baseline": {
     "workflow": "workflows/i2v_v1_pika_flex.json",
     "gpu": "RTX-PRO-6000",
@@ -181,10 +221,11 @@
       "transform": "none"
     },
     "rowchunk_1024": {
-      "status": "ready_to_build",
+      "status": "ready_to_build_not_yet_measured",
       "transform": "rowchunk",
       "chunk_rows": 1024,
       "repository": "rowchunk",
+      "qualification_note": "Standalone Sage arm; do not compose with SpeedKit or another DiT linear patch owner",
       "image": {
         "custom_nodes": ["rowchunk"],
         "python_packages": [],
@@ -192,10 +233,11 @@
       }
     },
     "rowchunk_2048": {
-      "status": "ready_to_build",
+      "status": "ready_to_build_not_yet_measured",
       "transform": "rowchunk",
       "chunk_rows": 2048,
       "repository": "rowchunk",
+      "qualification_note": "Standalone Sage arm; do not compose with SpeedKit or another DiT linear patch owner",
       "image": {
         "custom_nodes": ["rowchunk"],
         "python_packages": [],
@@ -203,10 +245,11 @@
       }
     },
     "rowchunk_4096": {
-      "status": "ready_to_build",
+      "status": "ready_to_build_not_yet_measured",
       "transform": "rowchunk",
       "chunk_rows": 4096,
       "repository": "rowchunk",
+      "qualification_note": "Standalone Sage arm; do not compose with SpeedKit or another DiT linear patch owner",
       "image": {
         "custom_nodes": ["rowchunk"],
         "python_packages": [],
@@ -281,7 +324,7 @@
       "attention_backend": "comfy_kitchen_int8_dense"
     },
     "rapid_h3_sm120": {
-      "status": "ready_to_build_with_sm120_jit_qualification",
+      "status": "measured_candidate_not_production",
       "transform": "rapid_h3_linear_sage",
       "repository": "rapid_h3",
       "target": "Pika Flex DiT only",
@@ -301,6 +344,16 @@
           "RAPIDH3_CUTLASS": "/opt/cutlass"
         },
         "compile_architecture": "sm_120"
+      },
+      "last_qualification": {
+        "result": "results/pika_flex_rapid_h3_sage_cuda13_v039_576x1024_5warm.json",
+        "shape": [576, 1024],
+        "warmups": 5,
+        "measured_runs": 5,
+        "median_wall_seconds": 22.666124928,
+        "rapid_h3_linears_patched": 250,
+        "attention_fallbacks": 0,
+        "production_default": false
       },
       "excluded": ["Rapid custom attention", "ts_h2", "ts_s6", "Turbo LoRA", "Sol attention", "alternate sampler"]
     },
@@ -348,6 +401,38 @@
           "RAPIDH3_CUTLASS": "/opt/cutlass"
         },
         "compile_architecture": ["sm_120", "sm_120a"]
+      },
+      "excluded": ["Sol attention", "exact_rows", "alternate LoRA", "alternate sampler"]
+    },
+    "rapid_h3_int8_attention_190_strict_ab": {
+      "status": "attention_ab_measured_not_production",
+      "transform": "rapid_h3_int8_attention",
+      "repository": "rapid_h3",
+      "config": 190,
+      "attention_node": "PikaFlexRapidH3Int8Attention",
+      "attention_backend": "rapid_int8",
+      "production_default": false,
+      "image": {
+        "custom_nodes": ["rapid_h3", "rapid_h3_qualification"],
+        "env": {
+          "RAPIDH3_VAE_FAST": "0",
+          "RAPIDH3_ATTN_CONFIG": "190",
+          "RAPIDH3_BUILD": "/data/rapid_h3_build",
+          "RAPIDH3_CUTLASS": "/opt/cutlass"
+        },
+        "compile_architecture": ["sm_120", "sm_120a"]
+      },
+      "strict_runtime": "PikaFlexRapidH3Int8Attention rejects unsupported shapes/masks instead of delegating",
+      "last_qualification": {
+        "result": "results/pika_flex_rapid_h3_custom_attention_cuda13_v039_576x1024_5warm.json",
+        "shape": [576, 1024],
+        "warmups": 5,
+        "measured_runs": 5,
+        "median_wall_seconds": 21.761502115,
+        "custom_attention_calls": 3000,
+        "rapid_h3_linears_patched": 250,
+        "attention_fallbacks": 0,
+        "production_default": false
       },
       "excluded": ["Sol attention", "exact_rows", "alternate LoRA", "alternate sampler"]
     },

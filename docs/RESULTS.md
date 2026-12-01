@@ -38,6 +38,72 @@ Raw files:
 
 All dense runs reported `attention_backend=dense_int8`; all Sage runs reported `attention_backend=sage`. All runs had complete 50-block hit reports, no SpeedKit failure/fallback lines, and no Sage fallback evidence.
 
+## Isolated Rapid-H3 candidate A/B
+
+These runs use the same `576×1024`, 124-frame Pika Flex graph and the same
+CUDA 13 / ComfyUI 0.39 contract. They are separate from the 704×704 SpeedKit
+table above and must not be compared to that table as an end-to-end resolution
+claim.
+
+| Arm | Warmup wall times (s) | Measured wall times (s) | Median | Mean | Evidence |
+| --- | --- | --- | ---: | ---: | --- |
+| Rapid-H3 `int8_rot` linears + Sage | 172.963, 21.438, 21.670, 21.837, 21.923 | 22.159, 22.666, 22.749, 22.739, 22.570 | **22.666** | **22.576** | 250 linears patched; Sage active; no fallback |
+| Rapid-H3 custom INT8 attention (config 190 / kernel 90) | 270.378, 21.588, 21.722, 21.892, 21.994 | 21.848, 21.873, 21.722, 21.762, 21.754 | **21.762** | **21.792** | 3,000 custom-attention calls; no fallback |
+
+The custom-attention A/B was **3.99% faster** than the Sage-preserving
+Rapid-H3 linear candidate at this exact shape (`22.666 → 21.762 s`). This is
+an attention-only performance result, not a quality result: the custom INT8
+attention remains non-production until its output/video quality is compared
+against Sage. Sage remains the required production default.
+
+The first warmup in each arm includes model initialization and custom-kernel
+compilation. It is intentionally reported but excluded from the measured
+median/mean. Both runs passed the pinned GPU, CUDA, Torch, Triton, ComfyUI,
+Kitchen, source-commit, graph, LoRA, six-step, no-Sol, and no-offload gates.
+
+Raw files:
+
+- [`pika_flex_rapid_h3_sage_cuda13_v039_576x1024_5warm.json`](../results/pika_flex_rapid_h3_sage_cuda13_v039_576x1024_5warm.json)
+- [`pika_flex_rapid_h3_custom_attention_cuda13_v039_576x1024_5warm.json`](../results/pika_flex_rapid_h3_custom_attention_cuda13_v039_576x1024_5warm.json)
+
+The RowChunk sweep (`1024`, `2048`, `4096`) remains pending runtime
+qualification. Its runner uses the same protocol and fails closed unless a
+positive INT8 split count is observed. Candidate combinations with SpeedKit
+or another DiT linear patch owner are rejected.
+
+### Rapid qualification run status
+
+The completed Rapid-H3 result files above are the authoritative measurements.
+After the custom-attention run, a source-hash-only validation rerun was
+started to verify a final whitespace-only adapter change. It was intentionally
+stopped during warmups, before any measured runs, and is not a benchmark
+result. It did not replace or alter the completed result file.
+
+### RowChunk scope
+
+RowChunk is not an additional optimization layer on top of SpeedKit. It is an
+alternative owner for the INT8 DiT linear dispatch path:
+
+| Candidate | Main optimization surface | Attention | Relationship to SpeedKit |
+| --- | --- | --- | --- |
+| SpeedKit | Fused SM120 norm/modulation/quantization, QKV/RoPE preparation, ConvRot projections, FC1/FC2/gate epilogues, and optional dense INT8 attention | Dense INT8 or preserved Sage | Existing optimized path |
+| RowChunk | Row-range splitting for selected INT8 TensorWise/ConvRot GEMMs when the row dimension crosses a configured threshold | Preserved Sage | Separate alternative linear dispatcher; not additive |
+| Rapid-H3 linears | Rapid-H3 `int8_rot` fused linear and epilogue path | Preserved Sage | Separate alternative linear/fusion dispatcher; not additive |
+
+RowChunk may target some of the same QKV and projection calls that SpeedKit
+targets, but its mechanism is different: it changes the row decomposition and
+kernel dispatch of an INT8 GEMM. It does not add attention acceleration, alter
+the LoRA, change the sampler, or change the six-step schedule. Because both
+RowChunk and SpeedKit can own the same linear call sites, stacking them would
+risk double wrapping, double quantization, or bypassing one implementation;
+the qualification manifest therefore rejects that combination.
+
+The pending sweep will run `rowchunk_1024`, `rowchunk_2048`, and
+`rowchunk_4096` independently against the same Sage baseline. Each arm needs
+five warmups, five measured runs, a positive and recorded split count, no
+fallback evidence, and complete output verification. A threshold that produces
+zero useful splits is a non-result, not evidence of a SpeedKit improvement.
+
 ## MagicHour timings
 
 Request contract:

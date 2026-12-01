@@ -6,6 +6,13 @@ This repository contains the actual SpeedKit integration used for the ComfyUI 0.
 
 The full repository-by-repository optimization triage—including published evidence, realistic Pika E2E expectations, the fixed production constraints, excluded paths, and the remaining work queue—is in [`docs/REPOSITORY_ASSESSMENT.md`](docs/REPOSITORY_ASSESSMENT.md). Read it before treating any cloned repository's benchmark or workflow as applicable to production.
 
+All qualification tests are hard-gated to CUDA 13.0, PyTorch `2.12.0+cu130`,
+Triton 3.7.0, ComfyUI 0.39.0 at the pinned commit, Comfy-Kitchen 0.2.36,
+SageAttention 2.2.0, and the RTX PRO 6000/SM120. The compatibility-port rule
+for candidates that fail on 0.39 is documented in the assessment and
+implementation notes: reproduce upstream first, diff the API/forward/patcher
+contracts, then add an explicit v0.39 port with runtime evidence.
+
 ## Fixed production contract
 
 - GPU: RTX PRO 6000 Blackwell, compute capability 12.0.
@@ -92,11 +99,29 @@ modal run integration/modal_pika_flex_speedkit_benchmark.py \
 
 The Modal image builds SageAttention 2.2.0 for SM120 and SpeedKit's CUTLASS 4.5 kernels. Model files are loaded from the existing `h3-weights` Modal Volume through `snapshot_download`; the benchmark app is ephemeral and does not alter the production `h3-render` deployment.
 
+Run the isolated Sage-preserving candidates with the same five-warmup/five-measured protocol:
+
+```bash
+modal run integration/modal_pika_flex_sage_candidates_benchmark.py \
+  --candidate-variant rapid_h3_sm120 \
+  --warmup-runs 5 --measured-runs 5
+
+modal run integration/modal_pika_flex_sage_candidates_benchmark.py \
+  --candidate-variant rapid_h3_int8_attention_190_strict_ab \
+  --warmup-runs 5 --measured-runs 5
+```
+
+The first command tests Rapid-H3 linears with Sage. The second is an explicit
+Rapid-H3 custom-INT8-attention A/B; its strict adapter rejects unsupported
+shapes/masks instead of silently falling back. It is not the production
+attention default.
+
 ## Repository layout
 
 - [`speedkit/`](speedkit/) — modified SpeedKit source, native-kernel build tooling and compatibility manifest.
 - [`integration/pika_flex_workflow.py`](integration/pika_flex_workflow.py) — fail-closed graph transforms.
 - [`integration/modal_pika_flex_speedkit_benchmark.py`](integration/modal_pika_flex_speedkit_benchmark.py) — CUDA 13 Modal runner and evidence checks.
+- [`integration/modal_pika_flex_sage_candidates_benchmark.py`](integration/modal_pika_flex_sage_candidates_benchmark.py) — isolated RowChunk and Rapid-H3 Sage-preserving qualification runner.
 - [`integration/magichour_pika_flex_i2v_benchmark.py`](integration/magichour_pika_flex_i2v_benchmark.py) — five-run API timing harness.
 - [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md) — code-level architecture and 0.39 port boundary.
 - [`docs/RESULTS.md`](docs/RESULTS.md) — exact run arrays, medians, comparison rules and fallback evidence.

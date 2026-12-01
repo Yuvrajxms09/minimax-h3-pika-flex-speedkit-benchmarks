@@ -8,6 +8,7 @@ from .pika_flex_workflow import (
     load_manifest,
     load_workflow,
     validate_production_graph,
+    validate_variant_combination,
     validate_variant,
 )
 
@@ -33,6 +34,16 @@ class PikaFlexWorkflowTest(unittest.TestCase):
         self.assertEqual(patch["inputs"], {"model": ["122", 0], "chunk_rows": 2048})
         self.assertEqual(graph["122"]["inputs"]["strength_model"], 1.0)
         self.assertEqual(graph["121"]["inputs"]["sage_attention"], "auto")
+
+    def test_rowchunk_thresholds_are_explicit_and_preserve_sage(self):
+        for chunk_rows in (1024, 2048, 4096):
+            variant = f"rowchunk_{chunk_rows}"
+            graph = build_variant(self.graph, variant, manifest=self.manifest)
+            validate_variant(graph, variant, manifest=self.manifest)
+            patch = graph[str(graph["105:16"]["inputs"]["model"][0])]
+            self.assertEqual(patch["class_type"], "H3Int8RowChunk")
+            self.assertEqual(patch["inputs"]["chunk_rows"], chunk_rows)
+            self.assertEqual(graph["121"]["class_type"], "PathchSageAttentionKJ")
 
     def test_pyopt_replaces_only_video_vae(self):
         graph = build_variant(self.graph, "pyopt_fp16", manifest=self.manifest)
@@ -61,6 +72,23 @@ class PikaFlexWorkflowTest(unittest.TestCase):
         self.assertEqual(rapid["inputs"]["targets"], "qkv_proj,out_proj,fc1,fc2")
         self.assertEqual(graph["121"]["inputs"]["sage_attention"], "auto")
 
+    def test_diT_patch_owners_are_not_combinable(self):
+        invalid = (
+            ("rowchunk_2048", "speedkit_sm120"),
+            ("rowchunk_2048", "rapid_h3_sm120"),
+            ("rapid_h3_sm120", "speedkit_sm120"),
+        )
+        for variants in invalid:
+            with self.subTest(variants=variants):
+                with self.assertRaisesRegex(WorkflowContractError, "cannot be combined"):
+                    validate_variant_combination(variants, manifest=self.manifest)
+
+    def test_vae_only_composition_remains_allowed(self):
+        validate_variant_combination(
+            ("rapid_h3_sm120", "pyopt_fp16"),
+            manifest=self.manifest,
+        )
+
     def test_rapid_attention_is_explicit_ab(self):
         graph = build_variant(self.graph, "rapid_h3_int8_attention_190_ab", manifest=self.manifest)
         validate_variant(graph, "rapid_h3_int8_attention_190_ab")
@@ -68,6 +96,17 @@ class PikaFlexWorkflowTest(unittest.TestCase):
         self.assertEqual(attention["class_type"], "RapidH3Int8Attention")
         self.assertEqual(attention["inputs"]["config"], 190)
         self.assertEqual(graph["121"]["inputs"]["sage_attention"], "auto")
+
+    def test_rapid_attention_strict_ab_uses_explicit_adapter_node(self):
+        graph = build_variant(
+            self.graph,
+            "rapid_h3_int8_attention_190_strict_ab",
+            manifest=self.manifest,
+        )
+        validate_variant(graph, "rapid_h3_int8_attention_190_strict_ab", manifest=self.manifest)
+        attention = graph[str(graph["105:16"]["inputs"]["model"][0])]
+        self.assertEqual(attention["class_type"], "PikaFlexRapidH3Int8Attention")
+        self.assertEqual(attention["inputs"]["config"], 190)
 
     def test_speedkit_removes_conflicting_sage_override(self):
         graph = build_variant(self.graph, "speedkit_sm120", manifest=self.manifest)

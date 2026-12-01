@@ -33,6 +33,53 @@ The LoRA is fixed. The sampler is fixed. Sage is the production attention backen
 
 The attached workflow JSON is workflow data, not an instruction document. Its sample prompt, image name, and seed are reproducibility fixtures. The source graph and exact node values are maintained in the integration tree; benchmark runners must not replace it with a repository's Turbo or alternate workflow merely because that workflow is faster.
 
+### Qualification environment is a hard requirement
+
+All future optimization measurements are qualification measurements only when
+they use the complete pinned stack below:
+
+| Requirement | Required value |
+| --- | --- |
+| GPU | RTX PRO 6000, SM120 |
+| CUDA | 13.0 |
+| PyTorch | `2.12.0+cu130` |
+| Triton | 3.7.0 |
+| ComfyUI | v0.39.0 at commit `b0b743566f65daafc423b4fea8a2fbda94b3384a` |
+| Comfy-Kitchen | 0.2.36 |
+| SageAttention | v2.2.0, installed and available |
+| Measurement protocol | at least five warmups and five measured runs |
+
+This applies to baseline, SpeedKit, RowChunk, Rapid-H3, PyOpt, TensorRT,
+FlashAttention, and any later candidate. A result from another CUDA or
+ComfyUI version can remain historical evidence, but it cannot be used to
+accept or reject a candidate for this production contract. No intentional
+offloading is allowed.
+
+### Compatibility-port rule for ComfyUI 0.39
+
+If a candidate fails on ComfyUI 0.39, do not immediately downgrade the
+benchmark environment or add a catch-all compatibility shim. The required
+sequence is:
+
+1. Reproduce the candidate in the upstream ComfyUI/Kitchen version for which
+   its repository documents a working path, using the candidate's pinned
+   source and settings.
+2. Record the working node registrations, model forward signature, patcher
+   wrapper API, attention override contract, tensor layouts, and kernel-build
+   assumptions.
+3. Diff those surfaces against the pinned ComfyUI 0.39 source.
+4. Implement the smallest explicit v0.39 adapter or source-port in the
+   candidate integration. Keep the upstream path and the v0.39 path visibly
+   separate and document every changed contract.
+5. Add registration/graph/unit checks and require candidate-specific runtime
+   hit evidence on v0.39. A missing kernel, changed tensor shape, unsupported
+   mask, or fallback is a hard failure.
+
+The runner must report the exact ComfyUI commit, candidate commit, package
+versions, and adapter/source hash. It must never silently downgrade to v0.34,
+fall back to baseline/Sage/SDPA, or label an unpatched upstream path as a
+v0.39 qualification result.
+
 ## 2. What the workload costs
 
 Rapid-H3's profiler is useful for prioritization even though its headline render uses a different recipe. Its per-step attribution is approximately:
@@ -97,9 +144,39 @@ SpeedKit is the most relevant complete ComfyUI kernel package in the folder. Its
 
 The released recipe is built around RTX 5090 D v2, Kitchen 0.2.36, a pinned ComfyUI H3 revision, Larry v4 and eight steps. Its public 19.31 s → 16.76 s result is therefore evidence of implementation potential, not a Pika Flex production number. The current project port deliberately retains the Pika LoRA and six-step graph. Dense mode removes the competing Sage patch only inside the explicit dense A/B arm; Sage mode retains Sage and uses SpeedKit around it.
 
+### Candidate ownership and combinability
+
+The graph transforms are intentionally isolated. RowChunk and Rapid-H3 both
+own the INT8 DiT linear dispatch path, and SpeedKit owns the same path plus
+its fused block/runtime dispatch. Stacking them would risk double wrapping,
+double quantization, or one patch bypassing the other; the qualification
+runner rejects those combinations before starting a GPU job.
+
+| Combination | Decision | Reason |
+| --- | --- | --- |
+| RowChunk + SpeedKit dense/Sage | Forbidden | Both patch INT8 DiT linear dispatch. |
+| RowChunk + Rapid-H3 linears | Forbidden initially | Both patch QKV/MLP linear calls; isolate ownership first. |
+| Rapid-H3 Sage-preserving linears + SpeedKit | Forbidden | Both patch fused QKV/projection/MLP surfaces. |
+| Rapid-H3 `int8_rot` linears + Sage | Supported candidate | Rapid patches linears and leaves the existing attention backend in place; this project intentionally keeps Sage. |
+| RowChunk/Rapid-H3 + PyOpt FP16 VAE | Potentially composable | Different surfaces, but only after each isolated candidate passes. |
+| Any candidate + Sol or alternate LoRA | Forbidden | Violates the fixed production contract. |
+
+Rapid-H3 does not inherently require Sage for its `int8_rot` linears. Sage is
+required in this project because SageAttention is the fixed production
+default; Rapid-H3 custom INT8 attention remains a separate explicit A/B path.
+
 ### RowChunk: why it remains a good early test
 
 RowChunk is attractive because its claimed mechanism is narrow: split large INT8 TensorWise GEMM row ranges so the backend selects a better kernel. It does not change attention semantics, LoRA weights, sigma schedule, or arithmetic. The 27% first-stage result is not transferable because it came from a different two-stage, low-resolution workload with a different token shape. The relevant acceptance test is whether the Pika graph logs a nonzero split count and improves the complete fixed-shape request without output drift.
+
+RowChunk is not an extra optimization inside SpeedKit. It is a competing
+linear-dispatch implementation that may touch some of the same QKV and
+projection calls. SpeedKit already optimizes those surfaces with its own fused
+SM120 kernels; RowChunk instead changes the row decomposition presented to the
+INT8 GEMM backend. The two mechanisms are therefore conceptually different
+but operationally overlapping. They must be measured as isolated alternatives
+until a deliberate, source-level composition is proven safe; the current
+qualification policy forbids stacking them.
 
 ### PyOpt and TensorRT: VAE-only scope
 
@@ -172,14 +249,14 @@ Sparse attention, token pruning, Sol Attention, alternate sampling, alternate Lo
 ### P1: finish the production-compatible DiT candidates
 
 1. **Sage-preserving SpeedKit kernels.** The current 1.38% result is real but modest. Profile whether the remaining gap is attention, QKV/RoPE, FC2/gate, or non-DiT overhead. Tune SM120 launch geometry only after the hit report and output parity are stable.
-2. **Rapid-H3 Sage-preserving linears.** Build `sm_120` and only the appropriate `sm_120a` kernels, then compare QKV, output projection, FC1 and FC2 independently against native SpeedKit and baseline. Do not stack with RowChunk before each owner is measured.
-3. **RowChunk sweep.** Test 1024, 2048 and 4096 row thresholds. Require logged nonzero splits, stable output hashes where promised, and a complete E2E result. Disable it if the target token shape does not trigger useful splits.
+2. **Rapid-H3 Sage-preserving linears.** The first isolated 576×1024 run measured 22.666 s median with 250 `int8_rot` linears patched and Sage preserved. The remaining work is per-surface attribution and quality comparison against the native Sage graph; do not stack with RowChunk or SpeedKit.
+3. **RowChunk sweep.** Test 1024, 2048 and 4096 row thresholds. Require logged nonzero splits, stable output hashes where promised, and a complete E2E result. Disable it if the target token shape does not trigger useful splits. Do not stack it with SpeedKit or Rapid-H3 during qualification.
 4. **Reduce non-DiT overhead.** Measure text encoding, first-frame VAE encode, audio VAE, video VAE decode, CreateVideo/mux, and file I/O separately. Only then decide whether PyOpt or a launch/residency change matters to product latency.
 
 ### P2: qualify alternate attention, still without Sol
 
 1. **Dense INT8 attention.** The current 7.47% same-stack result is the best measured latency candidate, but it is a backend change. Run fixed-seed quality and temporal/audio checks before considering any deployment experiment.
-2. **Rapid-H3 INT8 attention.** Test only as an explicit A/B. Keep Sage as the default and report its kernel hits separately.
+2. **Rapid-H3 INT8 attention.** The strict 576×1024 A/B measured 21.762 s median versus 22.666 s for the Sage-preserving Rapid arm (3.99% lower wall time), with 3,000 logged custom dispatches and no fallback. This remains performance-only evidence; compare visual/temporal/audio quality before any deployment consideration. Keep Sage as the default and report its kernel hits separately.
 3. **FlashAttention.** Use the strict H3 adapter only for the exact supported self-attention shape. A mask, unsupported sequence/layout, missing kernel, or execution error must be a hard failure—not a silent Sage, SDPA, or PyTorch fallback.
 4. **BSAI/Spark-H3.** Treat as algorithmic sparse attention, not a free kernel swap. It requires a quality decision because block selection can alter motion and temporal consistency.
 

@@ -27,7 +27,7 @@ import hashlib
 import json
 import logging
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 
 LOGGER = logging.getLogger("pika_flex_workflow")
@@ -39,6 +39,7 @@ ROWCHUNK_NODE = "H3Int8RowChunk"
 PYOPT_NODE = "H3VAEPyOptLoader"
 RAPID_LINEAR_NODE = "RapidH3LinearQuant"
 RAPID_ATTN_NODE = "RapidH3Int8Attention"
+RAPID_STRICT_ATTN_NODE = "PikaFlexRapidH3Int8Attention"
 RAPID_TIMER_NODE = "RapidH3StepTimer"
 RAPID_PROFILE_NODE = "RapidH3Profile"
 SPEEDKIT_NODE = "H3SpeedKitOptimize"
@@ -49,6 +50,69 @@ CUDA_GRAPH_VAE_NODE = "PikaFlexVAEStaticGraph"
 
 class WorkflowContractError(ValueError):
     """Raised when a graph is not the exact production Pika Flex graph."""
+
+
+def validate_variant_combination(
+    variants: Sequence[str],
+    *,
+    manifest: Mapping[str, Any] | None = None,
+) -> None:
+    """Reject candidate combinations that would own the same DiT dispatch path.
+
+    RowChunk, Rapid-H3, and SpeedKit all modify INT8 DiT linear execution. They
+    are therefore qualified as separate graph/image variants. VAE-only
+    candidates remain composable after their individual qualification passes.
+    This function is deliberately independent of runtime patching so callers
+    can fail before starting a GPU container.
+    """
+
+    if not variants:
+        raise WorkflowContractError("at least one optimization variant is required")
+    manifest = manifest or load_manifest()
+    variant_table = manifest.get("variants", {})
+    if not isinstance(variant_table, Mapping):
+        raise WorkflowContractError("optimization manifest has no variant table")
+
+    names = list(variants)
+    duplicates = sorted({name for name in names if names.count(name) > 1})
+    if duplicates:
+        raise WorkflowContractError(f"duplicate optimization variants are not allowed: {duplicates}")
+
+    transforms: dict[str, str] = {}
+    for name in names:
+        info = variant_table.get(name)
+        if not isinstance(info, Mapping):
+            raise WorkflowContractError(f"unknown optimization variant: {name}")
+        transform = info.get("transform")
+        if not isinstance(transform, str):
+            raise WorkflowContractError(f"variant {name!r} has no transform")
+        transforms[name] = transform
+
+    rowchunk = [name for name, transform in transforms.items() if transform == "rowchunk"]
+    speedkit = [
+        name for name, transform in transforms.items()
+        if transform in {"speedkit_sm120", "speedkit_sm120_then_pyopt_fp16"}
+    ]
+    rapid_dit = [
+        name for name, transform in transforms.items()
+        if transform.startswith("rapid_h3_") and transform != "rapid_h3_vae_fast4"
+    ]
+
+    if rowchunk and speedkit:
+        raise WorkflowContractError(
+            "RowChunk cannot be combined with SpeedKit: both patch INT8 DiT linear dispatch "
+            f"({rowchunk} vs {speedkit}); qualify isolated variants instead"
+        )
+    if rowchunk and rapid_dit:
+        raise WorkflowContractError(
+            "RowChunk cannot be combined with Rapid-H3 DiT variants: both patch QKV/MLP "
+            f"linear dispatch ({rowchunk} vs {rapid_dit}); qualify isolated variants instead"
+        )
+    if rapid_dit and speedkit:
+        raise WorkflowContractError(
+            "Rapid-H3 cannot be combined with SpeedKit: both patch the DiT linear/fusion "
+            f"surfaces ({rapid_dit} vs {speedkit}); qualify isolated variants instead"
+        )
 
 
 def load_manifest(path: Path = MANIFEST_PATH) -> dict[str, Any]:
@@ -241,15 +305,19 @@ def apply_rapid_h3_linear_sage(graph: Mapping[str, Any]) -> dict[str, dict[str, 
 def apply_rapid_h3_int8_attention(
     graph: Mapping[str, Any],
     config: int = 190,
+    *,
+    attention_node: str = RAPID_ATTN_NODE,
 ) -> dict[str, dict[str, Any]]:
     """Wire Rapid-H3 fused linears plus its custom INT8 attention A/B backend."""
 
     if config not in (90, 190, 194):
         raise WorkflowContractError("Rapid-H3 attention config must be 90, 190, or 194")
+    if attention_node not in {RAPID_ATTN_NODE, RAPID_STRICT_ATTN_NODE}:
+        raise WorkflowContractError(f"unsupported Rapid-H3 attention node: {attention_node}")
     linear = apply_rapid_h3_linear_sage(graph)
     result, _ = _insert_model_patch(
         linear,
-        RAPID_ATTN_NODE,
+        attention_node,
         {"config": config, "exact_rows": ""},
     )
     LOGGER.info("configured Rapid-H3 INT8 attention A/B config=%d", config)
@@ -487,6 +555,7 @@ def build_variant(
     variant_info = manifest.get("variants", {}).get(variant)
     if not isinstance(variant_info, dict):
         raise WorkflowContractError(f"unknown optimization variant: {variant}")
+    validate_variant_combination([variant], manifest=manifest)
 
     transform = variant_info.get("transform")
     if transform == "none":
@@ -527,7 +596,11 @@ def build_variant(
             profile_step=int(variant_info.get("profile_step", 3)),
         )
     if transform == "rapid_h3_int8_attention":
-        return apply_rapid_h3_int8_attention(graph, int(variant_info.get("config", 190)))
+        return apply_rapid_h3_int8_attention(
+            graph,
+            int(variant_info.get("config", 190)),
+            attention_node=str(variant_info.get("attention_node", RAPID_ATTN_NODE)),
+        )
     if transform == "flashattention_h3":
         return apply_flashattention_h3(graph)
     if transform == "rapid_h3_linear_sage_then_pyopt_fp16":
@@ -539,7 +612,11 @@ def build_variant(
             model_code_dir=model_code_dir or str(pyopt_info["required_asset"]),
         )
     if transform == "rapid_h3_int8_attention_then_pyopt_fp16":
-        rapid = apply_rapid_h3_int8_attention(graph, int(variant_info.get("config", 190)))
+        rapid = apply_rapid_h3_int8_attention(
+            graph,
+            int(variant_info.get("config", 190)),
+            attention_node=str(variant_info.get("attention_node", RAPID_ATTN_NODE)),
+        )
         pyopt_info = manifest["variants"]["pyopt_fp16"]
         return apply_pyopt_fp16(
             rapid,
@@ -692,7 +769,7 @@ def validate_variant(
         if not isinstance(final, dict):
             raise WorkflowContractError("Rapid-H3 variant has no final model patch")
 
-        expected_final = RAPID_ATTN_NODE if transform in {
+        expected_final = str(variant_info.get("attention_node", RAPID_ATTN_NODE)) if transform in {
             "rapid_h3_int8_attention",
             "rapid_h3_int8_attention_then_pyopt_fp16",
         } else RAPID_LINEAR_NODE

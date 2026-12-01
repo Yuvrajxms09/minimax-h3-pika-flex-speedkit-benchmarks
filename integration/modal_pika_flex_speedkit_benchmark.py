@@ -14,10 +14,9 @@ The ``dense_int8`` arm installs SpeedKit's native dense attention. The
 ``sage`` arm retains the production Sage node and uses SpeedKit's fused
 norm/QKV/RoPE and projection/MLP kernels around that attention backend.
 
-The ComfyUI profile is selected at module import time with
-``H3_SPEEDKIT_COMFYUI_PROFILE``. The default ``v034`` profile is the approved
-SpeedKit matrix; ``v039`` is available for an apples-to-apples comparison with
-the production-like ComfyUI 0.39 Sage baseline.
+Qualification runs are hard-gated to ComfyUI 0.39.0, CUDA 13.0, and the
+RTX PRO 6000/SM120 stack. The old v0.34 profile remains in this file only as
+historical compatibility context and is rejected before a Modal app can run.
 """
 
 from __future__ import annotations
@@ -45,21 +44,37 @@ COMFYUI_PROFILES = {
         "commit": "2504e68d4d9dedb514e172692f13436623f25aed",
         "kitchen": "0.2.36",
         "release_embeddings": True,
+        "qualification": False,
     },
     "v039": {
         "ref": "v0.39.0",
         "commit": "b0b743566f65daafc423b4fea8a2fbda94b3384a",
         "kitchen": "0.2.36",
         "release_embeddings": False,
+        "qualification": True,
     },
 }
-COMFYUI_PROFILE = os.environ.get("H3_SPEEDKIT_COMFYUI_PROFILE", "v034").strip().lower()
+QUALIFICATION_COMFYUI_PROFILE = "v039"
+QUALIFICATION_COMFYUI_REF = "v0.39.0"
+QUALIFICATION_COMFYUI_COMMIT = "b0b743566f65daafc423b4fea8a2fbda94b3384a"
+QUALIFICATION_KITCHEN_VERSION = "0.2.36"
+QUALIFICATION_TORCH_PREFIX = "2.12.0"
+QUALIFICATION_CUDA = "13.0"
+QUALIFICATION_TRITON = "3.7.0"
+QUALIFICATION_COMPUTE_CAPABILITY = (12, 0)
+COMFYUI_PROFILE = os.environ.get("H3_SPEEDKIT_COMFYUI_PROFILE", QUALIFICATION_COMFYUI_PROFILE).strip().lower()
 if COMFYUI_PROFILE not in COMFYUI_PROFILES:
     raise ValueError(
         f"H3_SPEEDKIT_COMFYUI_PROFILE must be one of {sorted(COMFYUI_PROFILES)}, "
         f"got {COMFYUI_PROFILE!r}"
     )
 COMFYUI_CONFIG = COMFYUI_PROFILES[COMFYUI_PROFILE]
+if not COMFYUI_CONFIG["qualification"]:
+    raise ValueError(
+        "SpeedKit qualification requires ComfyUI v0.39.0 with CUDA 13.0; "
+        "the v0.34 profile is retained only for historical source comparison "
+        "and cannot run a benchmark"
+    )
 APP_NAME = f"h3-pika-flex-speedkit-{COMFYUI_PROFILE}-20261201"
 COMFY = "/opt/ComfyUI"
 WEIGHTS_ROOT = "/weights"
@@ -345,6 +360,48 @@ class PikaFlexSpeedKitBenchmark:
         import importlib.metadata
         import torch
 
+        if (
+            comfyui_profile != QUALIFICATION_COMFYUI_PROFILE
+            or comfyui_ref != QUALIFICATION_COMFYUI_REF
+            or comfyui_commit != QUALIFICATION_COMFYUI_COMMIT
+            or kitchen_version != QUALIFICATION_KITCHEN_VERSION
+            or release_embeddings
+        ):
+            raise RuntimeError(
+                "SpeedKit qualification is hard-gated to ComfyUI v0.39.0, "
+                "commit b0b743566f65daafc423b4fea8a2fbda94b3384a, "
+                "Comfy-Kitchen 0.2.36, and release_embeddings=false"
+            )
+        if not str(torch.__version__).startswith(QUALIFICATION_TORCH_PREFIX):
+            raise RuntimeError(f"qualification requires PyTorch {QUALIFICATION_TORCH_PREFIX}.*, got {torch.__version__}")
+        if str(torch.version.cuda) != QUALIFICATION_CUDA:
+            raise RuntimeError(f"qualification requires CUDA {QUALIFICATION_CUDA}, got {torch.version.cuda}")
+        actual_capability = tuple(torch.cuda.get_device_capability(0))
+        if actual_capability != QUALIFICATION_COMPUTE_CAPABILITY:
+            raise RuntimeError(
+                f"qualification requires SM120 / compute capability 12.0, got {actual_capability}"
+            )
+        gpu_name = torch.cuda.get_device_name(0)
+        if "RTX PRO 6000" not in gpu_name.upper():
+            raise RuntimeError(f"qualification requires RTX PRO 6000, got {gpu_name!r}")
+        try:
+            kitchen_actual = importlib.metadata.version("comfy-kitchen")
+            triton_actual = importlib.metadata.version("triton")
+        except importlib.metadata.PackageNotFoundError as error:
+            raise RuntimeError("qualification requires installed Comfy-Kitchen and Triton packages") from error
+        if kitchen_actual != QUALIFICATION_KITCHEN_VERSION:
+            raise RuntimeError(f"qualification requires Comfy-Kitchen {QUALIFICATION_KITCHEN_VERSION}, got {kitchen_actual}")
+        if triton_actual != QUALIFICATION_TRITON:
+            raise RuntimeError(f"qualification requires Triton {QUALIFICATION_TRITON}, got {triton_actual}")
+        actual_comfy_commit = subprocess.check_output(
+            ["git", "-C", COMFY, "rev-parse", "HEAD"], text=True
+        ).strip()
+        if actual_comfy_commit != QUALIFICATION_COMFYUI_COMMIT:
+            raise RuntimeError(
+                f"ComfyUI checkout mismatch: expected {QUALIFICATION_COMFYUI_COMMIT}, "
+                f"got {actual_comfy_commit}"
+            )
+
         object_info = requests.get("http://127.0.0.1:8188/object_info", timeout=60)
         object_info.raise_for_status()
         registered = object_info.json()
@@ -371,9 +428,11 @@ class PikaFlexSpeedKitBenchmark:
             "registered_nodes": len(registered),
             "torch": torch.__version__,
             "torch_cuda": torch.version.cuda,
+            "triton": triton_actual,
             "sageattention": importlib.metadata.version("sageattention"),
-            "gpu": torch.cuda.get_device_name(0),
-            "compute_capability": list(torch.cuda.get_device_capability(0)),
+            "gpu": gpu_name,
+            "compute_capability": list(actual_capability),
+            "comfyui_actual_commit": actual_comfy_commit,
             "system_stats": stats.json(),
         }
         print("Preflight passed:\n" + json.dumps(report, indent=2, sort_keys=True), flush=True)
@@ -485,11 +544,11 @@ class PikaFlexSpeedKitBenchmark:
         width: int = 576,
         height: int = 1024,
         attention_backend: str = "dense_int8",
-        comfyui_profile: str = "v034",
-        comfyui_ref: str = "v0.34.0",
-        comfyui_commit: str = "2504e68d4d9dedb514e172692f13436623f25aed",
-        kitchen_version: str = "0.2.36",
-        release_embeddings: bool = True,
+        comfyui_profile: str = QUALIFICATION_COMFYUI_PROFILE,
+        comfyui_ref: str = QUALIFICATION_COMFYUI_REF,
+        comfyui_commit: str = QUALIFICATION_COMFYUI_COMMIT,
+        kitchen_version: str = QUALIFICATION_KITCHEN_VERSION,
+        release_embeddings: bool = False,
     ) -> str:
         if attention_backend not in ("dense_int8", "sage"):
             raise ValueError(f"Unsupported SpeedKit attention backend: {attention_backend!r}")

@@ -54,3 +54,79 @@ qkv=50 attention=50 norm_quant=100 fc1=50 gate=100 last_block_window=1
 The Modal harness aborts if the report is incomplete, if SpeedKit emits failure/fallback evidence, or if Sage mode emits Sage/PyTorch fallback evidence. It records the full graph timing from ComfyUI prompt submission until verified MP4 output, plus ComfyUI's internal execution interval.
 
 No CUDA graph capture, torch.compile, TensorRT, Sol Attention, alternate LoRA, or offloading was included in these runs.
+
+## RowChunk and Rapid-H3 candidate integration
+
+`integration/pika_flex_workflow.py` already contains the two requested
+Sage-preserving graph transforms:
+
+- `rowchunk_1024`, `rowchunk_2048`, and `rowchunk_4096` insert
+  `H3Int8RowChunk` after the fixed Pika LoRA and before `BasicGuider`.
+- `rapid_h3_sm120` inserts `RapidH3LinearQuant` with
+  `mode=int8_rot`, `targets=qkv_proj,out_proj,fc1,fc2`, `fuse_block=true`,
+  and `measure_every=0` after the same LoRA node.
+
+Both preserve node 121 (`PathchSageAttentionKJ`), the fixed LoRA strength,
+the LCM sampler, six transitions, and the manual sigma list. Rapid-H3's
+custom attention node is not part of this candidate. The Rapid linears do not
+technically need Sage, but this project's contract requires Sage to remain the
+attention backend.
+
+The explicit `rapid_h3_int8_attention_190_strict_ab` variant is the alternate
+attention A/B. It uses the pinned Rapid-H3 `RapidH3Int8Attention` implementation
+through the local `PikaFlexRapidH3Int8Attention` adapter. The adapter is a
+registered ComfyUI node, not a module-global monkey patch: it rejects masks,
+layouts, dtypes, and sequence shapes outside Rapid-H3's documented H3 kernel
+contract, logs each successful custom INT8 attention dispatch, and never
+delegates an unsupported call to Sage or SDPA. This arm is explicitly
+non-production; the Sage-preserving variant remains the default.
+
+The new `integration/modal_pika_flex_sage_candidates_benchmark.py` is the
+runtime harness for these isolated variants. It clones RowChunk at
+`269e9ef20a2c6d36c6fb93361c38df4140547ad9` and Rapid-H3 at
+`b9c78763122a172d7efad51799c1ce10ca1af598` inside the Modal image, builds
+against CUTLASS 4.5.0, sets `RAPIDH3_VAE_FAST=0`, and records source commits,
+GPU/version preflight, graph hash, wall/ComfyUI timings, GPU snapshots, and
+candidate-specific log evidence. It requires five warmups and five measured
+runs. A RowChunk run must log a positive INT8 split count; a Rapid-H3 run must
+log a positive `int8_rot: N linears patched` count. The custom-attention A/B
+must additionally log positive `custom_int8_attention call` dispatch evidence.
+Missing evidence or any candidate/Sage fallback line aborts the result.
+
+The completed 576×1024 Rapid-H3 A/B recorded 250 patched `int8_rot` linears
+with Sage and 3,000 strict custom-attention dispatches in the alternate arm.
+The custom arm was 21.762 s median versus 22.666 s for the Sage-preserving
+Rapid arm at that shape. This does not promote custom attention: it remains a
+quality-gated A/B only, while Sage is the production contract. The first
+custom run also exposed and fixed an import-order issue before inference; the
+adapter now resolves ComfyUI v0.39's absolute-path-loaded Rapid-H3 package
+explicitly, with source and adapter hashes checked at preflight.
+
+These variants are not stackable with SpeedKit or with each other. They patch
+the same DiT linear/fusion ownership boundary. VAE-only candidates such as
+PyOpt can be considered later, after isolated DiT qualification.
+
+RowChunk is the same kind of isolated alternative. Its optimization is
+narrower than SpeedKit's: it splits selected INT8 TensorWise/ConvRot GEMM row
+ranges so the kernel receives a more favorable row shape. That can overlap
+SpeedKit's QKV/projection call sites, but it is not a second stage after
+SpeedKit and must not be composed with it during qualification. The three
+configured thresholds (`1024`, `2048`, `4096`) are separate candidate arms;
+the runner requires nonzero split evidence instead of silently treating an
+inactive patch as a successful test.
+
+## Hard environment and compatibility-port procedure
+
+The manifest's `qualification_requirements` is a hard gate for every future
+benchmark: RTX PRO 6000/SM120, CUDA 13.0, PyTorch `2.12.0+cu130`, Triton 3.7,
+ComfyUI 0.39.0 at the pinned commit, Comfy-Kitchen 0.2.36, SageAttention
+2.2.0, and at least five warmups plus five measured runs. The SpeedKit runner
+now rejects its retained v0.34 historical profile before starting a job.
+
+If an upstream candidate works only on another ComfyUI version, first match
+that upstream working environment and capture the exact node, forward,
+patcher, attention, tensor-layout, and build contracts. Then diff those
+surfaces against v0.39, implement an explicit minimal adapter/port, add
+registration and runtime-hit checks, and qualify only the v0.39 path. A
+downgrade, silent fallback, or mislabeled baseline execution is not an
+acceptable compatibility fix.
