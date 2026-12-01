@@ -15,7 +15,7 @@ Both variants set `strict=true`. The 0.39 profile additionally sets `release_emb
 
 ## SpeedKit runtime changes
 
-The copied SpeedKit tree is based on upstream commit `c96d050c4c553a9403f16bed72d0e3dbb2912d7b`. Local changes are limited to the explicit backend selection, strict evidence checks, the Sage adapter, and the ComfyUI 0.39 compatibility profile described below.
+The copied SpeedKit tree is based on upstream commit `c96d05099ef67fd4594655c51180cc929f82bccc`. Local changes are limited to the explicit backend selection, strict evidence checks, the Sage adapter, and the ComfyUI 0.39 compatibility profile described below. The benchmark runner verifies the packaged source SHA256 before launching an app.
 
 ### Dense path
 

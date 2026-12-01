@@ -2,6 +2,9 @@
 
 Status: 2026-12-02. This is the handoff document for the fixed MiniMax H3 Pika Flex I2V workflow.
 
+For a fresh chat, start with the [single-file handoff](HANDOFF.md). This file
+keeps the detailed tried/rejected candidate ledger.
+
 ## Selected best measured configuration
 
 The best measured configuration is:

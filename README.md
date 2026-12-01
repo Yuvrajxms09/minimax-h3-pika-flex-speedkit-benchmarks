@@ -2,6 +2,10 @@
 
 Private handoff repository for the fixed MiniMax H3 Pika Flex I2V workflow on an RTX PRO 6000 Blackwell (SM120).
 
+**New chat? Read [`docs/HANDOFF.md`](docs/HANDOFF.md) first.** It gives the
+fixed contract, measured and untested states, code map, profiler bottlenecks,
+comparison limits, Modal assets and next actions in one place.
+
 This repository contains the actual SpeedKit integration used for the ComfyUI 0.39 benchmark, the repeatable Modal and MagicHour harnesses, pinned compatibility data, and the raw JSON timing evidence. It does not contain model weights, API keys, compiled CUDA binaries, or production deployment credentials.
 
 The [exact best measured configuration](docs/BEST_CONFIG.md) is SpeedKit dense INT8, native INT8 ConvRot video VAE, and ComfyStreamerH3 output: **15.493 s median**. Its native `SaveVideo` control measured 15.709 s (**1.38% lower latency**); the fastest Sage-preserving stack measured 16.590 s. The current handoff decision and complete tried/rejected optimization list are in [`docs/OPTIMIZATION_STATUS.md`](docs/OPTIMIZATION_STATUS.md).
@@ -39,7 +43,7 @@ The Pika Flex LoRA is fixed at strength `1.0`; changing it invalidates the compa
 
 The `speedkit/` tree is the checked-out SpeedKit source with the local integration changes:
 
-- source baseline: `Tokha233/ComfyUI-H3-SpeedKit` commit `c96d050c4c553a9403f16bed72d0e3dbb2912d7b`;
+- source baseline: `Tokha233/ComfyUI-H3-SpeedKit` commit `c96d05099ef67fd4594655c51180cc929f82bccc`;
 
 - explicit `dense_int8` and `sage` attention backends;
 - fused SM120 norm/modulation/quantization, QKV/RoPE preparation, ConvRot projections, FC1 and FC2/gate epilogues;
