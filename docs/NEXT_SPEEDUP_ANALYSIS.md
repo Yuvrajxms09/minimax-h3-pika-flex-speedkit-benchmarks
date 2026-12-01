@@ -1,5 +1,7 @@
 # Next speedup opportunities after SpeedKit
 
+**Status update, 2026-12-01:** The VAE A/B proposed below is complete. SpeedKit dense INT8 plus the matching Comfy-Org native INT8 ConvRot video VAE measured 15.709 s median against a 17.311 s FP16 control in the same Modal image. Native INT8 is the selected candidate for further optimization; see [the measured VAE A/B](VAE_INT8_SPEEDKIT_AB_2026-12-01.md). The 17.030 s result below is the earlier SpeedKit-only run from a separate image and is not the direct control for the VAE comparison.
+
 Assessment date: 2026-12-01. This is an analysis of existing sources and results; no new GPU run was made.
 
 ## Fixed benchmark and target

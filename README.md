@@ -6,9 +6,11 @@ This repository contains the actual SpeedKit integration used for the ComfyUI 0.
 
 The full repository-by-repository optimization triage—including published evidence, realistic Pika E2E expectations, the fixed production constraints, excluded paths, and the remaining work queue—is in [`docs/REPOSITORY_ASSESSMENT.md`](docs/REPOSITORY_ASSESSMENT.md). Read it before treating any cloned repository's benchmark or workflow as applicable to production.
 
-The current plan beyond the 17.030 s SpeedKit result, including the RTX PRO
+The plan following the original 17.030 s SpeedKit result, including the RTX PRO
 6000 profiler interpretation and completed RowChunk stacking decision, is in
-[`docs/NEXT_SPEEDUP_ANALYSIS.md`](docs/NEXT_SPEEDUP_ANALYSIS.md).
+[`docs/NEXT_SPEEDUP_ANALYSIS.md`](docs/NEXT_SPEEDUP_ANALYSIS.md). The subsequent
+same-image VAE A/B and selected native INT8 ConvRot candidate are in
+[`docs/VAE_INT8_SPEEDKIT_AB_2026-12-01.md`](docs/VAE_INT8_SPEEDKIT_AB_2026-12-01.md).
 
 All qualification tests are hard-gated to CUDA 13.0, PyTorch `2.12.0+cu130`,
 Triton 3.7.0, ComfyUI 0.39.0 at the pinned commit, Comfy-Kitchen 0.2.36,
@@ -53,9 +55,13 @@ All Modal results below use ComfyUI 0.39.0, CUDA 13, the same GPU, 704×704, 124
 | ComfyUI 0.39 Sage baseline | 18.406 s |
 | SpeedKit dense INT8 | **17.030 s** |
 | SpeedKit fused kernels + SageAttention | **18.151 s** |
+| SpeedKit dense INT8 + native FP16 VAE, later same-image control | 17.311 s |
+| SpeedKit dense INT8 + native INT8 ConvRot VAE, same image | **15.709 s** |
 | MagicHour API rendering interval | **17.849 s** |
 
 Relative to the same ComfyUI 0.39 Sage baseline, dense SpeedKit is 7.47% faster and fused SpeedKit + Sage is 1.38% faster. Dense SpeedKit is 6.58% faster than SpeedKit + Sage on this workload.
+
+The VAE comparison used a later isolated Modal image; its **17.311 s** FP16 arm is the valid direct control for the **15.709 s** INT8 arm, a **9.25%** end-to-end reduction. Native INT8 ConvRot is selected for further SpeedKit optimization. Video quality was compared on one seed; production still uses the FP16 VAE and SageAttention until broader quality qualification. The native INT8 change affects only the video VAE; it preserves the fixed Pika Flex LoRA, six-step schedule, and audio VAE.
 
 MagicHour's five-run inference intervals were `19.729, 17.831, 17.849, 18.009, 17.427 s`: median **17.849 s**, mean **18.169 s**. MagicHour queue and download time are excluded from that field.
 

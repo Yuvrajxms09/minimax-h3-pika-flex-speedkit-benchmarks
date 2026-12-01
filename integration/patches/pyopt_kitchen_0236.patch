@@ -1,0 +1,71 @@
+diff --git a/h3vae_nodes.py b/h3vae_nodes.py
+index 21670eb..7d033b7 100644
+--- a/h3vae_nodes.py
++++ b/h3vae_nodes.py
+@@ -115,5 +115,7 @@ class H3VAEPyOptLoader:
+                                "source config)."}),
+                 "weights_path": ("STRING", {"default": "",
+                     "tooltip": "Direct path override for the VAE safetensors."}),
++                "cache_namespace": ("STRING", {"default": "",
++                    "tooltip": "Isolate benchmark variants that change the VAE runtime."}),
+             },
+         }
+@@ -134,7 +136,8 @@ class H3VAEPyOptLoader:
+              cudnn_benchmark, warmup, warmup_frames, warmup_width,
+              warmup_height, log_calls, model_code_dir=DEFAULT_MODEL_CODE_DIR,
+              weights_path="", encoder_tile_size=0, fast_linear=False,
+-             int8_decode=False, int8_encode=False, decode_fusions=False):
++             int8_decode=False, int8_encode=False, decode_fusions=False,
++             cache_namespace=""):
+         if bool(fast_linear) and bool(int8_decode):
+             raise ValueError(
+                 "int8_decode and fast_linear are mutually exclusive; choose one"
+@@ -142,7 +145,8 @@ class H3VAEPyOptLoader:
+         key = (vae_name, weights_path, dtype, int(decoder_tile_size),
+                int(encoder_tile_size), int(tile_batch), bool(compile_decoder), bool(compile_encoder),
+                int(encoder_staged_batch), model_code_dir, bool(log_calls),
+-               bool(fast_linear), bool(int8_decode), bool(int8_encode), bool(decode_fusions))
++               bool(fast_linear), bool(int8_decode), bool(int8_encode), bool(decode_fusions),
++               str(cache_namespace))
+         vae = _VAE_CACHE.get(key)
+         if vae is None:
+             weights = _resolve_weights(vae_name, weights_path)
+diff --git a/h3vae_runtime.py b/h3vae_runtime.py
+index 9edb8e2..fdb5307 100644
+--- a/h3vae_runtime.py
++++ b/h3vae_runtime.py
+@@ -129,9 +129,9 @@ def _validate_int8_decode_options(
+         )
+     if not check_dependencies:
+         return
+-    if ck_version != "0.2.34":
++    if ck_version != "0.2.36":
+         raise RuntimeError(
+-            "int8_decode requires comfy-kitchen==0.2.34; "
++            "int8_decode requires comfy-kitchen==0.2.36; "
+             f"found {ck_version or 'not installed'}"
+         )
+     if has_quantize_api is not True or has_linear_api is not True:
+@@ -187,7 +187,7 @@ def _int8_dependency_info() -> tuple[str | None, bool, bool]:
+         import comfy_kitchen as ck
+     except Exception as exc:  # noqa: BLE001 - surface an explicit option error
+         raise RuntimeError(
+-            "int8_decode could not import comfy-kitchen 0.2.34"
++            "int8_decode could not import comfy-kitchen 0.2.36"
+         ) from exc
+     try:
+         version = importlib.metadata.version("comfy-kitchen")
+diff --git a/opt/int8_swiglu_fused.py b/opt/int8_swiglu_fused.py
+index bb10b25..11d7c97 100644
+--- a/opt/int8_swiglu_fused.py
++++ b/opt/int8_swiglu_fused.py
+@@ -68,7 +68,7 @@ def quantize_swiglu(x, *, num_warps=8):
+ @lru_cache(maxsize=1)
+ def require_backend():
+-    if importlib.metadata.version('comfy-kitchen') != '0.2.34':
+-        raise RuntimeError('experiment requires exactly comfy-kitchen==0.2.34')
++    if importlib.metadata.version('comfy-kitchen') != '0.2.36':
++        raise RuntimeError('experiment requires exactly comfy-kitchen==0.2.36')
+     from comfy_kitchen.backends import cuda
+     if not hasattr(cuda._C, 'cutlass_int8_dequant'):
+         raise RuntimeError('CK CUTLASS INT8 entry point unavailable')

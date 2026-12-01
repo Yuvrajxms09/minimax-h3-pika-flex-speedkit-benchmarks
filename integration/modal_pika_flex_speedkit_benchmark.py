@@ -75,7 +75,7 @@ if not COMFYUI_CONFIG["qualification"]:
         "the v0.34 profile is retained only for historical source comparison "
         "and cannot run a benchmark"
     )
-APP_NAME = f"h3-pika-flex-speedkit-{COMFYUI_PROFILE}-20261201"
+APP_NAME = f"h3-pika-flex-speedkit-{COMFYUI_PROFILE}-vae-ab-20261201"
 COMFY = "/opt/ComfyUI"
 WEIGHTS_ROOT = "/weights"
 WEIGHTS_VOLUME_NAME = "h3-weights"
@@ -85,8 +85,13 @@ COMFYUI_COMMIT = COMFYUI_CONFIG["commit"]
 KITCHEN_VERSION = COMFYUI_CONFIG["kitchen"]
 RELEASE_EMBEDDINGS = COMFYUI_CONFIG["release_embeddings"]
 SPEEDKIT_SOURCE_COMMIT = "c96d05099ef67fd4594655c51180cc929f82bccc"
+SPEEDKIT_EMBEDDED_SOURCE_SHA256 = "353ea548d201ac4ad797e230e328bb1cb0143894179438f2aba5c4418f4fcb54"
+PYOPT_SOURCE_COMMIT = "5face9697f0170c4e67a39f3728cc8da3f6607e7"
+PYOPT_MODEL_REVISION = "12253298adb81e36757eabebb81d2ba1c0cc70cc"
 SAGEATTENTION_REF = "v2.2.0"
 SPEEDKIT_ROOT = Path(__file__).resolve().parent.parent / "speedkit"
+PYOPT_PATCH = Path(__file__).with_name("patches") / "pyopt_kitchen_0236.patch"
+VAE_GUARD_SOURCE = Path(__file__).with_name("nodes") / "h3_vae_guard"
 WORKFLOW_DEFAULT = Path(__file__).with_name("workflows") / "i2v_v1_pika_flex.json"
 FIRST_FRAME_DEFAULT = Path("/Users/yuvraj/Downloads/rdj_far.webp")
 RESULTS_DEFAULT = (
@@ -106,7 +111,35 @@ MODEL_FILES = {
     "loras/minimax/pika_h3_flex_fl2va_v1_bf16.safetensors":
         "loras/minimax/pika_h3_flex_fl2va_v1_bf16.safetensors",
 }
+NATIVE_INT8_VAE_FILE = "vae/minimax_h3_video_vae_int8_convrot.safetensors"
+NATIVE_INT8_VAE_REVISION = "4b53a35191437de05370da548e59aeabe2a5a09a"
 HF_REPO = "Comfy-Org/MiniMax-H3"
+PYOPT_HF_REPO = "MiniMaxAI/MiniMax-H3"
+PYOPT_MODEL_CODE_ROOT = "/weights/h3vae/FL2VA/video_vae"
+PYOPT_MODEL_CODE_FILES = (
+    "attention.py", "base_module.py", "config.json", "conv.py", "flash.py",
+    "func.py", "klvae.py", "minimax_h3_video_vae.py", "norm.py",
+    "normalize.py", "parallel.py", "utils.py", "vae_cnn.py",
+    "vae_module.py", "vae_processor.py", "vae_vit.py", "source/config.json",
+)
+
+
+def _speedkit_embedded_source_sha256() -> str:
+    """Fingerprint exactly the vendored source and build inputs used by this runner."""
+    paths = []
+    for directory in ("h3_speedkit", "kernels", "tools", "configs"):
+        paths.extend(
+            path for path in (SPEEDKIT_ROOT / directory).rglob("*")
+            if path.is_file() and not {"__pycache__", "_native"}.intersection(path.parts)
+        )
+    paths.extend(SPEEDKIT_ROOT / name for name in ("pyproject.toml", "__init__.py"))
+    digest = hashlib.sha256()
+    for path in sorted(paths):
+        digest.update(str(path.relative_to(SPEEDKIT_ROOT)).encode())
+        digest.update(b"\0")
+        digest.update(path.read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()
 
 weights = modal.Volume.from_name(WEIGHTS_VOLUME_NAME, create_if_missing=False)
 app = modal.App(APP_NAME)
@@ -128,6 +161,7 @@ image = (
         f"cd {COMFY} && git fetch --depth 1 origin {COMFYUI_COMMIT} && git checkout --detach {COMFYUI_COMMIT}",
         f"pip install --no-cache-dir -r {COMFY}/requirements.txt",
         f"pip install --no-cache-dir 'comfy-kitchen=={KITCHEN_VERSION}' 'huggingface-hub<2.0'",
+        "pip install --no-cache-dir 'diffusers==0.32.2'",
         f"cd {COMFY}/custom_nodes && git clone --depth 1 https://github.com/kijai/ComfyUI-KJNodes.git",
         f"cd {COMFY}/custom_nodes && git clone --depth 1 https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git",
         f"cd {COMFY}/custom_nodes && for d in */; do [ -f \"$d/requirements.txt\" ] && pip install --no-cache-dir -r \"$d/requirements.txt\"; done; true",
@@ -149,15 +183,26 @@ image = (
         copy=True,
         ignore=["**/.git/**", "**/__pycache__/**", "h3_speedkit/_native/**"],
     )
+    .add_local_dir(VAE_GUARD_SOURCE, f"{COMFY}/custom_nodes/h3_vae_guard", copy=True)
     .run_commands(
         "git clone --branch v4.5.0 --depth 1 https://github.com/NVIDIA/cutlass.git /opt/cutlass",
         f"cd {COMFY}/custom_nodes/ComfyUI-H3-SpeedKit && python tools/build_kernels.py --cutlass /opt/cutlass",
         f"PYTHONPATH={COMFY}/custom_nodes/ComfyUI-H3-SpeedKit python -m h3_speedkit --probe-cuda",
     )
+    .add_local_file(str(PYOPT_PATCH), "/tmp/pyopt_kitchen_0236.patch", copy=True)
+    .run_commands(
+        f"git clone --depth 1 https://github.com/fishelegs/ComfyUI-H3VAE-PyOpt.git {COMFY}/custom_nodes/ComfyUI-H3VAE-PyOpt",
+        f"cd {COMFY}/custom_nodes/ComfyUI-H3VAE-PyOpt && git fetch --depth 1 origin {PYOPT_SOURCE_COMMIT} && git checkout --detach {PYOPT_SOURCE_COMMIT}",
+        f"cd {COMFY}/custom_nodes/ComfyUI-H3VAE-PyOpt && git apply --check /tmp/pyopt_kitchen_0236.patch && git apply /tmp/pyopt_kitchen_0236.patch",
+        f"python -m compileall -q {COMFY}/custom_nodes/ComfyUI-H3VAE-PyOpt",
+        "python -c \"import comfy_kitchen as ck, importlib.metadata as md; assert md.version('comfy-kitchen') == '0.2.36'; assert callable(ck.quantize_int8_rowwise) and callable(ck.int8_linear)\"",
+    )
 )
 
 
-def _download_missing_assets() -> dict[str, str]:
+def _download_missing_assets(
+    *, include_pyopt: bool = False, include_native_int8: bool = False,
+) -> dict[str, str]:
     from huggingface_hub import snapshot_download
 
     target_root = Path(WEIGHTS_ROOT)
@@ -187,16 +232,138 @@ def _download_missing_assets() -> dict[str, str]:
         if not path.is_file() or path.stat().st_size == 0:
             raise FileNotFoundError(f"Missing H3 asset after snapshot_download: {path}")
         result[name] = "present" if present[name] else "snapshot_downloaded"
+    if include_native_int8:
+        path = target_root / NATIVE_INT8_VAE_FILE
+        had_file = path.is_file() and path.stat().st_size > 0
+        if not had_file:
+            snapshot_download(
+                repo_id=HF_REPO,
+                revision=NATIVE_INT8_VAE_REVISION,
+                local_dir=WEIGHTS_ROOT,
+                allow_patterns=[NATIVE_INT8_VAE_FILE],
+                token=os.environ.get("HF_TOKEN") or None,
+                max_workers=8,
+            )
+        if not path.is_file() or path.stat().st_size == 0:
+            raise FileNotFoundError(f"Missing native INT8 video VAE: {path}")
+        result[NATIVE_INT8_VAE_FILE] = "present" if had_file else "snapshot_downloaded"
+    if include_pyopt:
+        code_root = Path(PYOPT_MODEL_CODE_ROOT)
+        missing_code = [
+            name for name in PYOPT_MODEL_CODE_FILES
+            if not (code_root / name).is_file() or (code_root / name).stat().st_size == 0
+        ]
+        if missing_code:
+            snapshot_download(
+                repo_id=PYOPT_HF_REPO,
+                revision=PYOPT_MODEL_REVISION,
+                local_dir="/weights/h3vae",
+                allow_patterns=[f"FL2VA/video_vae/{name}" for name in missing_code],
+                token=os.environ.get("HF_TOKEN") or None,
+                max_workers=8,
+            )
+        for name in PYOPT_MODEL_CODE_FILES:
+            path = code_root / name
+            if not path.is_file() or path.stat().st_size == 0:
+                raise FileNotFoundError(f"Missing PyOpt model code after snapshot_download: {path}")
+            result[f"h3vae/FL2VA/video_vae/{name}"] = (
+                "snapshot_downloaded" if name in missing_code else "present"
+            )
     return result
 
 
 @app.function(image=image, volumes={WEIGHTS_ROOT: weights}, timeout=60 * 60)
-def ensure_assets() -> dict[str, str]:
-    result = _download_missing_assets()
+def ensure_assets(
+    include_pyopt: bool = False, include_native_int8: bool = False,
+) -> dict[str, str]:
+    result = _download_missing_assets(
+        include_pyopt=include_pyopt, include_native_int8=include_native_int8,
+    )
     if any(status != "present" for status in result.values()):
         weights.commit()
     print("H3 asset status:\n" + json.dumps(result, indent=2, sort_keys=True), flush=True)
     return result
+
+
+@app.function(image=image, volumes={WEIGHTS_ROOT: weights}, timeout=60 * 10)
+def preflight_pyopt_int8() -> dict[str, str]:
+    """Check the custom node, public Kitchen APIs, and VAE code on CPU first."""
+    import importlib.metadata
+    import sys
+    import comfy_kitchen as ck
+
+    if importlib.metadata.version("comfy-kitchen") != QUALIFICATION_KITCHEN_VERSION:
+        raise RuntimeError("PyOpt preflight found the wrong Comfy-Kitchen version")
+    if not callable(getattr(ck, "quantize_int8_rowwise", None)) or not callable(getattr(ck, "int8_linear", None)):
+        raise RuntimeError("PyOpt preflight cannot find the required INT8 Kitchen APIs")
+    for name in PYOPT_MODEL_CODE_FILES:
+        path = Path(PYOPT_MODEL_CODE_ROOT) / name
+        if not path.is_file() or path.stat().st_size == 0:
+            raise FileNotFoundError(path)
+    sys.path.insert(0, COMFY)
+    sys.path.insert(0, f"{COMFY}/custom_nodes/ComfyUI-H3VAE-PyOpt")
+    sys.path.insert(0, "/weights/h3vae/FL2VA")
+    from h3vae_nodes import NODE_CLASS_MAPPINGS
+    from opt.int8_swiglu_fused import require_backend
+    from video_vae.klvae import AutoencoderKLLegacy
+
+    if "H3VAEPyOptLoader" not in NODE_CLASS_MAPPINGS:
+        raise RuntimeError("PyOpt loader did not register")
+    if "cache_namespace" not in NODE_CLASS_MAPPINGS["H3VAEPyOptLoader"].INPUT_TYPES()["optional"]:
+        raise RuntimeError("Pinned PyOpt compatibility patch was not loaded")
+    backend = require_backend()
+    if not callable(getattr(backend._C, "cutlass_int8_dequant", None)):
+        raise RuntimeError("PyOpt fused INT8 decoder CUTLASS entry point is unavailable")
+    report = {
+        "comfy_kitchen": QUALIFICATION_KITCHEN_VERSION,
+        "pyopt_commit": PYOPT_SOURCE_COMMIT,
+        "model_code_revision": PYOPT_MODEL_REVISION,
+        "loader": NODE_CLASS_MAPPINGS["H3VAEPyOptLoader"].__name__,
+        "vae_class": AutoencoderKLLegacy.__name__,
+        "fused_int8_gemm": "cutlass_int8_dequant",
+    }
+    print("PyOpt CPU preflight passed: " + json.dumps(report, sort_keys=True), flush=True)
+    return report
+
+
+@app.function(image=image, volumes={WEIGHTS_ROOT: weights}, timeout=60 * 5)
+def preflight_native_int8_vae() -> dict[str, Any]:
+    """Verify the downloaded checkpoint's 36-block ConvRot INT8 contract."""
+    from safetensors import safe_open
+
+    path = Path(WEIGHTS_ROOT) / NATIVE_INT8_VAE_FILE
+    if not path.is_file() or path.stat().st_size == 0:
+        raise FileNotFoundError(path)
+    checked = 0
+    with safe_open(path, framework="pt", device="cpu") as weights_file:
+        for index in range(36):
+            prefix = f"decoder.transformer_blocks.{index}."
+            for name in ("attn.to_qkv", "attn.to_out", "ff.w1", "ff.w2"):
+                base = prefix + name
+                weight = weights_file.get_slice(base + ".weight")
+                scale = weights_file.get_slice(base + ".weight_scale")
+                metadata = weights_file.get_tensor(base + ".comfy_quant")
+                quant = json.loads(bytes(metadata.tolist()))
+                if (
+                    weight.get_dtype() != "I8"
+                    or scale.get_dtype() != "F32"
+                    or scale.get_shape() != [weight.get_shape()[0], 1]
+                    or quant.get("format") != "int8_tensorwise"
+                    or quant.get("convrot") is not True
+                    or quant.get("convrot_groupsize") != 256
+                ):
+                    raise RuntimeError(f"Invalid INT8 ConvRot VAE checkpoint tensor: {base}")
+                checked += 1
+        if any(key.startswith("decoder.transformer_blocks.36.") for key in weights_file.keys()):
+            raise RuntimeError("Native INT8 VAE checkpoint has more than 36 decoder blocks")
+    report = {
+        "path": NATIVE_INT8_VAE_FILE,
+        "revision": NATIVE_INT8_VAE_REVISION,
+        "bytes": path.stat().st_size,
+        "verified_int8_convrot_linears": checked,
+    }
+    print("Native INT8 VAE CPU preflight passed: " + json.dumps(report, sort_keys=True), flush=True)
+    return report
 
 
 def _gpu_snapshot() -> dict[str, Any]:
@@ -445,6 +612,7 @@ class PikaFlexSpeedKitBenchmark:
         seed: int,
         *,
         attention_backend: str,
+        video_vae_backend: str,
     ) -> dict[str, Any]:
         import requests
 
@@ -494,6 +662,15 @@ class PikaFlexSpeedKitBenchmark:
         sage_lines = _sage_lines(log_delta)
         sage_fallback_lines = _sage_fallback_lines(log_delta)
         sage_dispatch_seen = any("attention_backend=sage" in line for line in evidence["hit_reports"])
+        vae_lines = [line for line in log_delta if "[H3VAE-PyOpt]" in line]
+        native_int8_vae_lines = [
+            line for line in log_delta if "H3 VAE guard verified" in line
+        ]
+        if video_vae_backend == "pyopt_int8_decoder":
+            if not any("decode #" in line for line in vae_lines):
+                raise RuntimeError(f"PyOpt INT8 decode evidence missing for {label}")
+            if any(re.search(r"fallback|failed|error", line, re.IGNORECASE) for line in vae_lines):
+                raise RuntimeError(f"PyOpt emitted failure/fallback evidence for {label}: {vae_lines[-20:]}")
         if not evidence["complete_50_block_hit_report"]:
             raise RuntimeError(
                 f"SpeedKit hit proof missing or incomplete for {label}; log evidence:\n"
@@ -522,6 +699,8 @@ class PikaFlexSpeedKitBenchmark:
             "sage_log_evidence": sage_lines,
             "sage_fallback_evidence": sage_fallback_lines,
             "sage_dispatch_seen": sage_dispatch_seen,
+            "pyopt_vae_evidence": vae_lines,
+            "native_int8_vae_evidence": native_int8_vae_lines,
             "outputs": _output_metadata(history),
         }
         print(
@@ -544,6 +723,7 @@ class PikaFlexSpeedKitBenchmark:
         width: int = 576,
         height: int = 1024,
         attention_backend: str = "dense_int8",
+        video_vae_backend: str = "native_fp16",
         comfyui_profile: str = QUALIFICATION_COMFYUI_PROFILE,
         comfyui_ref: str = QUALIFICATION_COMFYUI_REF,
         comfyui_commit: str = QUALIFICATION_COMFYUI_COMMIT,
@@ -552,6 +732,28 @@ class PikaFlexSpeedKitBenchmark:
     ) -> str:
         if attention_backend not in ("dense_int8", "sage"):
             raise ValueError(f"Unsupported SpeedKit attention backend: {attention_backend!r}")
+        if video_vae_backend not in ("native_fp16", "pyopt_int8_decoder", "native_int8_convrot"):
+            raise ValueError(f"Unsupported video VAE backend: {video_vae_backend!r}")
+        if video_vae_backend != "native_fp16" and attention_backend != "dense_int8":
+            raise ValueError("INT8 VAE qualification arms require SpeedKit dense INT8 attention")
+        vae_node = workflow.get("105:11", {})
+        expected_node = "H3VAEPyOptLoader" if video_vae_backend == "pyopt_int8_decoder" else "VAELoader"
+        if vae_node.get("class_type") != expected_node:
+            raise RuntimeError(f"Video VAE graph mismatch: expected {expected_node}, got {vae_node.get('class_type')}")
+        if video_vae_backend == "pyopt_int8_decoder":
+            vae_inputs = vae_node.get("inputs", {})
+            required = {"int8_decode": True, "int8_encode": False, "decode_fusions": True,
+                        "dtype": "fp16", "tile_batch": 4, "model_code_dir": PYOPT_MODEL_CODE_ROOT}
+            if any(vae_inputs.get(key) != value for key, value in required.items()):
+                raise RuntimeError(f"PyOpt INT8 VAE graph settings mismatch: expected {required}")
+        if video_vae_backend == "native_int8_convrot":
+            if vae_node.get("inputs", {}).get("vae_name") != Path(NATIVE_INT8_VAE_FILE).name:
+                raise RuntimeError("Native INT8 arm does not load the matching INT8 ConvRot VAE")
+            if workflow.get("160", {}).get("class_type") != "H3VAEInt8Guard":
+                raise RuntimeError("Native INT8 arm lacks its strict VAE guard")
+            if any(workflow[node]["inputs"].get("vae") != ["160", 0]
+                   for node in ("105:10", "105:104")):
+                raise RuntimeError("Native INT8 VAE must feed both I2V encoding and output decoding")
         if warmup_runs < 1:
             raise ValueError("warmup_runs must be positive")
         if measured_runs < 1:
@@ -579,6 +781,7 @@ class PikaFlexSpeedKitBenchmark:
                 f"warmup_{index + 1}",
                 base_seed + index,
                 attention_backend=attention_backend,
+                video_vae_backend=video_vae_backend,
             )
             for index in range(warmup_runs)
         ]
@@ -588,6 +791,7 @@ class PikaFlexSpeedKitBenchmark:
                 f"steady_{index + 1}",
                 base_seed + warmup_runs + index,
                 attention_backend=attention_backend,
+                video_vae_backend=video_vae_backend,
             )
             for index in range(measured_runs)
         ]
@@ -595,6 +799,20 @@ class PikaFlexSpeedKitBenchmark:
             item["sage_dispatch_seen"] for item in [*warmups, *measured]
         ):
             raise RuntimeError("Sage backend dispatch evidence was missing from at least one completed run")
+        if video_vae_backend == "pyopt_int8_decoder":
+            first_logs = warmups[0]["pyopt_vae_evidence"]
+            if not any("encode #" in line for line in first_logs):
+                raise RuntimeError("PyOpt first-frame encode evidence missing on the initial prompt")
+            if not any("experimental comfy-kitchen INT8 FFNs: 36" in line for line in first_logs):
+                raise RuntimeError("PyOpt did not prove that all 36 VAE decoder FFNs use INT8")
+            if not any("runtime ready:" in line and "int8_decode=True" in line and
+                       "int8_encode=False" in line and "decode_fusions=True" in line
+                       for line in first_logs):
+                raise RuntimeError("PyOpt INT8 decoder runtime initialization evidence missing")
+        if video_vae_backend == "native_int8_convrot":
+            if not any("144/144 INT8 ConvRot" in line
+                       for item in warmups for line in item["native_int8_vae_evidence"]):
+                raise RuntimeError("ComfyUI native INT8 VAE did not pass its 36-block guard")
         steady_wall = [item["wall_seconds"] for item in measured]
         steady_comfy = [item["comfy_execution_seconds"] for item in measured if item["comfy_execution_seconds"] is not None]
         import torch
@@ -611,10 +829,15 @@ class PikaFlexSpeedKitBenchmark:
             "comfyui_commit": comfyui_commit,
             "comfy_kitchen": kitchen_version,
             "speedkit_source_commit": SPEEDKIT_SOURCE_COMMIT,
+            "speedkit_embedded_source_sha256": SPEEDKIT_EMBEDDED_SOURCE_SHA256,
+            "pyopt_source_commit": PYOPT_SOURCE_COMMIT if video_vae_backend == "pyopt_int8_decoder" else None,
+            "pyopt_model_code_revision": PYOPT_MODEL_REVISION if video_vae_backend == "pyopt_int8_decoder" else None,
+            "native_int8_vae_revision": NATIVE_INT8_VAE_REVISION if video_vae_backend == "native_int8_convrot" else None,
             "comfy_server_ready_seconds": self.server_ready_seconds,
             "preflight": self.preflight_report,
             "contract": {
                 "attention": attention_backend,
+                "video_vae": video_vae_backend,
                 "sage_override_requested": attention_backend == "sage",
                 "speedkit_strict": True,
                 "release_embeddings": release_embeddings,
@@ -670,11 +893,13 @@ class PikaFlexSpeedKitBenchmark:
         )
         if not preview_source.is_file() or preview_source.stat().st_size == 0:
             raise RuntimeError(f"SpeedKit preview artifact is missing or empty: {preview_source}")
-        preview_target = Path("/weights/benchmark_results/pika_flex_speedkit_preview_latest.mp4")
+        preview_target = Path(
+            f"/weights/benchmark_results/pika_flex_speedkit_{comfyui_profile}_{attention_backend}_{video_vae_backend}_preview.mp4"
+        )
         preview_target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(preview_source, preview_target)
         result["preview_artifact"] = {
-            "volume_path": "benchmark_results/pika_flex_speedkit_preview_latest.mp4",
+            "volume_path": f"benchmark_results/{preview_target.name}",
             "source_filename": preview["filename"],
             "bytes": preview_target.stat().st_size,
             "seed": measured[-1]["seed"],
@@ -682,7 +907,7 @@ class PikaFlexSpeedKitBenchmark:
         serialized = json.dumps(result, indent=2, sort_keys=True)
         remote_result = (
             Path("/weights/benchmark_results")
-            / f"pika_flex_modal_speedkit_{comfyui_profile}_{attention_backend}.json"
+            / f"pika_flex_modal_speedkit_{comfyui_profile}_{attention_backend}_{video_vae_backend}.json"
         )
         remote_result.parent.mkdir(parents=True, exist_ok=True)
         remote_result.write_text(serialized + "\n", encoding="utf-8")
@@ -716,6 +941,7 @@ def main(
     width: int = 576,
     height: int = 1024,
     attention_backend: str = "dense_int8",
+    video_vae_backend: str = "native_fp16",
 ) -> None:
     workflow_file = Path(workflow_path).expanduser().resolve()
     first_frame_file = Path(first_frame_path).expanduser().resolve()
@@ -725,24 +951,38 @@ def main(
         raise FileNotFoundError(first_frame_file)
     if warmup_runs < 1:
         raise ValueError("warmup_runs must be positive")
-    actual_speedkit_commit = subprocess.check_output(
-        ["git", "-C", str(SPEEDKIT_ROOT), "rev-parse", "HEAD"],
-        text=True,
-    ).strip()
-    if actual_speedkit_commit != SPEEDKIT_SOURCE_COMMIT:
+    actual_speedkit_hash = _speedkit_embedded_source_sha256()
+    if actual_speedkit_hash != SPEEDKIT_EMBEDDED_SOURCE_SHA256:
         raise RuntimeError(
-            f"SpeedKit checkout changed; expected {SPEEDKIT_SOURCE_COMMIT}, got {actual_speedkit_commit}"
+            "Packaged SpeedKit source changed; expected "
+            f"{SPEEDKIT_EMBEDDED_SOURCE_SHA256}, got {actual_speedkit_hash}"
         )
 
     from pika_flex_workflow import (
         apply_speedkit_sm120,
         apply_speedkit_sm120_with_sage,
+        apply_speedkit_pyopt_int8_decoder,
+        apply_speedkit_native_int8_vae,
         load_workflow,
         graph_sha256,
         validate_variant,
     )
 
-    if attention_backend == "sage":
+    if video_vae_backend == "pyopt_int8_decoder":
+        if attention_backend != "dense_int8":
+            raise ValueError("The PyOpt INT8 VAE qualification arm requires SpeedKit dense INT8 attention")
+        graph = apply_speedkit_pyopt_int8_decoder(
+            load_workflow(workflow_file), release_embeddings=RELEASE_EMBEDDINGS,
+        )
+    elif video_vae_backend == "native_int8_convrot":
+        if attention_backend != "dense_int8":
+            raise ValueError("The native INT8 VAE arm requires SpeedKit dense INT8 attention")
+        graph = apply_speedkit_native_int8_vae(
+            load_workflow(workflow_file), release_embeddings=RELEASE_EMBEDDINGS,
+        )
+    elif video_vae_backend != "native_fp16":
+        raise ValueError(f"Unsupported video VAE backend: {video_vae_backend!r}")
+    elif attention_backend == "sage":
         graph = apply_speedkit_sm120_with_sage(
             load_workflow(workflow_file),
             release_embeddings=RELEASE_EMBEDDINGS,
@@ -758,7 +998,15 @@ def main(
     print(f"Starting isolated {APP_NAME}; graph={graph_sha256(graph)}; GPU={GPU}", flush=True)
     print("SpeedKit strict mode is enabled; any unsupported shape, verification mismatch, or fallback aborts the run.", flush=True)
     print(f"SpeedKit attention backend: {attention_backend}", flush=True)
-    print(json.dumps(ensure_assets.remote(), indent=2, sort_keys=True), flush=True)
+    print(f"Video VAE backend: {video_vae_backend}", flush=True)
+    print(json.dumps(ensure_assets.remote(
+        include_pyopt=video_vae_backend == "pyopt_int8_decoder",
+        include_native_int8=video_vae_backend == "native_int8_convrot",
+    ), indent=2, sort_keys=True), flush=True)
+    if video_vae_backend == "pyopt_int8_decoder":
+        print(json.dumps(preflight_pyopt_int8.remote(), indent=2, sort_keys=True), flush=True)
+    if video_vae_backend == "native_int8_convrot":
+        print(json.dumps(preflight_native_int8_vae.remote(), indent=2, sort_keys=True), flush=True)
     result_json = PikaFlexSpeedKitBenchmark().benchmark.remote(
         workflow=graph,
         first_frame_name=first_frame_file.name,
@@ -769,6 +1017,7 @@ def main(
         width=width,
         height=height,
         attention_backend=attention_backend,
+        video_vae_backend=video_vae_backend,
         comfyui_profile=COMFYUI_PROFILE,
         comfyui_ref=COMFYUI_REF,
         comfyui_commit=COMFYUI_COMMIT,
@@ -776,6 +1025,11 @@ def main(
         release_embeddings=RELEASE_EMBEDDINGS,
     )
     result = json.loads(result_json)
+    if video_vae_backend != "native_fp16" and result_path == str(RESULTS_DEFAULT):
+        result_path = str(
+            Path(__file__).resolve().parent.parent / "results"
+            / f"pika_flex_modal_speedkit_{COMFYUI_PROFILE}_dense_int8_{video_vae_backend}_{width}x{height}.json"
+        )
     output_path = Path(result_path).expanduser().resolve()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")

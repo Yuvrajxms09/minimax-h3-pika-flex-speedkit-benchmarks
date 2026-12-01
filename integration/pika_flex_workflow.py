@@ -484,12 +484,14 @@ def apply_tensorrt_video_vae(
     return result
 
 
-def _pyopt_inputs(settings: Mapping[str, Any], model_code_dir: str) -> dict[str, Any]:
+def _pyopt_inputs(
+    settings: Mapping[str, Any], model_code_dir: str, *, int8_decoder: bool = False,
+) -> dict[str, Any]:
     required = {
         "vae_name": "minimax_h3_video_vae_fp16.safetensors",
         "dtype": "fp16",
         "decoder_tile_size": 256,
-        "tile_batch": 8,
+        "tile_batch": 4 if int8_decoder else 8,
         "compile_decoder": True,
         "compile_encoder": True,
         "encoder_staged_batch": 4,
@@ -502,19 +504,35 @@ def _pyopt_inputs(settings: Mapping[str, Any], model_code_dir: str) -> dict[str,
         "encoder_tile_size": 0,
         "fast_linear": False,
         "decode_fusions": True,
-        "int8_decode": False,
+        "int8_decode": int8_decoder,
         "int8_encode": False,
-        "cache_namespace": "",
+        "cache_namespace": "speedkit_pyopt_int8_decoder" if int8_decoder else "",
         "model_code_dir": model_code_dir,
         "weights_path": "",
     }
     merged = dict(required)
     merged.update(settings)
-    if merged["dtype"] != "fp16" or merged["int8_decode"] or merged["int8_encode"]:
-        raise WorkflowContractError("pyopt_fp16 only permits the FP16 VAE path")
+    if merged["dtype"] != "fp16" or merged["int8_decode"] != int8_decoder or merged["int8_encode"]:
+        raise WorkflowContractError("PyOpt VAE precision settings do not match the selected variant")
     if not merged["compile_decoder"] or not merged["decode_fusions"]:
-        raise WorkflowContractError("pyopt_fp16 requires compiled decoder fusions")
+        raise WorkflowContractError("PyOpt requires compiled decoder fusions")
     return merged
+
+
+def _replace_pyopt_video_vae(
+    graph: Mapping[str, Any], inputs: Mapping[str, Any], *, validate_graph: bool,
+) -> dict[str, dict[str, Any]]:
+    if validate_graph:
+        validate_production_graph(graph)
+    result = copy.deepcopy(graph)
+    video_loader = _node(result, "105:11", "VAELoader")
+    audio_loader = _node(result, "105:24", "VAELoader")
+    if audio_loader["inputs"].get("vae_name") != "minimax_h3_audio_vae_fp32.safetensors":
+        raise WorkflowContractError("refusing to replace the audio VAE")
+    video_loader["class_type"] = PYOPT_NODE
+    video_loader["inputs"] = dict(inputs)
+    LOGGER.info("replaced video VAE loader with %s", PYOPT_NODE)
+    return result
 
 
 def apply_pyopt_fp16(
@@ -526,17 +544,53 @@ def apply_pyopt_fp16(
 ) -> dict[str, dict[str, Any]]:
     """Replace only the production video VAE loader with the PyOpt loader."""
 
-    if validate_graph:
-        validate_production_graph(graph)
-    result = copy.deepcopy(graph)
-    video_loader = _node(result, "105:11", "VAELoader")
-    audio_loader = _node(result, "105:24", "VAELoader")
-    if audio_loader["inputs"].get("vae_name") != "minimax_h3_audio_vae_fp32.safetensors":
-        raise WorkflowContractError("refusing to replace the audio VAE")
+    return _replace_pyopt_video_vae(
+        graph, _pyopt_inputs(settings or {}, model_code_dir), validate_graph=validate_graph,
+    )
 
-    video_loader["class_type"] = PYOPT_NODE
-    video_loader["inputs"] = _pyopt_inputs(settings or {}, model_code_dir)
-    LOGGER.info("replaced video VAE loader with %s", PYOPT_NODE)
+
+def apply_speedkit_pyopt_int8_decoder(
+    graph: Mapping[str, Any],
+    *,
+    model_code_dir: str = "/weights/h3vae/FL2VA/video_vae",
+    release_embeddings: bool = False,
+) -> dict[str, dict[str, Any]]:
+    """Keep SpeedKit's dense DiT path and quantize PyOpt's video decoder linears."""
+    speedkit = apply_speedkit_sm120(graph, release_embeddings=release_embeddings)
+    validate_variant(speedkit, "speedkit_sm120")
+    result = _replace_pyopt_video_vae(
+        speedkit,
+        _pyopt_inputs({}, model_code_dir, int8_decoder=True),
+        validate_graph=False,
+    )
+    if result["105:10"]["inputs"].get("vae") != ["105:11", 0]:
+        raise WorkflowContractError("I2V first-frame encoder must use the PyOpt video VAE")
+    if result["105:104"]["inputs"].get("vae") != ["105:11", 0]:
+        raise WorkflowContractError("output decoder must use the PyOpt video VAE")
+    LOGGER.info("configured SpeedKit dense INT8 DiT with PyOpt INT8 video decoder linears")
+    return result
+
+
+def apply_speedkit_native_int8_vae(
+    graph: Mapping[str, Any],
+    *,
+    release_embeddings: bool = False,
+) -> dict[str, dict[str, Any]]:
+    """Keep SpeedKit and use ComfyUI's matching 36-block INT8 ConvRot VAE."""
+    result = apply_speedkit_sm120(graph, release_embeddings=release_embeddings)
+    validate_variant(result, "speedkit_sm120")
+    result["105:11"]["inputs"]["vae_name"] = (
+        "minimax_h3_video_vae_int8_convrot.safetensors"
+    )
+    result["160"] = {
+        "class_type": "H3VAEInt8Guard",
+        "inputs": {"vae": ["105:11", 0]},
+    }
+    for node_id in ("105:10", "105:104"):
+        if result[node_id]["inputs"].get("vae") != ["105:11", 0]:
+            raise WorkflowContractError(f"{node_id} does not use the video VAE loader")
+        result[node_id]["inputs"]["vae"] = ["160", 0]
+    LOGGER.info("configured SpeedKit dense INT8 DiT with ComfyUI native INT8 ConvRot video VAE")
     return result
 
 

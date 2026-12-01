@@ -1,0 +1,721 @@
+{
+  "app": "h3-pika-flex-speedkit-v039-vae-ab-20261201",
+  "comfy_kitchen": "0.2.36",
+  "comfy_server_ready_seconds": 10.62633871,
+  "comfyui_commit": "b0b743566f65daafc423b4fea8a2fbda94b3384a",
+  "comfyui_profile": "v039",
+  "compute_capability": [
+    12,
+    0
+  ],
+  "contract": {
+    "attention": "dense_int8",
+    "fps": 24,
+    "frames": 124,
+    "kernel_surfaces": [
+      "SM120 ConvRot GEMMs",
+      "fused norm/modulation/quantization",
+      "QKV and RoPE preparation",
+      "dense INT8 attention",
+      "FC1/FC2 epilogues"
+    ],
+    "lora": "minimax/pika_h3_flex_fl2va_v1_bf16.safetensors",
+    "lora_strength": 1.0,
+    "offload_requested": false,
+    "release_embeddings": false,
+    "sage_override_requested": false,
+    "sampler": "lcm",
+    "shape": [
+      704,
+      704
+    ],
+    "sol_attention": false,
+    "speedkit_strict": true,
+    "steps": 6,
+    "video_vae": "native_fp16"
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "gpu_request": "RTX-PRO-6000",
+  "graph_sha256": "660b5cf659a1b7e17c91f9e63ff8e482d7a77675f83058bdea7177ec2b3123d2",
+  "native_int8_vae_revision": null,
+  "preflight": {
+    "comfy_kitchen": "0.2.36",
+    "comfyui_actual_commit": "b0b743566f65daafc423b4fea8a2fbda94b3384a",
+    "comfyui_commit": "b0b743566f65daafc423b4fea8a2fbda94b3384a",
+    "comfyui_profile": "v039",
+    "comfyui_ref": "v0.39.0",
+    "compute_capability": [
+      12,
+      0
+    ],
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "registered_nodes": 1289,
+    "release_embeddings": false,
+    "required_nodes": [
+      "BasicGuider",
+      "CLIPLoader",
+      "ComfyMathExpression",
+      "CreateVideo",
+      "H3SpeedKitOptimize",
+      "KSamplerSelect",
+      "LoadImage",
+      "LoraLoaderModelOnly",
+      "ManualSigmas",
+      "MiniMaxH3ImageToVideo",
+      "PrimitiveFloat",
+      "PrimitiveInt",
+      "RandomNoise",
+      "SamplerCustomAdvanced",
+      "SaveVideo",
+      "UNETLoader",
+      "VAEDecode",
+      "VAEDecodeAudio",
+      "VAELoader"
+    ],
+    "sageattention": "2.2.0",
+    "system_stats": {
+      "devices": [
+        {
+          "index": 0,
+          "name": "cuda:0 NVIDIA RTX PRO 6000 Blackwell Server Edition : native",
+          "torch_vram_free": 0,
+          "torch_vram_total": 0,
+          "type": "cuda",
+          "vram_free": 101453529088,
+          "vram_total": 102038896640
+        }
+      ],
+      "system": {
+        "argv": [
+          "main.py",
+          "--listen",
+          "127.0.0.1",
+          "--port",
+          "8188",
+          "--disable-auto-launch",
+          "--dont-print-server",
+          "--disable-cuda-malloc",
+          "--extra-model-paths-config",
+          "/opt/ComfyUI/extra_model_paths.yaml",
+          "--input-directory",
+          "/tmp/comfy/input",
+          "--output-directory",
+          "/tmp/comfy/output",
+          "--user-directory",
+          "/tmp/comfy/user",
+          "--temp-directory",
+          "/tmp/comfy/temp"
+        ],
+        "comfy_package_versions": [
+          {
+            "installed": "1.53.10",
+            "name": "comfyui-frontend-package",
+            "required": "1.53.10"
+          },
+          {
+            "installed": "0.11.76",
+            "name": "comfyui-workflow-templates",
+            "required": "0.11.76"
+          },
+          {
+            "installed": "0.5.13",
+            "name": "comfyui-embedded-docs",
+            "required": "0.5.13"
+          },
+          {
+            "installed": "0.2.36",
+            "name": "comfy-kitchen",
+            "required": "0.2.37"
+          },
+          {
+            "installed": "0.5.5",
+            "name": "comfy-aimdo",
+            "required": "0.5.5"
+          }
+        ],
+        "comfyui_version": "0.39.0",
+        "deploy_environment": "local-git",
+        "embedded_python": false,
+        "installed_templates_version": "0.11.76",
+        "os": "linux",
+        "python_version": "3.12.1 (main, Jan  8 2024, 04:46:10) [Clang 17.0.6 ]",
+        "pytorch_version": "2.12.0+cu130",
+        "ram_free": 1094808518656,
+        "ram_total": 1099511627776,
+        "required_frontend_version": "1.53.10",
+        "required_templates_version": "0.11.76"
+      }
+    },
+    "torch": "2.12.0+cu130",
+    "torch_cuda": "13.0",
+    "triton": "3.7.0"
+  },
+  "preview_artifact": {
+    "bytes": 1293494,
+    "seed": 257954614085191,
+    "source_filename": "steady_5_257954614085191_00001_.mp4",
+    "volume_path": "benchmark_results/pika_flex_speedkit_v039_dense_int8_native_fp16_preview.mp4"
+  },
+  "pyopt_model_code_revision": null,
+  "pyopt_source_commit": null,
+  "speedkit_embedded_source_sha256": "353ea548d201ac4ad797e230e328bb1cb0143894179438f2aba5c4418f4fcb54",
+  "speedkit_source_commit": "c96d05099ef67fd4594655c51180cc929f82bccc",
+  "steady_comfy_execution_summary_seconds": {
+    "max": 16.82,
+    "mean": 16.712,
+    "median": 16.71,
+    "min": 16.64
+  },
+  "steady_runs": [
+    {
+      "comfy_execution_seconds": 16.73,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41371,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41371,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "steady_1",
+      "native_int8_vae_evidence": [],
+      "outputs": [
+        {
+          "bytes": 1400541,
+          "filename": "steady_1_257954614085187_00001_.mp4",
+          "subfolder": "benchmark/pika_flex_speedkit",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "c3472f52-a960-4c65-b3e8-c6eaf4252593",
+      "pyopt_vae_evidence": [],
+      "sage_dispatch_seen": false,
+      "sage_fallback_evidence": [],
+      "sage_log_evidence": [],
+      "seed": 257954614085187,
+      "speedkit_evidence": {
+        "complete_50_block_hit_report": true,
+        "failure_or_fallback_lines": [],
+        "hit_reports": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.88s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.89s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ],
+        "speedkit_lines": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.88s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.89s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ]
+      },
+      "wall_seconds": 17.323515810000004
+    },
+    {
+      "comfy_execution_seconds": 16.64,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41371,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41371,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "steady_2",
+      "native_int8_vae_evidence": [],
+      "outputs": [
+        {
+          "bytes": 1229978,
+          "filename": "steady_2_257954614085188_00001_.mp4",
+          "subfolder": "benchmark/pika_flex_speedkit",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "14ab2342-175b-48b3-99ff-baa0a52a952c",
+      "pyopt_vae_evidence": [],
+      "sage_dispatch_seen": false,
+      "sage_fallback_evidence": [],
+      "sage_log_evidence": [],
+      "seed": 257954614085188,
+      "speedkit_evidence": {
+        "complete_50_block_hit_report": true,
+        "failure_or_fallback_lines": [],
+        "hit_reports": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.88s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.89s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.89s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ],
+        "speedkit_lines": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.88s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.89s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.89s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ]
+      },
+      "wall_seconds": 17.240290534999986
+    },
+    {
+      "comfy_execution_seconds": 16.82,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41371,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41371,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "steady_3",
+      "native_int8_vae_evidence": [],
+      "outputs": [
+        {
+          "bytes": 1362013,
+          "filename": "steady_3_257954614085189_00001_.mp4",
+          "subfolder": "benchmark/pika_flex_speedkit",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "bd7ecff5-2656-4c97-a0d1-bdf501fd4ea1",
+      "pyopt_vae_evidence": [],
+      "sage_dispatch_seen": false,
+      "sage_fallback_evidence": [],
+      "sage_log_evidence": [],
+      "seed": 257954614085189,
+      "speedkit_evidence": {
+        "complete_50_block_hit_report": true,
+        "failure_or_fallback_lines": [],
+        "hit_reports": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.88s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ],
+        "speedkit_lines": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.88s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ]
+      },
+      "wall_seconds": 17.409769280000006
+    },
+    {
+      "comfy_execution_seconds": 16.71,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41371,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41371,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "steady_4",
+      "native_int8_vae_evidence": [],
+      "outputs": [
+        {
+          "bytes": 1314180,
+          "filename": "steady_4_257954614085190_00001_.mp4",
+          "subfolder": "benchmark/pika_flex_speedkit",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "a87257c8-8fa8-4576-86eb-1b7d16b9d7c2",
+      "pyopt_vae_evidence": [],
+      "sage_dispatch_seen": false,
+      "sage_fallback_evidence": [],
+      "sage_log_evidence": [],
+      "seed": 257954614085190,
+      "speedkit_evidence": {
+        "complete_50_block_hit_report": true,
+        "failure_or_fallback_lines": [],
+        "hit_reports": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.88s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ],
+        "speedkit_lines": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.88s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ]
+      },
+      "wall_seconds": 17.311185952999978
+    },
+    {
+      "comfy_execution_seconds": 16.66,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41371,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41371,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "steady_5",
+      "native_int8_vae_evidence": [],
+      "outputs": [
+        {
+          "bytes": 1293494,
+          "filename": "steady_5_257954614085191_00001_.mp4",
+          "subfolder": "benchmark/pika_flex_speedkit",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "b3516003-eb6e-4c20-861f-e741075339fe",
+      "pyopt_vae_evidence": [],
+      "sage_dispatch_seen": false,
+      "sage_fallback_evidence": [],
+      "sage_log_evidence": [],
+      "seed": 257954614085191,
+      "speedkit_evidence": {
+        "complete_50_block_hit_report": true,
+        "failure_or_fallback_lines": [],
+        "hit_reports": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.93s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.89s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.89s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ],
+        "speedkit_lines": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.93s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.89s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.89s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ]
+      },
+      "wall_seconds": 17.257695668999986
+    }
+  ],
+  "steady_wall_summary_seconds": {
+    "max": 17.409769280000006,
+    "mean": 17.30849144939999,
+    "median": 17.311185952999978,
+    "min": 17.240290534999986
+  },
+  "timestamp_utc": "2026-12-01T14:55:05.730516+00:00",
+  "torch": "2.12.0+cu130",
+  "torch_cuda": "13.0",
+  "warmup_first_vs_later": {
+    "first_exact_pika_wall_seconds": 66.117292588,
+    "later_exact_pika_wall_seconds": [
+      21.323942646999996,
+      17.145331387,
+      17.171778590000002,
+      17.171945792999992
+    ]
+  },
+  "warmup_runs": [
+    {
+      "comfy_execution_seconds": 65.56,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41371,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 559,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "warmup_1",
+      "native_int8_vae_evidence": [],
+      "outputs": [
+        {
+          "bytes": 1302959,
+          "filename": "warmup_1_257954614085182_00001_.mp4",
+          "subfolder": "benchmark/pika_flex_speedkit",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "0d04024f-477f-4ca8-9432-2449988eadd0",
+      "pyopt_vae_evidence": [],
+      "sage_dispatch_seen": false,
+      "sage_fallback_evidence": [],
+      "sage_log_evidence": [],
+      "seed": 257954614085182,
+      "speedkit_evidence": {
+        "complete_50_block_hit_report": true,
+        "failure_or_fallback_lines": [],
+        "hit_reports": [
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ],
+        "speedkit_lines": [
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit backend loaded: directory=/opt/ComfyUI/custom_nodes/ComfyUI-H3-SpeedKit/h3_speedkit/_native torch=2.12.0+cu130 cuda=13.0 device=NVIDIA RTX PRO 6000 Blackwell Server Edition kernels=norm,convrot,qkv,sample,anchor,dense,fc1,gate",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit model patch installed: strict=True verify_new_shapes=True release_embeddings=False attention=dense_int8",
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit: verified all 50 blocks, layout=(19303, 896), forward=1/8",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:12<01:01, 12.27s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit: verified all 50 blocks, layout=(19303, 896), forward=2/8",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:07<00:15,  3.94s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit: verified all 50 blocks, layout=(19303, 896), forward=3/8",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:11<00:11,  3.95s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit: verified all 50 blocks, layout=(19303, 896), forward=4/8",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:15<00:07,  3.96s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit: verified all 50 blocks, layout=(19303, 896), forward=5/8",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:19<00:03,  3.96s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit: verified all 50 blocks, layout=(19303, 896), forward=6/8",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ]
+      },
+      "wall_seconds": 66.117292588
+    },
+    {
+      "comfy_execution_seconds": 20.72,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41371,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41371,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "warmup_2",
+      "native_int8_vae_evidence": [],
+      "outputs": [
+        {
+          "bytes": 1120647,
+          "filename": "warmup_2_257954614085183_00001_.mp4",
+          "subfolder": "benchmark/pika_flex_speedkit",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "3035c7f4-5430-4dae-ac93-269115d68cae",
+      "pyopt_vae_evidence": [],
+      "sage_dispatch_seen": false,
+      "sage_fallback_evidence": [],
+      "sage_log_evidence": [],
+      "seed": 257954614085183,
+      "speedkit_evidence": {
+        "complete_50_block_hit_report": true,
+        "failure_or_fallback_lines": [],
+        "hit_reports": [
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:07<00:15,  3.99s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:09<00:05,  1.86s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:11<00:03,  1.87s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:13<00:01,  1.87s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ],
+        "speedkit_lines": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit: verified all 50 blocks, layout=(19303, 896), forward=7/8",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:03<00:19,  3.98s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit: verified all 50 blocks, layout=(19303, 896), forward=8/8",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:07<00:15,  3.99s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:09<00:05,  1.86s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:11<00:03,  1.87s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:13<00:01,  1.87s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ]
+      },
+      "wall_seconds": 21.323942646999996
+    },
+    {
+      "comfy_execution_seconds": 16.58,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41371,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41371,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "warmup_3",
+      "native_int8_vae_evidence": [],
+      "outputs": [
+        {
+          "bytes": 1258641,
+          "filename": "warmup_3_257954614085184_00001_.mp4",
+          "subfolder": "benchmark/pika_flex_speedkit",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "acaa7c30-d6c6-422f-b71d-1406a16df2fa",
+      "pyopt_vae_evidence": [],
+      "sage_dispatch_seen": false,
+      "sage_fallback_evidence": [],
+      "sage_log_evidence": [],
+      "seed": 257954614085184,
+      "speedkit_evidence": {
+        "complete_50_block_hit_report": true,
+        "failure_or_fallback_lines": [],
+        "hit_reports": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.87s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.87s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.87s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.87s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.87s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ],
+        "speedkit_lines": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.87s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.87s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.87s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.87s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.87s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ]
+      },
+      "wall_seconds": 17.145331387
+    },
+    {
+      "comfy_execution_seconds": 16.55,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41371,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41371,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "warmup_4",
+      "native_int8_vae_evidence": [],
+      "outputs": [
+        {
+          "bytes": 1174184,
+          "filename": "warmup_4_257954614085185_00001_.mp4",
+          "subfolder": "benchmark/pika_flex_speedkit",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "494f453f-e76a-43e6-8600-085bdafef2b5",
+      "pyopt_vae_evidence": [],
+      "sage_dispatch_seen": false,
+      "sage_fallback_evidence": [],
+      "sage_log_evidence": [],
+      "seed": 257954614085185,
+      "speedkit_evidence": {
+        "complete_50_block_hit_report": true,
+        "failure_or_fallback_lines": [],
+        "hit_reports": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.88s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ],
+        "speedkit_lines": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.88s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ]
+      },
+      "wall_seconds": 17.171778590000002
+    },
+    {
+      "comfy_execution_seconds": 16.6,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41371,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 41371,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "warmup_5",
+      "native_int8_vae_evidence": [],
+      "outputs": [
+        {
+          "bytes": 1281151,
+          "filename": "warmup_5_257954614085186_00001_.mp4",
+          "subfolder": "benchmark/pika_flex_speedkit",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "ec97d389-1e1c-483a-b743-f6c7fad9155d",
+      "pyopt_vae_evidence": [],
+      "sage_dispatch_seen": false,
+      "sage_fallback_evidence": [],
+      "sage_log_evidence": [],
+      "seed": 257954614085186,
+      "speedkit_evidence": {
+        "complete_50_block_hit_report": true,
+        "failure_or_fallback_lines": [],
+        "hit_reports": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.88s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.89s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ],
+        "speedkit_lines": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.88s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.89s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.88s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ]
+      },
+      "wall_seconds": 17.171945792999992
+    }
+  ]
+}
