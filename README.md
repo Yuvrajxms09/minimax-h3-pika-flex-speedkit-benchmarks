@@ -45,6 +45,7 @@ The `speedkit/` tree is the checked-out SpeedKit source with the local integrati
 - strict source, geometry, weight-layout, kernel-manifest, hit-count and fallback checks;
 - explicit experimental ComfyUI 0.39 source-hash profile;
 - upstream ComfyUI 0.39 forward is retained with `release_embeddings=false`, because the original SpeedKit vendor forward cleanup is pinned to the 0.34 H3 source.
+- strict ComfyStreamerH3 temporal decode, Triton RGB24 packing, pinned staging and H.264 NVENC output integration.
 
 Dense mode removes the competing Sage node and installs SpeedKit's dense INT8 attention. Sage mode retains the Sage node and places SpeedKit around it. Neither mode changes the Pika Flex LoRA or sampler contract.
 
@@ -59,12 +60,15 @@ All Modal results below use ComfyUI 0.39.0, CUDA 13, the same GPU, 704×704, 124
 | SpeedKit fused kernels + SageAttention | **18.151 s** |
 | SpeedKit dense INT8 + native FP16 VAE, later same-image control | 17.311 s |
 | SpeedKit dense INT8 + native INT8 ConvRot VAE, same image | **15.709 s** |
+| SpeedKit dense INT8 + native INT8 ConvRot VAE + ComfyStreamerH3 output | **15.493 s** |
 | SpeedKit fused kernels + SageAttention + native INT8 ConvRot VAE | **16.590 s** |
 | MagicHour API rendering interval | **17.849 s** |
 
 Relative to the same ComfyUI 0.39 Sage baseline at **18.406 s**, the first-ranked dense SpeedKit + native INT8 VAE configuration measures **15.709 s**: **2.696 s / 14.65% lower latency**, or **17.16% faster by ratio**. The second-ranked fused SpeedKit + Sage + native INT8 VAE configuration measures **16.590 s**: **1.816 s / 9.87% lower latency**, or **10.95% faster by ratio**. The earlier FP16-VAE-only fused SpeedKit + Sage arm measured 18.151 s, 1.38% lower latency than baseline.
 
 The VAE comparison used a later isolated Modal image; its **17.311 s** FP16 arm is the valid direct control for the **15.709 s** dense INT8 + native INT8 arm, a **9.25%** end-to-end reduction. The separate **16.590 s** Sage + native INT8 run establishes the fastest Sage-preserving stack. Native INT8 ConvRot is selected for further SpeedKit optimization, but video and audio quality were only checked on limited evidence; production still uses the FP16 VAE and SageAttention until broader qualification. The native INT8 change affects only the video VAE; it preserves the fixed Pika Flex LoRA, six-step schedule, and audio VAE.
+
+The ComfyStreamerH3 output-boundary A/B measured **15.493 s** median on the same dense/native-INT8 stack, **0.217 s / 1.38% lower** than the `15.709 s` native `SaveVideo` reference. It changes output decode/packing/encoding only; dense INT8 DiT, native INT8 VAE, LoRA and six-step sampling remain fixed. Audio overlap is explicitly disabled for ComfyUI 0.39 because its side-thread VAE load races the global model cache; audio remains serial and the result report records that choice.
 
 MagicHour's five-run inference intervals were `19.729, 17.831, 17.849, 18.009, 17.427 s`: median **17.849 s**, mean **18.169 s**. MagicHour queue and download time are excluded from that field.
 

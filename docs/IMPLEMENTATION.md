@@ -83,6 +83,36 @@ INT8 decoder loader configuration and a namespaced cache so it cannot reuse a
 different VAE runtime. Its result was slower and visually farther from the
 FP16 control on the compared seed, so it is not the selected path.
 
+## ComfyStreamerH3 output integration
+
+`apply_comfystreamer_output_stream` changes only the output boundary after the
+selected dense/native-INT8 graph is built. It preserves the sampler, LoRA,
+attention owner, I2V conditioning, audio VAE and video VAE references. The
+adapter requires the upstream temporal decoder mode, Triton RGB24 packing,
+pinned staging, H.264 NVENC and ComfyUI's file-backed `VideoFromFile` wrapper;
+missing capabilities are hard failures before denoising.
+
+The decoder returns only the final frame to ComfyUI after all temporal parts
+have been handed to the bounded encoder queue. The complete 124-frame MP4 is
+therefore streamed without retaining a full float32 NHWC result in the graph.
+The report records frame count, pack calls, pinned peak bytes, codec, output
+path and retention mode, and the Modal harness rejects incomplete or fallback
+evidence.
+
+The upstream side-thread audio overlap is intentionally disabled for ComfyUI
+0.39. Its concurrent VAE load races ComfyUI's global model-cache bookkeeping
+and produced an `IndexError` in `current_loaded_models`. Audio is decoded by
+the ordinary `ComfyStreamerH3BenchmarkVAEDecodeAudio` node after the video
+decode. This is explicit in `run_knobs.audio_overlap=false` and
+`run_knobs.audio_execution=serial_comfyui_node`; it does not change the
+requested video decode/Triton/NVENC optimization.
+
+The first clean 5-warmup/5-measured run on RTX PRO 6000 SM120 measured
+`15.492775 s` median versus `15.709350 s` for the same selected stack with the
+native output boundary, a `0.216575 s` / `1.3786%` reduction. See the raw
+result in [`results/`](../results/pika_flex_modal_speedkit_v039_dense_int8_native_int8_convrot_comfystreamer_704x704.json)
+and the detailed table in [`RESULTS.md`](RESULTS.md).
+
 ## RowChunk and Rapid-H3 candidate integration
 
 `integration/pika_flex_workflow.py` already contains the two requested

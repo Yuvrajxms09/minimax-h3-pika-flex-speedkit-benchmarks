@@ -1,0 +1,3479 @@
+{
+  "app": "h3-pika-flex-speedkit-v039-output-ab-20261201",
+  "comfy_kitchen": "0.2.36",
+  "comfy_server_ready_seconds": 9.087513451000001,
+  "comfyui_commit": "b0b743566f65daafc423b4fea8a2fbda94b3384a",
+  "comfyui_profile": "v039",
+  "compute_capability": [
+    12,
+    0
+  ],
+  "contract": {
+    "attention": "dense_int8",
+    "comfystreamer_source_commit": "7e201e56252c9b3ed3ac1cbbc6181e5dd3386351",
+    "fps": 24,
+    "frames": 124,
+    "kernel_surfaces": [
+      "SM120 ConvRot GEMMs",
+      "fused norm/modulation/quantization",
+      "QKV and RoPE preparation",
+      "dense INT8 attention",
+      "FC1/FC2 epilogues"
+    ],
+    "lora": "minimax/pika_h3_flex_fl2va_v1_bf16.safetensors",
+    "lora_strength": 1.0,
+    "offload_requested": false,
+    "output_backend": "h264_nvenc",
+    "output_optimization": "comfystreamer_temporal_decode_triton_rgb24_nvenc",
+    "release_embeddings": false,
+    "sage_override_requested": false,
+    "sampler": "lcm",
+    "shape": [
+      704,
+      704
+    ],
+    "sol_attention": false,
+    "speedkit_strict": true,
+    "steps": 6,
+    "video_vae": "native_int8_convrot"
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "gpu_request": "RTX-PRO-6000",
+  "graph_sha256": "d667906e22f49a84f77338b03872008fe8a246d213345f83c4be73b867673b3a",
+  "native_int8_vae_revision": "4b53a35191437de05370da548e59aeabe2a5a09a",
+  "preflight": {
+    "comfy_kitchen": "0.2.36",
+    "comfyui_actual_commit": "b0b743566f65daafc423b4fea8a2fbda94b3384a",
+    "comfyui_commit": "b0b743566f65daafc423b4fea8a2fbda94b3384a",
+    "comfyui_profile": "v039",
+    "comfyui_ref": "v0.39.0",
+    "compute_capability": [
+      12,
+      0
+    ],
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "output_preflight": "PikaFlexStreamReport performs h264_nvenc, Triton, and file-wrapper checks inside the ComfyUI server process before denoising",
+    "registered_nodes": 1306,
+    "release_embeddings": false,
+    "required_nodes": [
+      "BasicGuider",
+      "CLIPLoader",
+      "ComfyMathExpression",
+      "ComfyStreamerH3BenchmarkOutput",
+      "ComfyStreamerH3BenchmarkVAEDecodeAudio",
+      "H3SpeedKitOptimize",
+      "H3VAEInt8Guard",
+      "KSamplerSelect",
+      "LoadImage",
+      "LoraLoaderModelOnly",
+      "ManualSigmas",
+      "MiniMaxH3ImageToVideo",
+      "PikaFlexStreamReport",
+      "PikaFlexStreamingVideoDecode",
+      "PrimitiveFloat",
+      "PrimitiveInt",
+      "RandomNoise",
+      "SamplerCustomAdvanced",
+      "UNETLoader",
+      "VAELoader"
+    ],
+    "sageattention": "2.2.0",
+    "system_stats": {
+      "devices": [
+        {
+          "index": 0,
+          "name": "cuda:0 NVIDIA RTX PRO 6000 Blackwell Server Edition : native",
+          "torch_vram_free": 0,
+          "torch_vram_total": 0,
+          "type": "cuda",
+          "vram_free": 101453529088,
+          "vram_total": 102038896640
+        }
+      ],
+      "system": {
+        "argv": [
+          "main.py",
+          "--listen",
+          "127.0.0.1",
+          "--port",
+          "8188",
+          "--disable-auto-launch",
+          "--dont-print-server",
+          "--disable-cuda-malloc",
+          "--extra-model-paths-config",
+          "/opt/ComfyUI/extra_model_paths.yaml",
+          "--input-directory",
+          "/tmp/comfy/input",
+          "--output-directory",
+          "/tmp/comfy/output",
+          "--user-directory",
+          "/tmp/comfy/user",
+          "--temp-directory",
+          "/tmp/comfy/temp"
+        ],
+        "comfy_package_versions": [
+          {
+            "installed": "1.53.10",
+            "name": "comfyui-frontend-package",
+            "required": "1.53.10"
+          },
+          {
+            "installed": "0.11.76",
+            "name": "comfyui-workflow-templates",
+            "required": "0.11.76"
+          },
+          {
+            "installed": "0.5.13",
+            "name": "comfyui-embedded-docs",
+            "required": "0.5.13"
+          },
+          {
+            "installed": "0.2.36",
+            "name": "comfy-kitchen",
+            "required": "0.2.37"
+          },
+          {
+            "installed": "0.5.5",
+            "name": "comfy-aimdo",
+            "required": "0.5.5"
+          }
+        ],
+        "comfyui_version": "0.39.0",
+        "deploy_environment": "local-git",
+        "embedded_python": false,
+        "installed_templates_version": "0.11.76",
+        "os": "linux",
+        "python_version": "3.12.1 (main, Jan  8 2024, 04:46:10) [Clang 17.0.6 ]",
+        "pytorch_version": "2.12.0+cu130",
+        "ram_free": 1094808768512,
+        "ram_total": 1099511627776,
+        "required_frontend_version": "1.53.10",
+        "required_templates_version": "0.11.76"
+      }
+    },
+    "torch": "2.12.0+cu130",
+    "torch_cuda": "13.0",
+    "triton": "3.7.0"
+  },
+  "preview_artifact": {
+    "bytes": 1235904,
+    "seed": 257954614085191,
+    "source_filename": "steady_5_257954614085191_00001_eeed9c2e.mp4",
+    "volume_path": "benchmark_results/pika_flex_speedkit_v039_dense_int8_native_int8_convrot_comfystreamer_preview.mp4"
+  },
+  "pyopt_model_code_revision": null,
+  "pyopt_source_commit": null,
+  "speedkit_embedded_source_sha256": "353ea548d201ac4ad797e230e328bb1cb0143894179438f2aba5c4418f4fcb54",
+  "speedkit_source_commit": "c96d05099ef67fd4594655c51180cc929f82bccc",
+  "steady_comfy_execution_summary_seconds": {
+    "max": 15.07,
+    "mean": 14.994,
+    "median": 14.99,
+    "min": 14.92
+  },
+  "steady_runs": [
+    {
+      "comfy_execution_seconds": 14.92,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 39103,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 39103,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "steady_1",
+      "native_int8_vae_evidence": [],
+      "outputs": [
+        {
+          "bytes": 1334179,
+          "filename": "steady_1_257954614085187_00001_f5488ffe.mp4",
+          "subfolder": "benchmark/pika_flex_speedkit_stream",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "a1301823-f194-46b0-aaf1-298c681ff218",
+      "pyopt_vae_evidence": [],
+      "sage_dispatch_seen": false,
+      "sage_fallback_evidence": [],
+      "sage_log_evidence": [],
+      "seed": 257954614085187,
+      "speedkit_evidence": {
+        "complete_50_block_hit_report": true,
+        "failure_or_fallback_lines": [],
+        "hit_reports": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.98s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ],
+        "speedkit_lines": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.98s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          "\u001b[32m[INFO]\u001b[0m FASTH3_BENCHMARK_REPORT {\"audio_enabled\":true,\"benchmark_output_backend\":\"nvenc\",\"cleanup_status\":\"complete\",\"compact_output\":{\"diagnostic_capture\":false,\"frames\":124,\"output_pack\":{\"backend\":\"triton\",\"calls\":8,\"eliminated_nhwc_float_bytes\":737476608,\"input_shape\":[1,3,5,704,704],\"last_eliminated_nhwc_float_bytes\":29736960,\"output_shape\":[5,704,704,3],\"requested\":\"triton\"},\"path\":\"/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_1_257954614085187_00001_f5488ffe.mp4\",\"probe\":null,\"resources\":{\"encode_queue_slots\":8,\"pinned_capacity_bytes\":252764160,\"pinned_live_bytes\":0,\"pinned_peak_bytes\":32710656,\"queue_live_slots\":0},\"settings\":{\"codec\":\"h264_nvenc\",\"crf\":23,\"fused_output_pack\":true,\"parallel_prepare\":true,\"preset\":\"veryfast\",\"probe\":false,\"transfer_batch\":null},\"streamed\":true,\"timings_ms\":{\"first_encoded_packet_since_decode_start\":548.9396300000067,\"mp4_encode\":2612.2130210000023,\"prepare\":0.0,\"probe\":0.0,\"transfer\":1.0667100000603114}},\"decoded_image_retention\":{\"decoded_frames\":124,\"float_host_bytes_avoided\":731529216,\"mode\":\"final_frame\",\"returned_frames\":1},\"fps\":24.0,\"frames\":124,\"fused_output_pack_requested\":true,\"height\":704,\"internal_height\":704,\"internal_width\":704,\"media_publication_scope\":\"worker-local finalized MP4 path\",\"output_backend\":\"nvenc\",\"output_host_copy\":\"pinned\",\"output_paths\":[\"/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_1_257954614085187_00001_f5488ffe.mp4\"],\"output_preflight\":{\"file_backed_video_wrapper\":\"comfy_api.latest.InputImpl.VideoFromFile\",\"h264_nvenc\":{\"available\":true,\"codec\":\"h264_nvenc\"},\"triton_rgb24_packing\":{\"available\":true}},\"peak_vram_bytes\":2479454720,\"run_knobs\":{\"audio_execution\":\"serial_comfyui_node\",\"audio_overlap\":false,\"comfystreamer_temporal_nvenc\":true,\"encode_backend\":\"nvenc\",\"fps\":24.0,\"fused_output_pack\":true,\"output_backend\":\"nvenc\",\"output_host_copy\":\"pinned\",\"overlap_output\":true,\"retain_final_frame_only\":true,\"stream_finalized_tiles\":true},\"run_nonce\":\"ad214f25f37d43128bb2da343a47b9b5\",\"save_video_wrap\":\"file\",\"schema_version\":1,\"seed\":257954614085187,\"status\":\"SUCCEEDED\",\"storage_boundaries\":{\"output_audio_entry\":{\"device\":\"cpu\",\"dtype\":\"torch.float32\",\"shape\":[1,2,165600],\"storage_bytes\":1324800,\"storage_offset\":0,\"storage_ptr\":47118259651968,\"stride\":[331200,165600,1],\"tensor_bytes\":1324800},\"output_images_entry\":{\"device\":\"cuda:0\",\"dtype\":\"torch.float32\",\"shape\":[1,704,704,3],\"storage_bytes\":5947392,\"storage_offset\":0,\"storage_ptr\":229765038080,\"stride\":[495616,704,1,495616],\"tensor_bytes\":5947392},\"output_images_final\":{\"device\":\"cuda:0\",\"dtype\":\"torch.float32\",\"shape\":[1,704,704,3],\"storage_bytes\":5947392,\"storage_offset\":0,\"storage_ptr\":229765038080,\"stride\":[495616,704,1,495616],\"tensor_bytes\":5947392}},\"stream_decode_mode\":\"temporal_write_part\",\"stream_encode\":{\"audio_sample_rate\":44100,\"codec\":\"h264_nvenc\",\"crf\":23,\"enabled\":true,\"encode_backend\":\"nvenc\",\"frames_queued\":124,\"fused_output_pack\":true,\"mode\":\"temporal_write_part\",\"path\":\"/tmp/fasth3-stream-kcuolihi.mp4\",\"preset\":\"veryfast\"},\"stream_encode_requested\":\"nvenc\",\"timings_ms\":{\"audio_decode\":85.71227400000225,\"encode_compress\":2612.2130210000023,\"encode_d2h\":1.0667100000603114,\"encode_mux_probe\":0.0,\"encode_yuv\":0.0,\"first_encoded_packet_since_decode_start\":548.9396300000067,\"mp4_encode\":130.209844999996,\"stream_decode_adapter\":2381.2000069999895,\"video_decode\":2379.765168000006},\"vram_snapshots\":{\"encode_begin\":{\"allocated_bytes\":77018624,\"free_bytes\":60399878144,\"peak_allocated_bytes\":2479454720,\"reserved_bytes\":113246208,\"total_bytes\":102038896640},\"encode_end\":{\"allocated_bytes\":77018624,\"free_bytes\":60399878144,\"peak_allocated_bytes\":2479454720,\"reserved_bytes\":113246208,\"total_bytes\":102038896640}},\"weights_digest\":null,\"width\":704,\"workload_digest\":\"89c9df897406d93d01db288eb68b9963dc6f467fad20f91c7ccf88b556c182e2\",\"workload_hash\":\"89c9df897406d93d01db288eb68b9963dc6f467fad20f91c7ccf88b556c182e2\"}"
+        ]
+      },
+      "streaming_output_evidence": {
+        "compact_output": {
+          "diagnostic_capture": false,
+          "frames": 124,
+          "output_pack": {
+            "backend": "triton",
+            "calls": 8,
+            "eliminated_nhwc_float_bytes": 737476608,
+            "input_shape": [
+              1,
+              3,
+              5,
+              704,
+              704
+            ],
+            "last_eliminated_nhwc_float_bytes": 29736960,
+            "output_shape": [
+              5,
+              704,
+              704,
+              3
+            ],
+            "requested": "triton"
+          },
+          "path": "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_1_257954614085187_00001_f5488ffe.mp4",
+          "probe": null,
+          "resources": {
+            "encode_queue_slots": 8,
+            "pinned_capacity_bytes": 252764160,
+            "pinned_live_bytes": 0,
+            "pinned_peak_bytes": 32710656,
+            "queue_live_slots": 0
+          },
+          "settings": {
+            "codec": "h264_nvenc",
+            "crf": 23,
+            "fused_output_pack": true,
+            "parallel_prepare": true,
+            "preset": "veryfast",
+            "probe": false,
+            "transfer_batch": null
+          },
+          "streamed": true,
+          "timings_ms": {
+            "first_encoded_packet_since_decode_start": 548.9396300000067,
+            "mp4_encode": 2612.2130210000023,
+            "prepare": 0.0,
+            "probe": 0.0,
+            "transfer": 1.0667100000603114
+          }
+        },
+        "failure_markers": [],
+        "ready_markers": [
+          "\u001b[32m[INFO]\u001b[0m PIKA_STREAM_DECODE_READY nonce=ad214f25f37d43128bb2da343a47b9b5 mode=temporal_write_part frames=124 returned_frames=1 triton=true pinned_copy=true"
+        ],
+        "report": {
+          "audio_enabled": true,
+          "benchmark_output_backend": "nvenc",
+          "cleanup_status": "complete",
+          "compact_output": {
+            "diagnostic_capture": false,
+            "frames": 124,
+            "output_pack": {
+              "backend": "triton",
+              "calls": 8,
+              "eliminated_nhwc_float_bytes": 737476608,
+              "input_shape": [
+                1,
+                3,
+                5,
+                704,
+                704
+              ],
+              "last_eliminated_nhwc_float_bytes": 29736960,
+              "output_shape": [
+                5,
+                704,
+                704,
+                3
+              ],
+              "requested": "triton"
+            },
+            "path": "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_1_257954614085187_00001_f5488ffe.mp4",
+            "probe": null,
+            "resources": {
+              "encode_queue_slots": 8,
+              "pinned_capacity_bytes": 252764160,
+              "pinned_live_bytes": 0,
+              "pinned_peak_bytes": 32710656,
+              "queue_live_slots": 0
+            },
+            "settings": {
+              "codec": "h264_nvenc",
+              "crf": 23,
+              "fused_output_pack": true,
+              "parallel_prepare": true,
+              "preset": "veryfast",
+              "probe": false,
+              "transfer_batch": null
+            },
+            "streamed": true,
+            "timings_ms": {
+              "first_encoded_packet_since_decode_start": 548.9396300000067,
+              "mp4_encode": 2612.2130210000023,
+              "prepare": 0.0,
+              "probe": 0.0,
+              "transfer": 1.0667100000603114
+            }
+          },
+          "decoded_image_retention": {
+            "decoded_frames": 124,
+            "float_host_bytes_avoided": 731529216,
+            "mode": "final_frame",
+            "returned_frames": 1
+          },
+          "fps": 24.0,
+          "frames": 124,
+          "fused_output_pack_requested": true,
+          "height": 704,
+          "internal_height": 704,
+          "internal_width": 704,
+          "media_publication_scope": "worker-local finalized MP4 path",
+          "output_backend": "nvenc",
+          "output_host_copy": "pinned",
+          "output_paths": [
+            "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_1_257954614085187_00001_f5488ffe.mp4"
+          ],
+          "output_preflight": {
+            "file_backed_video_wrapper": "comfy_api.latest.InputImpl.VideoFromFile",
+            "h264_nvenc": {
+              "available": true,
+              "codec": "h264_nvenc"
+            },
+            "triton_rgb24_packing": {
+              "available": true
+            }
+          },
+          "peak_vram_bytes": 2479454720,
+          "run_knobs": {
+            "audio_execution": "serial_comfyui_node",
+            "audio_overlap": false,
+            "comfystreamer_temporal_nvenc": true,
+            "encode_backend": "nvenc",
+            "fps": 24.0,
+            "fused_output_pack": true,
+            "output_backend": "nvenc",
+            "output_host_copy": "pinned",
+            "overlap_output": true,
+            "retain_final_frame_only": true,
+            "stream_finalized_tiles": true
+          },
+          "run_nonce": "ad214f25f37d43128bb2da343a47b9b5",
+          "save_video_wrap": "file",
+          "schema_version": 1,
+          "seed": 257954614085187,
+          "status": "SUCCEEDED",
+          "storage_boundaries": {
+            "output_audio_entry": {
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                2,
+                165600
+              ],
+              "storage_bytes": 1324800,
+              "storage_offset": 0,
+              "storage_ptr": 47118259651968,
+              "stride": [
+                331200,
+                165600,
+                1
+              ],
+              "tensor_bytes": 1324800
+            },
+            "output_images_entry": {
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                704,
+                704,
+                3
+              ],
+              "storage_bytes": 5947392,
+              "storage_offset": 0,
+              "storage_ptr": 229765038080,
+              "stride": [
+                495616,
+                704,
+                1,
+                495616
+              ],
+              "tensor_bytes": 5947392
+            },
+            "output_images_final": {
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                704,
+                704,
+                3
+              ],
+              "storage_bytes": 5947392,
+              "storage_offset": 0,
+              "storage_ptr": 229765038080,
+              "stride": [
+                495616,
+                704,
+                1,
+                495616
+              ],
+              "tensor_bytes": 5947392
+            }
+          },
+          "stream_decode_mode": "temporal_write_part",
+          "stream_encode": {
+            "audio_sample_rate": 44100,
+            "codec": "h264_nvenc",
+            "crf": 23,
+            "enabled": true,
+            "encode_backend": "nvenc",
+            "frames_queued": 124,
+            "fused_output_pack": true,
+            "mode": "temporal_write_part",
+            "path": "/tmp/fasth3-stream-kcuolihi.mp4",
+            "preset": "veryfast"
+          },
+          "stream_encode_requested": "nvenc",
+          "timings_ms": {
+            "audio_decode": 85.71227400000225,
+            "encode_compress": 2612.2130210000023,
+            "encode_d2h": 1.0667100000603114,
+            "encode_mux_probe": 0.0,
+            "encode_yuv": 0.0,
+            "first_encoded_packet_since_decode_start": 548.9396300000067,
+            "mp4_encode": 130.209844999996,
+            "stream_decode_adapter": 2381.2000069999895,
+            "video_decode": 2379.765168000006
+          },
+          "vram_snapshots": {
+            "encode_begin": {
+              "allocated_bytes": 77018624,
+              "free_bytes": 60399878144,
+              "peak_allocated_bytes": 2479454720,
+              "reserved_bytes": 113246208,
+              "total_bytes": 102038896640
+            },
+            "encode_end": {
+              "allocated_bytes": 77018624,
+              "free_bytes": 60399878144,
+              "peak_allocated_bytes": 2479454720,
+              "reserved_bytes": 113246208,
+              "total_bytes": 102038896640
+            }
+          },
+          "weights_digest": null,
+          "width": 704,
+          "workload_digest": "89c9df897406d93d01db288eb68b9963dc6f467fad20f91c7ccf88b556c182e2",
+          "workload_hash": "89c9df897406d93d01db288eb68b9963dc6f467fad20f91c7ccf88b556c182e2"
+        },
+        "timings_ms": {
+          "audio_decode": 85.71227400000225,
+          "encode_compress": 2612.2130210000023,
+          "encode_d2h": 1.0667100000603114,
+          "encode_mux_probe": 0.0,
+          "encode_yuv": 0.0,
+          "first_encoded_packet_since_decode_start": 548.9396300000067,
+          "mp4_encode": 130.209844999996,
+          "stream_decode_adapter": 2381.2000069999895,
+          "video_decode": 2379.765168000006
+        }
+      },
+      "wall_seconds": 15.381481559999997
+    },
+    {
+      "comfy_execution_seconds": 15.02,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 39123,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 39103,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "steady_2",
+      "native_int8_vae_evidence": [],
+      "outputs": [
+        {
+          "bytes": 1204608,
+          "filename": "steady_2_257954614085188_00001_ea1ba0f3.mp4",
+          "subfolder": "benchmark/pika_flex_speedkit_stream",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "bf1b252d-20e6-4e53-baf1-10fcd2df9432",
+      "pyopt_vae_evidence": [],
+      "sage_dispatch_seen": false,
+      "sage_fallback_evidence": [],
+      "sage_log_evidence": [],
+      "seed": 257954614085188,
+      "speedkit_evidence": {
+        "complete_50_block_hit_report": true,
+        "failure_or_fallback_lines": [],
+        "hit_reports": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.98s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ],
+        "speedkit_lines": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.98s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          "\u001b[32m[INFO]\u001b[0m FASTH3_BENCHMARK_REPORT {\"audio_enabled\":true,\"benchmark_output_backend\":\"nvenc\",\"cleanup_status\":\"complete\",\"compact_output\":{\"diagnostic_capture\":false,\"frames\":124,\"output_pack\":{\"backend\":\"triton\",\"calls\":8,\"eliminated_nhwc_float_bytes\":737476608,\"input_shape\":[1,3,5,704,704],\"last_eliminated_nhwc_float_bytes\":29736960,\"output_shape\":[5,704,704,3],\"requested\":\"triton\"},\"path\":\"/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_2_257954614085188_00001_ea1ba0f3.mp4\",\"probe\":null,\"resources\":{\"encode_queue_slots\":8,\"pinned_capacity_bytes\":252764160,\"pinned_live_bytes\":0,\"pinned_peak_bytes\":32710656,\"queue_live_slots\":0},\"settings\":{\"codec\":\"h264_nvenc\",\"crf\":23,\"fused_output_pack\":true,\"parallel_prepare\":true,\"preset\":\"veryfast\",\"probe\":false,\"transfer_batch\":null},\"streamed\":true,\"timings_ms\":{\"first_encoded_packet_since_decode_start\":600.8782440000004,\"mp4_encode\":2630.962113999999,\"prepare\":0.0,\"probe\":0.0,\"transfer\":0.9195899999667745}},\"decoded_image_retention\":{\"decoded_frames\":124,\"float_host_bytes_avoided\":731529216,\"mode\":\"final_frame\",\"returned_frames\":1},\"fps\":24.0,\"frames\":124,\"fused_output_pack_requested\":true,\"height\":704,\"internal_height\":704,\"internal_width\":704,\"media_publication_scope\":\"worker-local finalized MP4 path\",\"output_backend\":\"nvenc\",\"output_host_copy\":\"pinned\",\"output_paths\":[\"/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_2_257954614085188_00001_ea1ba0f3.mp4\"],\"output_preflight\":{\"file_backed_video_wrapper\":\"comfy_api.latest.InputImpl.VideoFromFile\",\"h264_nvenc\":{\"available\":true,\"codec\":\"h264_nvenc\"},\"triton_rgb24_packing\":{\"available\":true}},\"peak_vram_bytes\":2479454720,\"run_knobs\":{\"audio_execution\":\"serial_comfyui_node\",\"audio_overlap\":false,\"comfystreamer_temporal_nvenc\":true,\"encode_backend\":\"nvenc\",\"fps\":24.0,\"fused_output_pack\":true,\"output_backend\":\"nvenc\",\"output_host_copy\":\"pinned\",\"overlap_output\":true,\"retain_final_frame_only\":true,\"stream_finalized_tiles\":true},\"run_nonce\":\"f03ca9ccc9dd426098ebbb828b8fb4e8\",\"save_video_wrap\":\"file\",\"schema_version\":1,\"seed\":257954614085188,\"status\":\"SUCCEEDED\",\"storage_boundaries\":{\"output_audio_entry\":{\"device\":\"cpu\",\"dtype\":\"torch.float32\",\"shape\":[1,2,165600],\"storage_bytes\":1324800,\"storage_offset\":0,\"storage_ptr\":47118260976832,\"stride\":[331200,165600,1],\"tensor_bytes\":1324800},\"output_images_entry\":{\"device\":\"cuda:0\",\"dtype\":\"torch.float32\",\"shape\":[1,704,704,3],\"storage_bytes\":5947392,\"storage_offset\":0,\"storage_ptr\":230597730304,\"stride\":[495616,704,1,495616],\"tensor_bytes\":5947392},\"output_images_final\":{\"device\":\"cuda:0\",\"dtype\":\"torch.float32\",\"shape\":[1,704,704,3],\"storage_bytes\":5947392,\"storage_offset\":0,\"storage_ptr\":230597730304,\"stride\":[495616,704,1,495616],\"tensor_bytes\":5947392}},\"stream_decode_mode\":\"temporal_write_part\",\"stream_encode\":{\"audio_sample_rate\":44100,\"codec\":\"h264_nvenc\",\"crf\":23,\"enabled\":true,\"encode_backend\":\"nvenc\",\"frames_queued\":124,\"fused_output_pack\":true,\"mode\":\"temporal_write_part\",\"path\":\"/tmp/fasth3-stream-sq7gebr0.mp4\",\"preset\":\"veryfast\"},\"stream_encode_requested\":\"nvenc\",\"timings_ms\":{\"audio_decode\":84.99680500000295,\"encode_compress\":2630.962113999999,\"encode_d2h\":0.9195899999667745,\"encode_mux_probe\":0.0,\"encode_yuv\":0.0,\"first_encoded_packet_since_decode_start\":600.8782440000004,\"mp4_encode\":100.95581799998854,\"stream_decode_adapter\":2433.2098270000133,\"video_decode\":2432.064737000019},\"vram_snapshots\":{\"encode_begin\":{\"allocated_bytes\":82966016,\"free_bytes\":60378906624,\"peak_allocated_bytes\":2479454720,\"reserved_bytes\":134217728,\"total_bytes\":102038896640},\"encode_end\":{\"allocated_bytes\":82966016,\"free_bytes\":60378906624,\"peak_allocated_bytes\":2479454720,\"reserved_bytes\":134217728,\"total_bytes\":102038896640}},\"weights_digest\":null,\"width\":704,\"workload_digest\":\"3c87a16a7d57e4c85c4705ffe6e2ad78453b0b11f89413892b9a7142bf6bc895\",\"workload_hash\":\"3c87a16a7d57e4c85c4705ffe6e2ad78453b0b11f89413892b9a7142bf6bc895\"}"
+        ]
+      },
+      "streaming_output_evidence": {
+        "compact_output": {
+          "diagnostic_capture": false,
+          "frames": 124,
+          "output_pack": {
+            "backend": "triton",
+            "calls": 8,
+            "eliminated_nhwc_float_bytes": 737476608,
+            "input_shape": [
+              1,
+              3,
+              5,
+              704,
+              704
+            ],
+            "last_eliminated_nhwc_float_bytes": 29736960,
+            "output_shape": [
+              5,
+              704,
+              704,
+              3
+            ],
+            "requested": "triton"
+          },
+          "path": "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_2_257954614085188_00001_ea1ba0f3.mp4",
+          "probe": null,
+          "resources": {
+            "encode_queue_slots": 8,
+            "pinned_capacity_bytes": 252764160,
+            "pinned_live_bytes": 0,
+            "pinned_peak_bytes": 32710656,
+            "queue_live_slots": 0
+          },
+          "settings": {
+            "codec": "h264_nvenc",
+            "crf": 23,
+            "fused_output_pack": true,
+            "parallel_prepare": true,
+            "preset": "veryfast",
+            "probe": false,
+            "transfer_batch": null
+          },
+          "streamed": true,
+          "timings_ms": {
+            "first_encoded_packet_since_decode_start": 600.8782440000004,
+            "mp4_encode": 2630.962113999999,
+            "prepare": 0.0,
+            "probe": 0.0,
+            "transfer": 0.9195899999667745
+          }
+        },
+        "failure_markers": [],
+        "ready_markers": [
+          "\u001b[32m[INFO]\u001b[0m PIKA_STREAM_DECODE_READY nonce=f03ca9ccc9dd426098ebbb828b8fb4e8 mode=temporal_write_part frames=124 returned_frames=1 triton=true pinned_copy=true"
+        ],
+        "report": {
+          "audio_enabled": true,
+          "benchmark_output_backend": "nvenc",
+          "cleanup_status": "complete",
+          "compact_output": {
+            "diagnostic_capture": false,
+            "frames": 124,
+            "output_pack": {
+              "backend": "triton",
+              "calls": 8,
+              "eliminated_nhwc_float_bytes": 737476608,
+              "input_shape": [
+                1,
+                3,
+                5,
+                704,
+                704
+              ],
+              "last_eliminated_nhwc_float_bytes": 29736960,
+              "output_shape": [
+                5,
+                704,
+                704,
+                3
+              ],
+              "requested": "triton"
+            },
+            "path": "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_2_257954614085188_00001_ea1ba0f3.mp4",
+            "probe": null,
+            "resources": {
+              "encode_queue_slots": 8,
+              "pinned_capacity_bytes": 252764160,
+              "pinned_live_bytes": 0,
+              "pinned_peak_bytes": 32710656,
+              "queue_live_slots": 0
+            },
+            "settings": {
+              "codec": "h264_nvenc",
+              "crf": 23,
+              "fused_output_pack": true,
+              "parallel_prepare": true,
+              "preset": "veryfast",
+              "probe": false,
+              "transfer_batch": null
+            },
+            "streamed": true,
+            "timings_ms": {
+              "first_encoded_packet_since_decode_start": 600.8782440000004,
+              "mp4_encode": 2630.962113999999,
+              "prepare": 0.0,
+              "probe": 0.0,
+              "transfer": 0.9195899999667745
+            }
+          },
+          "decoded_image_retention": {
+            "decoded_frames": 124,
+            "float_host_bytes_avoided": 731529216,
+            "mode": "final_frame",
+            "returned_frames": 1
+          },
+          "fps": 24.0,
+          "frames": 124,
+          "fused_output_pack_requested": true,
+          "height": 704,
+          "internal_height": 704,
+          "internal_width": 704,
+          "media_publication_scope": "worker-local finalized MP4 path",
+          "output_backend": "nvenc",
+          "output_host_copy": "pinned",
+          "output_paths": [
+            "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_2_257954614085188_00001_ea1ba0f3.mp4"
+          ],
+          "output_preflight": {
+            "file_backed_video_wrapper": "comfy_api.latest.InputImpl.VideoFromFile",
+            "h264_nvenc": {
+              "available": true,
+              "codec": "h264_nvenc"
+            },
+            "triton_rgb24_packing": {
+              "available": true
+            }
+          },
+          "peak_vram_bytes": 2479454720,
+          "run_knobs": {
+            "audio_execution": "serial_comfyui_node",
+            "audio_overlap": false,
+            "comfystreamer_temporal_nvenc": true,
+            "encode_backend": "nvenc",
+            "fps": 24.0,
+            "fused_output_pack": true,
+            "output_backend": "nvenc",
+            "output_host_copy": "pinned",
+            "overlap_output": true,
+            "retain_final_frame_only": true,
+            "stream_finalized_tiles": true
+          },
+          "run_nonce": "f03ca9ccc9dd426098ebbb828b8fb4e8",
+          "save_video_wrap": "file",
+          "schema_version": 1,
+          "seed": 257954614085188,
+          "status": "SUCCEEDED",
+          "storage_boundaries": {
+            "output_audio_entry": {
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                2,
+                165600
+              ],
+              "storage_bytes": 1324800,
+              "storage_offset": 0,
+              "storage_ptr": 47118260976832,
+              "stride": [
+                331200,
+                165600,
+                1
+              ],
+              "tensor_bytes": 1324800
+            },
+            "output_images_entry": {
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                704,
+                704,
+                3
+              ],
+              "storage_bytes": 5947392,
+              "storage_offset": 0,
+              "storage_ptr": 230597730304,
+              "stride": [
+                495616,
+                704,
+                1,
+                495616
+              ],
+              "tensor_bytes": 5947392
+            },
+            "output_images_final": {
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                704,
+                704,
+                3
+              ],
+              "storage_bytes": 5947392,
+              "storage_offset": 0,
+              "storage_ptr": 230597730304,
+              "stride": [
+                495616,
+                704,
+                1,
+                495616
+              ],
+              "tensor_bytes": 5947392
+            }
+          },
+          "stream_decode_mode": "temporal_write_part",
+          "stream_encode": {
+            "audio_sample_rate": 44100,
+            "codec": "h264_nvenc",
+            "crf": 23,
+            "enabled": true,
+            "encode_backend": "nvenc",
+            "frames_queued": 124,
+            "fused_output_pack": true,
+            "mode": "temporal_write_part",
+            "path": "/tmp/fasth3-stream-sq7gebr0.mp4",
+            "preset": "veryfast"
+          },
+          "stream_encode_requested": "nvenc",
+          "timings_ms": {
+            "audio_decode": 84.99680500000295,
+            "encode_compress": 2630.962113999999,
+            "encode_d2h": 0.9195899999667745,
+            "encode_mux_probe": 0.0,
+            "encode_yuv": 0.0,
+            "first_encoded_packet_since_decode_start": 600.8782440000004,
+            "mp4_encode": 100.95581799998854,
+            "stream_decode_adapter": 2433.2098270000133,
+            "video_decode": 2432.064737000019
+          },
+          "vram_snapshots": {
+            "encode_begin": {
+              "allocated_bytes": 82966016,
+              "free_bytes": 60378906624,
+              "peak_allocated_bytes": 2479454720,
+              "reserved_bytes": 134217728,
+              "total_bytes": 102038896640
+            },
+            "encode_end": {
+              "allocated_bytes": 82966016,
+              "free_bytes": 60378906624,
+              "peak_allocated_bytes": 2479454720,
+              "reserved_bytes": 134217728,
+              "total_bytes": 102038896640
+            }
+          },
+          "weights_digest": null,
+          "width": 704,
+          "workload_digest": "3c87a16a7d57e4c85c4705ffe6e2ad78453b0b11f89413892b9a7142bf6bc895",
+          "workload_hash": "3c87a16a7d57e4c85c4705ffe6e2ad78453b0b11f89413892b9a7142bf6bc895"
+        },
+        "timings_ms": {
+          "audio_decode": 84.99680500000295,
+          "encode_compress": 2630.962113999999,
+          "encode_d2h": 0.9195899999667745,
+          "encode_mux_probe": 0.0,
+          "encode_yuv": 0.0,
+          "first_encoded_packet_since_decode_start": 600.8782440000004,
+          "mp4_encode": 100.95581799998854,
+          "stream_decode_adapter": 2433.2098270000133,
+          "video_decode": 2432.064737000019
+        }
+      },
+      "wall_seconds": 15.492775275000014
+    },
+    {
+      "comfy_execution_seconds": 14.97,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 39143,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 39123,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "steady_3",
+      "native_int8_vae_evidence": [],
+      "outputs": [
+        {
+          "bytes": 1306080,
+          "filename": "steady_3_257954614085189_00001_32aba0a2.mp4",
+          "subfolder": "benchmark/pika_flex_speedkit_stream",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "73170675-f58a-469d-b3d6-b7d6fdc6be3d",
+      "pyopt_vae_evidence": [],
+      "sage_dispatch_seen": false,
+      "sage_fallback_evidence": [],
+      "sage_log_evidence": [],
+      "seed": 257954614085189,
+      "speedkit_evidence": {
+        "complete_50_block_hit_report": true,
+        "failure_or_fallback_lines": [],
+        "hit_reports": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.98s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ],
+        "speedkit_lines": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.98s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          "\u001b[32m[INFO]\u001b[0m FASTH3_BENCHMARK_REPORT {\"audio_enabled\":true,\"benchmark_output_backend\":\"nvenc\",\"cleanup_status\":\"complete\",\"compact_output\":{\"diagnostic_capture\":false,\"frames\":124,\"output_pack\":{\"backend\":\"triton\",\"calls\":8,\"eliminated_nhwc_float_bytes\":737476608,\"input_shape\":[1,3,5,704,704],\"last_eliminated_nhwc_float_bytes\":29736960,\"output_shape\":[5,704,704,3],\"requested\":\"triton\"},\"path\":\"/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_3_257954614085189_00001_32aba0a2.mp4\",\"probe\":null,\"resources\":{\"encode_queue_slots\":8,\"pinned_capacity_bytes\":252764160,\"pinned_live_bytes\":0,\"pinned_peak_bytes\":32710656,\"queue_live_slots\":0},\"settings\":{\"codec\":\"h264_nvenc\",\"crf\":23,\"fused_output_pack\":true,\"parallel_prepare\":true,\"preset\":\"veryfast\",\"probe\":false,\"transfer_batch\":null},\"streamed\":true,\"timings_ms\":{\"first_encoded_packet_since_decode_start\":570.4537440000195,\"mp4_encode\":2596.9017610000265,\"prepare\":0.0,\"probe\":0.0,\"transfer\":1.0016500000062933}},\"decoded_image_retention\":{\"decoded_frames\":124,\"float_host_bytes_avoided\":731529216,\"mode\":\"final_frame\",\"returned_frames\":1},\"fps\":24.0,\"frames\":124,\"fused_output_pack_requested\":true,\"height\":704,\"internal_height\":704,\"internal_width\":704,\"media_publication_scope\":\"worker-local finalized MP4 path\",\"output_backend\":\"nvenc\",\"output_host_copy\":\"pinned\",\"output_paths\":[\"/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_3_257954614085189_00001_32aba0a2.mp4\"],\"output_preflight\":{\"file_backed_video_wrapper\":\"comfy_api.latest.InputImpl.VideoFromFile\",\"h264_nvenc\":{\"available\":true,\"codec\":\"h264_nvenc\"},\"triton_rgb24_packing\":{\"available\":true}},\"peak_vram_bytes\":2479454720,\"run_knobs\":{\"audio_execution\":\"serial_comfyui_node\",\"audio_overlap\":false,\"comfystreamer_temporal_nvenc\":true,\"encode_backend\":\"nvenc\",\"fps\":24.0,\"fused_output_pack\":true,\"output_backend\":\"nvenc\",\"output_host_copy\":\"pinned\",\"overlap_output\":true,\"retain_final_frame_only\":true,\"stream_finalized_tiles\":true},\"run_nonce\":\"40b07ff24426441382f58341bdfb1351\",\"save_video_wrap\":\"file\",\"schema_version\":1,\"seed\":257954614085189,\"status\":\"SUCCEEDED\",\"storage_boundaries\":{\"output_audio_entry\":{\"device\":\"cpu\",\"dtype\":\"torch.float32\",\"shape\":[1,2,165600],\"storage_bytes\":1324800,\"storage_offset\":0,\"storage_ptr\":47118271089024,\"stride\":[331200,165600,1],\"tensor_bytes\":1324800},\"output_images_entry\":{\"device\":\"cuda:0\",\"dtype\":\"torch.float32\",\"shape\":[1,704,704,3],\"storage_bytes\":5947392,\"storage_offset\":0,\"storage_ptr\":229809643520,\"stride\":[495616,704,1,495616],\"tensor_bytes\":5947392},\"output_images_final\":{\"device\":\"cuda:0\",\"dtype\":\"torch.float32\",\"shape\":[1,704,704,3],\"storage_bytes\":5947392,\"storage_offset\":0,\"storage_ptr\":229809643520,\"stride\":[495616,704,1,495616],\"tensor_bytes\":5947392}},\"stream_decode_mode\":\"temporal_write_part\",\"stream_encode\":{\"audio_sample_rate\":44100,\"codec\":\"h264_nvenc\",\"crf\":23,\"enabled\":true,\"encode_backend\":\"nvenc\",\"frames_queued\":124,\"fused_output_pack\":true,\"mode\":\"temporal_write_part\",\"path\":\"/tmp/fasth3-stream-0ryqu7qp.mp4\",\"preset\":\"veryfast\"},\"stream_encode_requested\":\"nvenc\",\"timings_ms\":{\"audio_decode\":86.51587500000346,\"encode_compress\":2596.9017610000265,\"encode_d2h\":1.0016500000062933,\"encode_mux_probe\":0.0,\"encode_yuv\":0.0,\"first_encoded_packet_since_decode_start\":570.4537440000195,\"mp4_encode\":103.02304799998296,\"stream_decode_adapter\":2395.758712999992,\"video_decode\":2394.3410740000104},\"vram_snapshots\":{\"encode_begin\":{\"allocated_bytes\":88913408,\"free_bytes\":60357935104,\"peak_allocated_bytes\":2479454720,\"reserved_bytes\":155189248,\"total_bytes\":102038896640},\"encode_end\":{\"allocated_bytes\":88913408,\"free_bytes\":60357935104,\"peak_allocated_bytes\":2479454720,\"reserved_bytes\":155189248,\"total_bytes\":102038896640}},\"weights_digest\":null,\"width\":704,\"workload_digest\":\"8f2d6e95400ece14b262437124ca30b42c24923c5f0632b4734f9d33fbb5c975\",\"workload_hash\":\"8f2d6e95400ece14b262437124ca30b42c24923c5f0632b4734f9d33fbb5c975\"}"
+        ]
+      },
+      "streaming_output_evidence": {
+        "compact_output": {
+          "diagnostic_capture": false,
+          "frames": 124,
+          "output_pack": {
+            "backend": "triton",
+            "calls": 8,
+            "eliminated_nhwc_float_bytes": 737476608,
+            "input_shape": [
+              1,
+              3,
+              5,
+              704,
+              704
+            ],
+            "last_eliminated_nhwc_float_bytes": 29736960,
+            "output_shape": [
+              5,
+              704,
+              704,
+              3
+            ],
+            "requested": "triton"
+          },
+          "path": "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_3_257954614085189_00001_32aba0a2.mp4",
+          "probe": null,
+          "resources": {
+            "encode_queue_slots": 8,
+            "pinned_capacity_bytes": 252764160,
+            "pinned_live_bytes": 0,
+            "pinned_peak_bytes": 32710656,
+            "queue_live_slots": 0
+          },
+          "settings": {
+            "codec": "h264_nvenc",
+            "crf": 23,
+            "fused_output_pack": true,
+            "parallel_prepare": true,
+            "preset": "veryfast",
+            "probe": false,
+            "transfer_batch": null
+          },
+          "streamed": true,
+          "timings_ms": {
+            "first_encoded_packet_since_decode_start": 570.4537440000195,
+            "mp4_encode": 2596.9017610000265,
+            "prepare": 0.0,
+            "probe": 0.0,
+            "transfer": 1.0016500000062933
+          }
+        },
+        "failure_markers": [],
+        "ready_markers": [
+          "\u001b[32m[INFO]\u001b[0m PIKA_STREAM_DECODE_READY nonce=40b07ff24426441382f58341bdfb1351 mode=temporal_write_part frames=124 returned_frames=1 triton=true pinned_copy=true"
+        ],
+        "report": {
+          "audio_enabled": true,
+          "benchmark_output_backend": "nvenc",
+          "cleanup_status": "complete",
+          "compact_output": {
+            "diagnostic_capture": false,
+            "frames": 124,
+            "output_pack": {
+              "backend": "triton",
+              "calls": 8,
+              "eliminated_nhwc_float_bytes": 737476608,
+              "input_shape": [
+                1,
+                3,
+                5,
+                704,
+                704
+              ],
+              "last_eliminated_nhwc_float_bytes": 29736960,
+              "output_shape": [
+                5,
+                704,
+                704,
+                3
+              ],
+              "requested": "triton"
+            },
+            "path": "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_3_257954614085189_00001_32aba0a2.mp4",
+            "probe": null,
+            "resources": {
+              "encode_queue_slots": 8,
+              "pinned_capacity_bytes": 252764160,
+              "pinned_live_bytes": 0,
+              "pinned_peak_bytes": 32710656,
+              "queue_live_slots": 0
+            },
+            "settings": {
+              "codec": "h264_nvenc",
+              "crf": 23,
+              "fused_output_pack": true,
+              "parallel_prepare": true,
+              "preset": "veryfast",
+              "probe": false,
+              "transfer_batch": null
+            },
+            "streamed": true,
+            "timings_ms": {
+              "first_encoded_packet_since_decode_start": 570.4537440000195,
+              "mp4_encode": 2596.9017610000265,
+              "prepare": 0.0,
+              "probe": 0.0,
+              "transfer": 1.0016500000062933
+            }
+          },
+          "decoded_image_retention": {
+            "decoded_frames": 124,
+            "float_host_bytes_avoided": 731529216,
+            "mode": "final_frame",
+            "returned_frames": 1
+          },
+          "fps": 24.0,
+          "frames": 124,
+          "fused_output_pack_requested": true,
+          "height": 704,
+          "internal_height": 704,
+          "internal_width": 704,
+          "media_publication_scope": "worker-local finalized MP4 path",
+          "output_backend": "nvenc",
+          "output_host_copy": "pinned",
+          "output_paths": [
+            "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_3_257954614085189_00001_32aba0a2.mp4"
+          ],
+          "output_preflight": {
+            "file_backed_video_wrapper": "comfy_api.latest.InputImpl.VideoFromFile",
+            "h264_nvenc": {
+              "available": true,
+              "codec": "h264_nvenc"
+            },
+            "triton_rgb24_packing": {
+              "available": true
+            }
+          },
+          "peak_vram_bytes": 2479454720,
+          "run_knobs": {
+            "audio_execution": "serial_comfyui_node",
+            "audio_overlap": false,
+            "comfystreamer_temporal_nvenc": true,
+            "encode_backend": "nvenc",
+            "fps": 24.0,
+            "fused_output_pack": true,
+            "output_backend": "nvenc",
+            "output_host_copy": "pinned",
+            "overlap_output": true,
+            "retain_final_frame_only": true,
+            "stream_finalized_tiles": true
+          },
+          "run_nonce": "40b07ff24426441382f58341bdfb1351",
+          "save_video_wrap": "file",
+          "schema_version": 1,
+          "seed": 257954614085189,
+          "status": "SUCCEEDED",
+          "storage_boundaries": {
+            "output_audio_entry": {
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                2,
+                165600
+              ],
+              "storage_bytes": 1324800,
+              "storage_offset": 0,
+              "storage_ptr": 47118271089024,
+              "stride": [
+                331200,
+                165600,
+                1
+              ],
+              "tensor_bytes": 1324800
+            },
+            "output_images_entry": {
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                704,
+                704,
+                3
+              ],
+              "storage_bytes": 5947392,
+              "storage_offset": 0,
+              "storage_ptr": 229809643520,
+              "stride": [
+                495616,
+                704,
+                1,
+                495616
+              ],
+              "tensor_bytes": 5947392
+            },
+            "output_images_final": {
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                704,
+                704,
+                3
+              ],
+              "storage_bytes": 5947392,
+              "storage_offset": 0,
+              "storage_ptr": 229809643520,
+              "stride": [
+                495616,
+                704,
+                1,
+                495616
+              ],
+              "tensor_bytes": 5947392
+            }
+          },
+          "stream_decode_mode": "temporal_write_part",
+          "stream_encode": {
+            "audio_sample_rate": 44100,
+            "codec": "h264_nvenc",
+            "crf": 23,
+            "enabled": true,
+            "encode_backend": "nvenc",
+            "frames_queued": 124,
+            "fused_output_pack": true,
+            "mode": "temporal_write_part",
+            "path": "/tmp/fasth3-stream-0ryqu7qp.mp4",
+            "preset": "veryfast"
+          },
+          "stream_encode_requested": "nvenc",
+          "timings_ms": {
+            "audio_decode": 86.51587500000346,
+            "encode_compress": 2596.9017610000265,
+            "encode_d2h": 1.0016500000062933,
+            "encode_mux_probe": 0.0,
+            "encode_yuv": 0.0,
+            "first_encoded_packet_since_decode_start": 570.4537440000195,
+            "mp4_encode": 103.02304799998296,
+            "stream_decode_adapter": 2395.758712999992,
+            "video_decode": 2394.3410740000104
+          },
+          "vram_snapshots": {
+            "encode_begin": {
+              "allocated_bytes": 88913408,
+              "free_bytes": 60357935104,
+              "peak_allocated_bytes": 2479454720,
+              "reserved_bytes": 155189248,
+              "total_bytes": 102038896640
+            },
+            "encode_end": {
+              "allocated_bytes": 88913408,
+              "free_bytes": 60357935104,
+              "peak_allocated_bytes": 2479454720,
+              "reserved_bytes": 155189248,
+              "total_bytes": 102038896640
+            }
+          },
+          "weights_digest": null,
+          "width": 704,
+          "workload_digest": "8f2d6e95400ece14b262437124ca30b42c24923c5f0632b4734f9d33fbb5c975",
+          "workload_hash": "8f2d6e95400ece14b262437124ca30b42c24923c5f0632b4734f9d33fbb5c975"
+        },
+        "timings_ms": {
+          "audio_decode": 86.51587500000346,
+          "encode_compress": 2596.9017610000265,
+          "encode_d2h": 1.0016500000062933,
+          "encode_mux_probe": 0.0,
+          "encode_yuv": 0.0,
+          "first_encoded_packet_since_decode_start": 570.4537440000195,
+          "mp4_encode": 103.02304799998296,
+          "stream_decode_adapter": 2395.758712999992,
+          "video_decode": 2394.3410740000104
+        }
+      },
+      "wall_seconds": 15.534612084000003
+    },
+    {
+      "comfy_execution_seconds": 15.07,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 39143,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 39143,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "steady_4",
+      "native_int8_vae_evidence": [],
+      "outputs": [
+        {
+          "bytes": 1258198,
+          "filename": "steady_4_257954614085190_00001_cfbbe22c.mp4",
+          "subfolder": "benchmark/pika_flex_speedkit_stream",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "af6ba2e9-6629-47f0-909e-1eeb7b86e0f4",
+      "pyopt_vae_evidence": [],
+      "sage_dispatch_seen": false,
+      "sage_fallback_evidence": [],
+      "sage_log_evidence": [],
+      "seed": 257954614085190,
+      "speedkit_evidence": {
+        "complete_50_block_hit_report": true,
+        "failure_or_fallback_lines": [],
+        "hit_reports": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.98s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ],
+        "speedkit_lines": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.98s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          "\u001b[32m[INFO]\u001b[0m FASTH3_BENCHMARK_REPORT {\"audio_enabled\":true,\"benchmark_output_backend\":\"nvenc\",\"cleanup_status\":\"complete\",\"compact_output\":{\"diagnostic_capture\":false,\"frames\":124,\"output_pack\":{\"backend\":\"triton\",\"calls\":8,\"eliminated_nhwc_float_bytes\":737476608,\"input_shape\":[1,3,5,704,704],\"last_eliminated_nhwc_float_bytes\":29736960,\"output_shape\":[5,704,704,3],\"requested\":\"triton\"},\"path\":\"/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_4_257954614085190_00001_cfbbe22c.mp4\",\"probe\":null,\"resources\":{\"encode_queue_slots\":8,\"pinned_capacity_bytes\":252764160,\"pinned_live_bytes\":0,\"pinned_peak_bytes\":32710656,\"queue_live_slots\":0},\"settings\":{\"codec\":\"h264_nvenc\",\"crf\":23,\"fused_output_pack\":true,\"parallel_prepare\":true,\"preset\":\"veryfast\",\"probe\":false,\"transfer_batch\":null},\"streamed\":true,\"timings_ms\":{\"first_encoded_packet_since_decode_start\":593.475103000003,\"mp4_encode\":2613.7887909999904,\"prepare\":0.0,\"probe\":0.0,\"transfer\":0.9092199999827244}},\"decoded_image_retention\":{\"decoded_frames\":124,\"float_host_bytes_avoided\":731529216,\"mode\":\"final_frame\",\"returned_frames\":1},\"fps\":24.0,\"frames\":124,\"fused_output_pack_requested\":true,\"height\":704,\"internal_height\":704,\"internal_width\":704,\"media_publication_scope\":\"worker-local finalized MP4 path\",\"output_backend\":\"nvenc\",\"output_host_copy\":\"pinned\",\"output_paths\":[\"/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_4_257954614085190_00001_cfbbe22c.mp4\"],\"output_preflight\":{\"file_backed_video_wrapper\":\"comfy_api.latest.InputImpl.VideoFromFile\",\"h264_nvenc\":{\"available\":true,\"codec\":\"h264_nvenc\"},\"triton_rgb24_packing\":{\"available\":true}},\"peak_vram_bytes\":2479454720,\"run_knobs\":{\"audio_execution\":\"serial_comfyui_node\",\"audio_overlap\":false,\"comfystreamer_temporal_nvenc\":true,\"encode_backend\":\"nvenc\",\"fps\":24.0,\"fused_output_pack\":true,\"output_backend\":\"nvenc\",\"output_host_copy\":\"pinned\",\"overlap_output\":true,\"retain_final_frame_only\":true,\"stream_finalized_tiles\":true},\"run_nonce\":\"67311e14eb52495fb2aa8105c9df4197\",\"save_video_wrap\":\"file\",\"schema_version\":1,\"seed\":257954614085190,\"status\":\"SUCCEEDED\",\"storage_boundaries\":{\"output_audio_entry\":{\"device\":\"cpu\",\"dtype\":\"torch.float32\",\"shape\":[1,2,165600],\"storage_bytes\":1324800,\"storage_offset\":0,\"storage_ptr\":47118272413888,\"stride\":[331200,165600,1],\"tensor_bytes\":1324800},\"output_images_entry\":{\"device\":\"cuda:0\",\"dtype\":\"torch.float32\",\"shape\":[1,704,704,3],\"storage_bytes\":5947392,\"storage_offset\":0,\"storage_ptr\":229815590912,\"stride\":[495616,704,1,495616],\"tensor_bytes\":5947392},\"output_images_final\":{\"device\":\"cuda:0\",\"dtype\":\"torch.float32\",\"shape\":[1,704,704,3],\"storage_bytes\":5947392,\"storage_offset\":0,\"storage_ptr\":229815590912,\"stride\":[495616,704,1,495616],\"tensor_bytes\":5947392}},\"stream_decode_mode\":\"temporal_write_part\",\"stream_encode\":{\"audio_sample_rate\":44100,\"codec\":\"h264_nvenc\",\"crf\":23,\"enabled\":true,\"encode_backend\":\"nvenc\",\"frames_queued\":124,\"fused_output_pack\":true,\"mode\":\"temporal_write_part\",\"path\":\"/tmp/fasth3-stream-hsjsnxkj.mp4\",\"preset\":\"veryfast\"},\"stream_encode_requested\":\"nvenc\",\"timings_ms\":{\"audio_decode\":84.78538500000354,\"encode_compress\":2613.7887909999904,\"encode_d2h\":0.9092199999827244,\"encode_mux_probe\":0.0,\"encode_yuv\":0.0,\"first_encoded_packet_since_decode_start\":593.475103000003,\"mp4_encode\":77.76002800000015,\"stream_decode_adapter\":2423.8217099999983,\"video_decode\":2422.8291210000066},\"vram_snapshots\":{\"encode_begin\":{\"allocated_bytes\":94860800,\"free_bytes\":60357935104,\"peak_allocated_bytes\":2479454720,\"reserved_bytes\":155189248,\"total_bytes\":102038896640},\"encode_end\":{\"allocated_bytes\":94860800,\"free_bytes\":60357935104,\"peak_allocated_bytes\":2479454720,\"reserved_bytes\":155189248,\"total_bytes\":102038896640}},\"weights_digest\":null,\"width\":704,\"workload_digest\":\"e75e2b2d842a2763702eefe29282f18dbb5d8ed086b7758d811fb8413e1fc940\",\"workload_hash\":\"e75e2b2d842a2763702eefe29282f18dbb5d8ed086b7758d811fb8413e1fc940\"}"
+        ]
+      },
+      "streaming_output_evidence": {
+        "compact_output": {
+          "diagnostic_capture": false,
+          "frames": 124,
+          "output_pack": {
+            "backend": "triton",
+            "calls": 8,
+            "eliminated_nhwc_float_bytes": 737476608,
+            "input_shape": [
+              1,
+              3,
+              5,
+              704,
+              704
+            ],
+            "last_eliminated_nhwc_float_bytes": 29736960,
+            "output_shape": [
+              5,
+              704,
+              704,
+              3
+            ],
+            "requested": "triton"
+          },
+          "path": "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_4_257954614085190_00001_cfbbe22c.mp4",
+          "probe": null,
+          "resources": {
+            "encode_queue_slots": 8,
+            "pinned_capacity_bytes": 252764160,
+            "pinned_live_bytes": 0,
+            "pinned_peak_bytes": 32710656,
+            "queue_live_slots": 0
+          },
+          "settings": {
+            "codec": "h264_nvenc",
+            "crf": 23,
+            "fused_output_pack": true,
+            "parallel_prepare": true,
+            "preset": "veryfast",
+            "probe": false,
+            "transfer_batch": null
+          },
+          "streamed": true,
+          "timings_ms": {
+            "first_encoded_packet_since_decode_start": 593.475103000003,
+            "mp4_encode": 2613.7887909999904,
+            "prepare": 0.0,
+            "probe": 0.0,
+            "transfer": 0.9092199999827244
+          }
+        },
+        "failure_markers": [],
+        "ready_markers": [
+          "\u001b[32m[INFO]\u001b[0m PIKA_STREAM_DECODE_READY nonce=67311e14eb52495fb2aa8105c9df4197 mode=temporal_write_part frames=124 returned_frames=1 triton=true pinned_copy=true"
+        ],
+        "report": {
+          "audio_enabled": true,
+          "benchmark_output_backend": "nvenc",
+          "cleanup_status": "complete",
+          "compact_output": {
+            "diagnostic_capture": false,
+            "frames": 124,
+            "output_pack": {
+              "backend": "triton",
+              "calls": 8,
+              "eliminated_nhwc_float_bytes": 737476608,
+              "input_shape": [
+                1,
+                3,
+                5,
+                704,
+                704
+              ],
+              "last_eliminated_nhwc_float_bytes": 29736960,
+              "output_shape": [
+                5,
+                704,
+                704,
+                3
+              ],
+              "requested": "triton"
+            },
+            "path": "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_4_257954614085190_00001_cfbbe22c.mp4",
+            "probe": null,
+            "resources": {
+              "encode_queue_slots": 8,
+              "pinned_capacity_bytes": 252764160,
+              "pinned_live_bytes": 0,
+              "pinned_peak_bytes": 32710656,
+              "queue_live_slots": 0
+            },
+            "settings": {
+              "codec": "h264_nvenc",
+              "crf": 23,
+              "fused_output_pack": true,
+              "parallel_prepare": true,
+              "preset": "veryfast",
+              "probe": false,
+              "transfer_batch": null
+            },
+            "streamed": true,
+            "timings_ms": {
+              "first_encoded_packet_since_decode_start": 593.475103000003,
+              "mp4_encode": 2613.7887909999904,
+              "prepare": 0.0,
+              "probe": 0.0,
+              "transfer": 0.9092199999827244
+            }
+          },
+          "decoded_image_retention": {
+            "decoded_frames": 124,
+            "float_host_bytes_avoided": 731529216,
+            "mode": "final_frame",
+            "returned_frames": 1
+          },
+          "fps": 24.0,
+          "frames": 124,
+          "fused_output_pack_requested": true,
+          "height": 704,
+          "internal_height": 704,
+          "internal_width": 704,
+          "media_publication_scope": "worker-local finalized MP4 path",
+          "output_backend": "nvenc",
+          "output_host_copy": "pinned",
+          "output_paths": [
+            "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_4_257954614085190_00001_cfbbe22c.mp4"
+          ],
+          "output_preflight": {
+            "file_backed_video_wrapper": "comfy_api.latest.InputImpl.VideoFromFile",
+            "h264_nvenc": {
+              "available": true,
+              "codec": "h264_nvenc"
+            },
+            "triton_rgb24_packing": {
+              "available": true
+            }
+          },
+          "peak_vram_bytes": 2479454720,
+          "run_knobs": {
+            "audio_execution": "serial_comfyui_node",
+            "audio_overlap": false,
+            "comfystreamer_temporal_nvenc": true,
+            "encode_backend": "nvenc",
+            "fps": 24.0,
+            "fused_output_pack": true,
+            "output_backend": "nvenc",
+            "output_host_copy": "pinned",
+            "overlap_output": true,
+            "retain_final_frame_only": true,
+            "stream_finalized_tiles": true
+          },
+          "run_nonce": "67311e14eb52495fb2aa8105c9df4197",
+          "save_video_wrap": "file",
+          "schema_version": 1,
+          "seed": 257954614085190,
+          "status": "SUCCEEDED",
+          "storage_boundaries": {
+            "output_audio_entry": {
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                2,
+                165600
+              ],
+              "storage_bytes": 1324800,
+              "storage_offset": 0,
+              "storage_ptr": 47118272413888,
+              "stride": [
+                331200,
+                165600,
+                1
+              ],
+              "tensor_bytes": 1324800
+            },
+            "output_images_entry": {
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                704,
+                704,
+                3
+              ],
+              "storage_bytes": 5947392,
+              "storage_offset": 0,
+              "storage_ptr": 229815590912,
+              "stride": [
+                495616,
+                704,
+                1,
+                495616
+              ],
+              "tensor_bytes": 5947392
+            },
+            "output_images_final": {
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                704,
+                704,
+                3
+              ],
+              "storage_bytes": 5947392,
+              "storage_offset": 0,
+              "storage_ptr": 229815590912,
+              "stride": [
+                495616,
+                704,
+                1,
+                495616
+              ],
+              "tensor_bytes": 5947392
+            }
+          },
+          "stream_decode_mode": "temporal_write_part",
+          "stream_encode": {
+            "audio_sample_rate": 44100,
+            "codec": "h264_nvenc",
+            "crf": 23,
+            "enabled": true,
+            "encode_backend": "nvenc",
+            "frames_queued": 124,
+            "fused_output_pack": true,
+            "mode": "temporal_write_part",
+            "path": "/tmp/fasth3-stream-hsjsnxkj.mp4",
+            "preset": "veryfast"
+          },
+          "stream_encode_requested": "nvenc",
+          "timings_ms": {
+            "audio_decode": 84.78538500000354,
+            "encode_compress": 2613.7887909999904,
+            "encode_d2h": 0.9092199999827244,
+            "encode_mux_probe": 0.0,
+            "encode_yuv": 0.0,
+            "first_encoded_packet_since_decode_start": 593.475103000003,
+            "mp4_encode": 77.76002800000015,
+            "stream_decode_adapter": 2423.8217099999983,
+            "video_decode": 2422.8291210000066
+          },
+          "vram_snapshots": {
+            "encode_begin": {
+              "allocated_bytes": 94860800,
+              "free_bytes": 60357935104,
+              "peak_allocated_bytes": 2479454720,
+              "reserved_bytes": 155189248,
+              "total_bytes": 102038896640
+            },
+            "encode_end": {
+              "allocated_bytes": 94860800,
+              "free_bytes": 60357935104,
+              "peak_allocated_bytes": 2479454720,
+              "reserved_bytes": 155189248,
+              "total_bytes": 102038896640
+            }
+          },
+          "weights_digest": null,
+          "width": 704,
+          "workload_digest": "e75e2b2d842a2763702eefe29282f18dbb5d8ed086b7758d811fb8413e1fc940",
+          "workload_hash": "e75e2b2d842a2763702eefe29282f18dbb5d8ed086b7758d811fb8413e1fc940"
+        },
+        "timings_ms": {
+          "audio_decode": 84.78538500000354,
+          "encode_compress": 2613.7887909999904,
+          "encode_d2h": 0.9092199999827244,
+          "encode_mux_probe": 0.0,
+          "encode_yuv": 0.0,
+          "first_encoded_packet_since_decode_start": 593.475103000003,
+          "mp4_encode": 77.76002800000015,
+          "stream_decode_adapter": 2423.8217099999983,
+          "video_decode": 2422.8291210000066
+        }
+      },
+      "wall_seconds": 15.528375565999994
+    },
+    {
+      "comfy_execution_seconds": 14.99,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 39143,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 39143,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "steady_5",
+      "native_int8_vae_evidence": [],
+      "outputs": [
+        {
+          "bytes": 1235904,
+          "filename": "steady_5_257954614085191_00001_eeed9c2e.mp4",
+          "subfolder": "benchmark/pika_flex_speedkit_stream",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "ff4efbd5-7e6a-469a-9706-7b9377c9b930",
+      "pyopt_vae_evidence": [],
+      "sage_dispatch_seen": false,
+      "sage_fallback_evidence": [],
+      "sage_log_evidence": [],
+      "seed": 257954614085191,
+      "speedkit_evidence": {
+        "complete_50_block_hit_report": true,
+        "failure_or_fallback_lines": [],
+        "hit_reports": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.98s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ],
+        "speedkit_lines": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.98s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          "\u001b[32m[INFO]\u001b[0m FASTH3_BENCHMARK_REPORT {\"audio_enabled\":true,\"benchmark_output_backend\":\"nvenc\",\"cleanup_status\":\"complete\",\"compact_output\":{\"diagnostic_capture\":false,\"frames\":124,\"output_pack\":{\"backend\":\"triton\",\"calls\":8,\"eliminated_nhwc_float_bytes\":737476608,\"input_shape\":[1,3,5,704,704],\"last_eliminated_nhwc_float_bytes\":29736960,\"output_shape\":[5,704,704,3],\"requested\":\"triton\"},\"path\":\"/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_5_257954614085191_00001_eeed9c2e.mp4\",\"probe\":null,\"resources\":{\"encode_queue_slots\":8,\"pinned_capacity_bytes\":252764160,\"pinned_live_bytes\":0,\"pinned_peak_bytes\":32710656,\"queue_live_slots\":0},\"settings\":{\"codec\":\"h264_nvenc\",\"crf\":23,\"fused_output_pack\":true,\"parallel_prepare\":true,\"preset\":\"veryfast\",\"probe\":false,\"transfer_batch\":null},\"streamed\":true,\"timings_ms\":{\"first_encoded_packet_since_decode_start\":628.0150430000049,\"mp4_encode\":2660.358357000007,\"prepare\":0.0,\"probe\":0.0,\"transfer\":0.7720600000027389}},\"decoded_image_retention\":{\"decoded_frames\":124,\"float_host_bytes_avoided\":731529216,\"mode\":\"final_frame\",\"returned_frames\":1},\"fps\":24.0,\"frames\":124,\"fused_output_pack_requested\":true,\"height\":704,\"internal_height\":704,\"internal_width\":704,\"media_publication_scope\":\"worker-local finalized MP4 path\",\"output_backend\":\"nvenc\",\"output_host_copy\":\"pinned\",\"output_paths\":[\"/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_5_257954614085191_00001_eeed9c2e.mp4\"],\"output_preflight\":{\"file_backed_video_wrapper\":\"comfy_api.latest.InputImpl.VideoFromFile\",\"h264_nvenc\":{\"available\":true,\"codec\":\"h264_nvenc\"},\"triton_rgb24_packing\":{\"available\":true}},\"peak_vram_bytes\":2479454720,\"run_knobs\":{\"audio_execution\":\"serial_comfyui_node\",\"audio_overlap\":false,\"comfystreamer_temporal_nvenc\":true,\"encode_backend\":\"nvenc\",\"fps\":24.0,\"fused_output_pack\":true,\"output_backend\":\"nvenc\",\"output_host_copy\":\"pinned\",\"overlap_output\":true,\"retain_final_frame_only\":true,\"stream_finalized_tiles\":true},\"run_nonce\":\"23042b148b42429686c1ee4c2301f9f9\",\"save_video_wrap\":\"file\",\"schema_version\":1,\"seed\":257954614085191,\"status\":\"SUCCEEDED\",\"storage_boundaries\":{\"output_audio_entry\":{\"device\":\"cpu\",\"dtype\":\"torch.float32\",\"shape\":[1,2,165600],\"storage_bytes\":1324800,\"storage_offset\":0,\"storage_ptr\":275542528,\"stride\":[331200,165600,1],\"tensor_bytes\":1324800},\"output_images_entry\":{\"device\":\"cuda:0\",\"dtype\":\"torch.float32\",\"shape\":[1,704,704,3],\"storage_bytes\":5947392,\"storage_offset\":0,\"storage_ptr\":229784367104,\"stride\":[495616,704,1,495616],\"tensor_bytes\":5947392},\"output_images_final\":{\"device\":\"cuda:0\",\"dtype\":\"torch.float32\",\"shape\":[1,704,704,3],\"storage_bytes\":5947392,\"storage_offset\":0,\"storage_ptr\":229784367104,\"stride\":[495616,704,1,495616],\"tensor_bytes\":5947392}},\"stream_decode_mode\":\"temporal_write_part\",\"stream_encode\":{\"audio_sample_rate\":44100,\"codec\":\"h264_nvenc\",\"crf\":23,\"enabled\":true,\"encode_backend\":\"nvenc\",\"frames_queued\":124,\"fused_output_pack\":true,\"mode\":\"temporal_write_part\",\"path\":\"/tmp/fasth3-stream-9lhcnwrw.mp4\",\"preset\":\"veryfast\"},\"stream_encode_requested\":\"nvenc\",\"timings_ms\":{\"audio_decode\":80.74060700002406,\"encode_compress\":2660.358357000007,\"encode_d2h\":0.7720600000027389,\"encode_mux_probe\":0.0,\"encode_yuv\":0.0,\"first_encoded_packet_since_decode_start\":628.0150430000049,\"mp4_encode\":106.07973599999809,\"stream_decode_adapter\":2462.6675989999853,\"video_decode\":2461.5038100000106},\"vram_snapshots\":{\"encode_begin\":{\"allocated_bytes\":100808192,\"free_bytes\":60357935104,\"peak_allocated_bytes\":2479454720,\"reserved_bytes\":155189248,\"total_bytes\":102038896640},\"encode_end\":{\"allocated_bytes\":100808192,\"free_bytes\":60357935104,\"peak_allocated_bytes\":2479454720,\"reserved_bytes\":155189248,\"total_bytes\":102038896640}},\"weights_digest\":null,\"width\":704,\"workload_digest\":\"4cf1fa06e511e30be477a76fb408aef1e357bada55bdfc30d260fa59a6e109ec\",\"workload_hash\":\"4cf1fa06e511e30be477a76fb408aef1e357bada55bdfc30d260fa59a6e109ec\"}"
+        ]
+      },
+      "streaming_output_evidence": {
+        "compact_output": {
+          "diagnostic_capture": false,
+          "frames": 124,
+          "output_pack": {
+            "backend": "triton",
+            "calls": 8,
+            "eliminated_nhwc_float_bytes": 737476608,
+            "input_shape": [
+              1,
+              3,
+              5,
+              704,
+              704
+            ],
+            "last_eliminated_nhwc_float_bytes": 29736960,
+            "output_shape": [
+              5,
+              704,
+              704,
+              3
+            ],
+            "requested": "triton"
+          },
+          "path": "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_5_257954614085191_00001_eeed9c2e.mp4",
+          "probe": null,
+          "resources": {
+            "encode_queue_slots": 8,
+            "pinned_capacity_bytes": 252764160,
+            "pinned_live_bytes": 0,
+            "pinned_peak_bytes": 32710656,
+            "queue_live_slots": 0
+          },
+          "settings": {
+            "codec": "h264_nvenc",
+            "crf": 23,
+            "fused_output_pack": true,
+            "parallel_prepare": true,
+            "preset": "veryfast",
+            "probe": false,
+            "transfer_batch": null
+          },
+          "streamed": true,
+          "timings_ms": {
+            "first_encoded_packet_since_decode_start": 628.0150430000049,
+            "mp4_encode": 2660.358357000007,
+            "prepare": 0.0,
+            "probe": 0.0,
+            "transfer": 0.7720600000027389
+          }
+        },
+        "failure_markers": [],
+        "ready_markers": [
+          "\u001b[32m[INFO]\u001b[0m PIKA_STREAM_DECODE_READY nonce=23042b148b42429686c1ee4c2301f9f9 mode=temporal_write_part frames=124 returned_frames=1 triton=true pinned_copy=true"
+        ],
+        "report": {
+          "audio_enabled": true,
+          "benchmark_output_backend": "nvenc",
+          "cleanup_status": "complete",
+          "compact_output": {
+            "diagnostic_capture": false,
+            "frames": 124,
+            "output_pack": {
+              "backend": "triton",
+              "calls": 8,
+              "eliminated_nhwc_float_bytes": 737476608,
+              "input_shape": [
+                1,
+                3,
+                5,
+                704,
+                704
+              ],
+              "last_eliminated_nhwc_float_bytes": 29736960,
+              "output_shape": [
+                5,
+                704,
+                704,
+                3
+              ],
+              "requested": "triton"
+            },
+            "path": "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_5_257954614085191_00001_eeed9c2e.mp4",
+            "probe": null,
+            "resources": {
+              "encode_queue_slots": 8,
+              "pinned_capacity_bytes": 252764160,
+              "pinned_live_bytes": 0,
+              "pinned_peak_bytes": 32710656,
+              "queue_live_slots": 0
+            },
+            "settings": {
+              "codec": "h264_nvenc",
+              "crf": 23,
+              "fused_output_pack": true,
+              "parallel_prepare": true,
+              "preset": "veryfast",
+              "probe": false,
+              "transfer_batch": null
+            },
+            "streamed": true,
+            "timings_ms": {
+              "first_encoded_packet_since_decode_start": 628.0150430000049,
+              "mp4_encode": 2660.358357000007,
+              "prepare": 0.0,
+              "probe": 0.0,
+              "transfer": 0.7720600000027389
+            }
+          },
+          "decoded_image_retention": {
+            "decoded_frames": 124,
+            "float_host_bytes_avoided": 731529216,
+            "mode": "final_frame",
+            "returned_frames": 1
+          },
+          "fps": 24.0,
+          "frames": 124,
+          "fused_output_pack_requested": true,
+          "height": 704,
+          "internal_height": 704,
+          "internal_width": 704,
+          "media_publication_scope": "worker-local finalized MP4 path",
+          "output_backend": "nvenc",
+          "output_host_copy": "pinned",
+          "output_paths": [
+            "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/steady_5_257954614085191_00001_eeed9c2e.mp4"
+          ],
+          "output_preflight": {
+            "file_backed_video_wrapper": "comfy_api.latest.InputImpl.VideoFromFile",
+            "h264_nvenc": {
+              "available": true,
+              "codec": "h264_nvenc"
+            },
+            "triton_rgb24_packing": {
+              "available": true
+            }
+          },
+          "peak_vram_bytes": 2479454720,
+          "run_knobs": {
+            "audio_execution": "serial_comfyui_node",
+            "audio_overlap": false,
+            "comfystreamer_temporal_nvenc": true,
+            "encode_backend": "nvenc",
+            "fps": 24.0,
+            "fused_output_pack": true,
+            "output_backend": "nvenc",
+            "output_host_copy": "pinned",
+            "overlap_output": true,
+            "retain_final_frame_only": true,
+            "stream_finalized_tiles": true
+          },
+          "run_nonce": "23042b148b42429686c1ee4c2301f9f9",
+          "save_video_wrap": "file",
+          "schema_version": 1,
+          "seed": 257954614085191,
+          "status": "SUCCEEDED",
+          "storage_boundaries": {
+            "output_audio_entry": {
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                2,
+                165600
+              ],
+              "storage_bytes": 1324800,
+              "storage_offset": 0,
+              "storage_ptr": 275542528,
+              "stride": [
+                331200,
+                165600,
+                1
+              ],
+              "tensor_bytes": 1324800
+            },
+            "output_images_entry": {
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                704,
+                704,
+                3
+              ],
+              "storage_bytes": 5947392,
+              "storage_offset": 0,
+              "storage_ptr": 229784367104,
+              "stride": [
+                495616,
+                704,
+                1,
+                495616
+              ],
+              "tensor_bytes": 5947392
+            },
+            "output_images_final": {
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                704,
+                704,
+                3
+              ],
+              "storage_bytes": 5947392,
+              "storage_offset": 0,
+              "storage_ptr": 229784367104,
+              "stride": [
+                495616,
+                704,
+                1,
+                495616
+              ],
+              "tensor_bytes": 5947392
+            }
+          },
+          "stream_decode_mode": "temporal_write_part",
+          "stream_encode": {
+            "audio_sample_rate": 44100,
+            "codec": "h264_nvenc",
+            "crf": 23,
+            "enabled": true,
+            "encode_backend": "nvenc",
+            "frames_queued": 124,
+            "fused_output_pack": true,
+            "mode": "temporal_write_part",
+            "path": "/tmp/fasth3-stream-9lhcnwrw.mp4",
+            "preset": "veryfast"
+          },
+          "stream_encode_requested": "nvenc",
+          "timings_ms": {
+            "audio_decode": 80.74060700002406,
+            "encode_compress": 2660.358357000007,
+            "encode_d2h": 0.7720600000027389,
+            "encode_mux_probe": 0.0,
+            "encode_yuv": 0.0,
+            "first_encoded_packet_since_decode_start": 628.0150430000049,
+            "mp4_encode": 106.07973599999809,
+            "stream_decode_adapter": 2462.6675989999853,
+            "video_decode": 2461.5038100000106
+          },
+          "vram_snapshots": {
+            "encode_begin": {
+              "allocated_bytes": 100808192,
+              "free_bytes": 60357935104,
+              "peak_allocated_bytes": 2479454720,
+              "reserved_bytes": 155189248,
+              "total_bytes": 102038896640
+            },
+            "encode_end": {
+              "allocated_bytes": 100808192,
+              "free_bytes": 60357935104,
+              "peak_allocated_bytes": 2479454720,
+              "reserved_bytes": 155189248,
+              "total_bytes": 102038896640
+            }
+          },
+          "weights_digest": null,
+          "width": 704,
+          "workload_digest": "4cf1fa06e511e30be477a76fb408aef1e357bada55bdfc30d260fa59a6e109ec",
+          "workload_hash": "4cf1fa06e511e30be477a76fb408aef1e357bada55bdfc30d260fa59a6e109ec"
+        },
+        "timings_ms": {
+          "audio_decode": 80.74060700002406,
+          "encode_compress": 2660.358357000007,
+          "encode_d2h": 0.7720600000027389,
+          "encode_mux_probe": 0.0,
+          "encode_yuv": 0.0,
+          "first_encoded_packet_since_decode_start": 628.0150430000049,
+          "mp4_encode": 106.07973599999809,
+          "stream_decode_adapter": 2462.6675989999853,
+          "video_decode": 2461.5038100000106
+        }
+      },
+      "wall_seconds": 15.42598723399999
+    }
+  ],
+  "steady_wall_summary_seconds": {
+    "max": 15.534612084000003,
+    "mean": 15.4726463438,
+    "median": 15.492775275000014,
+    "min": 15.381481559999997
+  },
+  "streaming_output": true,
+  "timestamp_utc": "2026-12-01T17:47:48.734080+00:00",
+  "torch": "2.12.0+cu130",
+  "torch_cuda": "13.0",
+  "warmup_first_vs_later": {
+    "first_exact_pika_wall_seconds": 63.374592756,
+    "later_exact_pika_wall_seconds": [
+      19.744986776999994,
+      15.29797228999999,
+      15.369249206000006,
+      15.392773881999986
+    ]
+  },
+  "warmup_runs": [
+    {
+      "comfy_execution_seconds": 62.9,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 39083,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 559,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "warmup_1",
+      "native_int8_vae_evidence": [
+        "\u001b[32m[INFO]\u001b[0m H3 VAE guard verified 144/144 INT8 ConvRot decoder linears across 36 blocks"
+      ],
+      "outputs": [
+        {
+          "bytes": 1291905,
+          "filename": "warmup_1_257954614085182_00001_b4ce44c2.mp4",
+          "subfolder": "benchmark/pika_flex_speedkit_stream",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "715a576b-95e2-462d-bb7f-3d5d32e14ec3",
+      "pyopt_vae_evidence": [],
+      "sage_dispatch_seen": false,
+      "sage_fallback_evidence": [],
+      "sage_log_evidence": [],
+      "seed": 257954614085182,
+      "speedkit_evidence": {
+        "complete_50_block_hit_report": true,
+        "failure_or_fallback_lines": [],
+        "hit_reports": [
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ],
+        "speedkit_lines": [
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit backend loaded: directory=/opt/ComfyUI/custom_nodes/ComfyUI-H3-SpeedKit/h3_speedkit/_native torch=2.12.0+cu130 cuda=13.0 device=NVIDIA RTX PRO 6000 Blackwell Server Edition kernels=norm,convrot,qkv,sample,anchor,dense,fc1,gate",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit model patch installed: strict=True verify_new_shapes=True release_embeddings=False attention=dense_int8",
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit: verified all 50 blocks, layout=(19303, 896), forward=1/8",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:12<01:00, 12.11s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit: verified all 50 blocks, layout=(19303, 896), forward=2/8",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:08<00:16,  4.08s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit: verified all 50 blocks, layout=(19303, 896), forward=3/8",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:12<00:12,  4.10s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit: verified all 50 blocks, layout=(19303, 896), forward=4/8",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:16<00:08,  4.11s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit: verified all 50 blocks, layout=(19303, 896), forward=5/8",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:20<00:04,  4.11s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit: verified all 50 blocks, layout=(19303, 896), forward=6/8",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          "\u001b[32m[INFO]\u001b[0m FASTH3_BENCHMARK_REPORT {\"audio_enabled\":true,\"benchmark_output_backend\":\"nvenc\",\"cleanup_status\":\"complete\",\"compact_output\":{\"diagnostic_capture\":false,\"frames\":124,\"output_pack\":{\"backend\":\"triton\",\"calls\":8,\"eliminated_nhwc_float_bytes\":737476608,\"input_shape\":[1,3,5,704,704],\"last_eliminated_nhwc_float_bytes\":29736960,\"output_shape\":[5,704,704,3],\"requested\":\"triton\"},\"path\":\"/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_1_257954614085182_00001_b4ce44c2.mp4\",\"probe\":null,\"resources\":{\"encode_queue_slots\":8,\"pinned_capacity_bytes\":252764160,\"pinned_live_bytes\":0,\"pinned_peak_bytes\":32710656,\"queue_live_slots\":0},\"settings\":{\"codec\":\"h264_nvenc\",\"crf\":23,\"fused_output_pack\":true,\"parallel_prepare\":true,\"preset\":\"veryfast\",\"probe\":false,\"transfer_batch\":null},\"streamed\":true,\"timings_ms\":{\"first_encoded_packet_since_decode_start\":1447.4872250000033,\"mp4_encode\":3956.9774189999976,\"prepare\":0.0,\"probe\":0.0,\"transfer\":5.0690370000125995}},\"decoded_image_retention\":{\"decoded_frames\":124,\"float_host_bytes_avoided\":731529216,\"mode\":\"final_frame\",\"returned_frames\":1},\"fps\":24.0,\"frames\":124,\"fused_output_pack_requested\":true,\"height\":704,\"internal_height\":704,\"internal_width\":704,\"media_publication_scope\":\"worker-local finalized MP4 path\",\"output_backend\":\"nvenc\",\"output_host_copy\":\"pinned\",\"output_paths\":[\"/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_1_257954614085182_00001_b4ce44c2.mp4\"],\"output_preflight\":{\"file_backed_video_wrapper\":\"comfy_api.latest.InputImpl.VideoFromFile\",\"h264_nvenc\":{\"available\":true,\"codec\":\"h264_nvenc\"},\"triton_rgb24_packing\":{\"available\":true}},\"peak_vram_bytes\":2472732160,\"run_knobs\":{\"audio_execution\":\"serial_comfyui_node\",\"audio_overlap\":false,\"comfystreamer_temporal_nvenc\":true,\"encode_backend\":\"nvenc\",\"fps\":24.0,\"fused_output_pack\":true,\"output_backend\":\"nvenc\",\"output_host_copy\":\"pinned\",\"overlap_output\":true,\"retain_final_frame_only\":true,\"stream_finalized_tiles\":true},\"run_nonce\":\"cab9a3b35659459099ee509ba3505dc2\",\"save_video_wrap\":\"file\",\"schema_version\":1,\"seed\":257954614085182,\"status\":\"SUCCEEDED\",\"storage_boundaries\":{\"output_audio_entry\":{\"device\":\"cpu\",\"dtype\":\"torch.float32\",\"shape\":[1,2,165600],\"storage_bytes\":1324800,\"storage_offset\":0,\"storage_ptr\":47118227377664,\"stride\":[331200,165600,1],\"tensor_bytes\":1324800},\"output_images_entry\":{\"device\":\"cuda:0\",\"dtype\":\"torch.float32\",\"shape\":[1,704,704,3],\"storage_bytes\":5947392,\"storage_offset\":0,\"storage_ptr\":229772472320,\"stride\":[495616,704,1,495616],\"tensor_bytes\":5947392},\"output_images_final\":{\"device\":\"cuda:0\",\"dtype\":\"torch.float32\",\"shape\":[1,704,704,3],\"storage_bytes\":5947392,\"storage_offset\":0,\"storage_ptr\":229772472320,\"stride\":[495616,704,1,495616],\"tensor_bytes\":5947392}},\"stream_decode_mode\":\"temporal_write_part\",\"stream_encode\":{\"audio_sample_rate\":44100,\"codec\":\"h264_nvenc\",\"crf\":23,\"enabled\":true,\"encode_backend\":\"nvenc\",\"frames_queued\":124,\"fused_output_pack\":true,\"mode\":\"temporal_write_part\",\"path\":\"/tmp/fasth3-stream-h3yk0myq.mp4\",\"preset\":\"veryfast\"},\"stream_encode_requested\":\"nvenc\",\"timings_ms\":{\"audio_decode\":480.38004499998976,\"encode_compress\":3956.9774189999976,\"encode_d2h\":5.0690370000125995,\"encode_mux_probe\":0.0,\"encode_yuv\":0.0,\"first_encoded_packet_since_decode_start\":1447.4872250000033,\"mp4_encode\":101.90115599999672,\"stream_decode_adapter\":3362.9556209999973,\"video_decode\":3360.4300819999935},\"vram_snapshots\":{\"encode_begin\":{\"allocated_bytes\":47281664,\"free_bytes\":60418752512,\"peak_allocated_bytes\":2472732160,\"reserved_bytes\":92274688,\"total_bytes\":102038896640},\"encode_end\":{\"allocated_bytes\":47281664,\"free_bytes\":60418752512,\"peak_allocated_bytes\":2472732160,\"reserved_bytes\":92274688,\"total_bytes\":102038896640}},\"weights_digest\":null,\"width\":704,\"workload_digest\":\"bf5201673ad0149688866719c492c48f971f62c94f6afbd575398302ac7b4c12\",\"workload_hash\":\"bf5201673ad0149688866719c492c48f971f62c94f6afbd575398302ac7b4c12\"}"
+        ]
+      },
+      "streaming_output_evidence": {
+        "compact_output": {
+          "diagnostic_capture": false,
+          "frames": 124,
+          "output_pack": {
+            "backend": "triton",
+            "calls": 8,
+            "eliminated_nhwc_float_bytes": 737476608,
+            "input_shape": [
+              1,
+              3,
+              5,
+              704,
+              704
+            ],
+            "last_eliminated_nhwc_float_bytes": 29736960,
+            "output_shape": [
+              5,
+              704,
+              704,
+              3
+            ],
+            "requested": "triton"
+          },
+          "path": "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_1_257954614085182_00001_b4ce44c2.mp4",
+          "probe": null,
+          "resources": {
+            "encode_queue_slots": 8,
+            "pinned_capacity_bytes": 252764160,
+            "pinned_live_bytes": 0,
+            "pinned_peak_bytes": 32710656,
+            "queue_live_slots": 0
+          },
+          "settings": {
+            "codec": "h264_nvenc",
+            "crf": 23,
+            "fused_output_pack": true,
+            "parallel_prepare": true,
+            "preset": "veryfast",
+            "probe": false,
+            "transfer_batch": null
+          },
+          "streamed": true,
+          "timings_ms": {
+            "first_encoded_packet_since_decode_start": 1447.4872250000033,
+            "mp4_encode": 3956.9774189999976,
+            "prepare": 0.0,
+            "probe": 0.0,
+            "transfer": 5.0690370000125995
+          }
+        },
+        "failure_markers": [],
+        "ready_markers": [
+          "\u001b[32m[INFO]\u001b[0m PIKA_STREAM_DECODE_READY nonce=cab9a3b35659459099ee509ba3505dc2 mode=temporal_write_part frames=124 returned_frames=1 triton=true pinned_copy=true"
+        ],
+        "report": {
+          "audio_enabled": true,
+          "benchmark_output_backend": "nvenc",
+          "cleanup_status": "complete",
+          "compact_output": {
+            "diagnostic_capture": false,
+            "frames": 124,
+            "output_pack": {
+              "backend": "triton",
+              "calls": 8,
+              "eliminated_nhwc_float_bytes": 737476608,
+              "input_shape": [
+                1,
+                3,
+                5,
+                704,
+                704
+              ],
+              "last_eliminated_nhwc_float_bytes": 29736960,
+              "output_shape": [
+                5,
+                704,
+                704,
+                3
+              ],
+              "requested": "triton"
+            },
+            "path": "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_1_257954614085182_00001_b4ce44c2.mp4",
+            "probe": null,
+            "resources": {
+              "encode_queue_slots": 8,
+              "pinned_capacity_bytes": 252764160,
+              "pinned_live_bytes": 0,
+              "pinned_peak_bytes": 32710656,
+              "queue_live_slots": 0
+            },
+            "settings": {
+              "codec": "h264_nvenc",
+              "crf": 23,
+              "fused_output_pack": true,
+              "parallel_prepare": true,
+              "preset": "veryfast",
+              "probe": false,
+              "transfer_batch": null
+            },
+            "streamed": true,
+            "timings_ms": {
+              "first_encoded_packet_since_decode_start": 1447.4872250000033,
+              "mp4_encode": 3956.9774189999976,
+              "prepare": 0.0,
+              "probe": 0.0,
+              "transfer": 5.0690370000125995
+            }
+          },
+          "decoded_image_retention": {
+            "decoded_frames": 124,
+            "float_host_bytes_avoided": 731529216,
+            "mode": "final_frame",
+            "returned_frames": 1
+          },
+          "fps": 24.0,
+          "frames": 124,
+          "fused_output_pack_requested": true,
+          "height": 704,
+          "internal_height": 704,
+          "internal_width": 704,
+          "media_publication_scope": "worker-local finalized MP4 path",
+          "output_backend": "nvenc",
+          "output_host_copy": "pinned",
+          "output_paths": [
+            "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_1_257954614085182_00001_b4ce44c2.mp4"
+          ],
+          "output_preflight": {
+            "file_backed_video_wrapper": "comfy_api.latest.InputImpl.VideoFromFile",
+            "h264_nvenc": {
+              "available": true,
+              "codec": "h264_nvenc"
+            },
+            "triton_rgb24_packing": {
+              "available": true
+            }
+          },
+          "peak_vram_bytes": 2472732160,
+          "run_knobs": {
+            "audio_execution": "serial_comfyui_node",
+            "audio_overlap": false,
+            "comfystreamer_temporal_nvenc": true,
+            "encode_backend": "nvenc",
+            "fps": 24.0,
+            "fused_output_pack": true,
+            "output_backend": "nvenc",
+            "output_host_copy": "pinned",
+            "overlap_output": true,
+            "retain_final_frame_only": true,
+            "stream_finalized_tiles": true
+          },
+          "run_nonce": "cab9a3b35659459099ee509ba3505dc2",
+          "save_video_wrap": "file",
+          "schema_version": 1,
+          "seed": 257954614085182,
+          "status": "SUCCEEDED",
+          "storage_boundaries": {
+            "output_audio_entry": {
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                2,
+                165600
+              ],
+              "storage_bytes": 1324800,
+              "storage_offset": 0,
+              "storage_ptr": 47118227377664,
+              "stride": [
+                331200,
+                165600,
+                1
+              ],
+              "tensor_bytes": 1324800
+            },
+            "output_images_entry": {
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                704,
+                704,
+                3
+              ],
+              "storage_bytes": 5947392,
+              "storage_offset": 0,
+              "storage_ptr": 229772472320,
+              "stride": [
+                495616,
+                704,
+                1,
+                495616
+              ],
+              "tensor_bytes": 5947392
+            },
+            "output_images_final": {
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                704,
+                704,
+                3
+              ],
+              "storage_bytes": 5947392,
+              "storage_offset": 0,
+              "storage_ptr": 229772472320,
+              "stride": [
+                495616,
+                704,
+                1,
+                495616
+              ],
+              "tensor_bytes": 5947392
+            }
+          },
+          "stream_decode_mode": "temporal_write_part",
+          "stream_encode": {
+            "audio_sample_rate": 44100,
+            "codec": "h264_nvenc",
+            "crf": 23,
+            "enabled": true,
+            "encode_backend": "nvenc",
+            "frames_queued": 124,
+            "fused_output_pack": true,
+            "mode": "temporal_write_part",
+            "path": "/tmp/fasth3-stream-h3yk0myq.mp4",
+            "preset": "veryfast"
+          },
+          "stream_encode_requested": "nvenc",
+          "timings_ms": {
+            "audio_decode": 480.38004499998976,
+            "encode_compress": 3956.9774189999976,
+            "encode_d2h": 5.0690370000125995,
+            "encode_mux_probe": 0.0,
+            "encode_yuv": 0.0,
+            "first_encoded_packet_since_decode_start": 1447.4872250000033,
+            "mp4_encode": 101.90115599999672,
+            "stream_decode_adapter": 3362.9556209999973,
+            "video_decode": 3360.4300819999935
+          },
+          "vram_snapshots": {
+            "encode_begin": {
+              "allocated_bytes": 47281664,
+              "free_bytes": 60418752512,
+              "peak_allocated_bytes": 2472732160,
+              "reserved_bytes": 92274688,
+              "total_bytes": 102038896640
+            },
+            "encode_end": {
+              "allocated_bytes": 47281664,
+              "free_bytes": 60418752512,
+              "peak_allocated_bytes": 2472732160,
+              "reserved_bytes": 92274688,
+              "total_bytes": 102038896640
+            }
+          },
+          "weights_digest": null,
+          "width": 704,
+          "workload_digest": "bf5201673ad0149688866719c492c48f971f62c94f6afbd575398302ac7b4c12",
+          "workload_hash": "bf5201673ad0149688866719c492c48f971f62c94f6afbd575398302ac7b4c12"
+        },
+        "timings_ms": {
+          "audio_decode": 480.38004499998976,
+          "encode_compress": 3956.9774189999976,
+          "encode_d2h": 5.0690370000125995,
+          "encode_mux_probe": 0.0,
+          "encode_yuv": 0.0,
+          "first_encoded_packet_since_decode_start": 1447.4872250000033,
+          "mp4_encode": 101.90115599999672,
+          "stream_decode_adapter": 3362.9556209999973,
+          "video_decode": 3360.4300819999935
+        }
+      },
+      "wall_seconds": 63.374592756
+    },
+    {
+      "comfy_execution_seconds": 19.3,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 39083,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 39083,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "warmup_2",
+      "native_int8_vae_evidence": [],
+      "outputs": [
+        {
+          "bytes": 1103327,
+          "filename": "warmup_2_257954614085183_00001_c1018d32.mp4",
+          "subfolder": "benchmark/pika_flex_speedkit_stream",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "e75cad85-9663-4ee4-bf63-ac0c0dde1954",
+      "pyopt_vae_evidence": [],
+      "sage_dispatch_seen": false,
+      "sage_fallback_evidence": [],
+      "sage_log_evidence": [],
+      "seed": 257954614085183,
+      "speedkit_evidence": {
+        "complete_50_block_hit_report": true,
+        "failure_or_fallback_lines": [],
+        "hit_reports": [
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:08<00:16,  4.13s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:10<00:05,  1.97s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:12<00:03,  1.97s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:14<00:01,  1.97s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ],
+        "speedkit_lines": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit: verified all 50 blocks, layout=(19303, 896), forward=7/8",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:04<00:20,  4.14s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit: verified all 50 blocks, layout=(19303, 896), forward=8/8",
+          "\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:08<00:16,  4.13s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:10<00:05,  1.97s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:12<00:03,  1.97s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:14<00:01,  1.97s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          "\u001b[32m[INFO]\u001b[0m FASTH3_BENCHMARK_REPORT {\"audio_enabled\":true,\"benchmark_output_backend\":\"nvenc\",\"cleanup_status\":\"complete\",\"compact_output\":{\"diagnostic_capture\":false,\"frames\":124,\"output_pack\":{\"backend\":\"triton\",\"calls\":8,\"eliminated_nhwc_float_bytes\":737476608,\"input_shape\":[1,3,5,704,704],\"last_eliminated_nhwc_float_bytes\":29736960,\"output_shape\":[5,704,704,3],\"requested\":\"triton\"},\"path\":\"/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_2_257954614085183_00001_c1018d32.mp4\",\"probe\":null,\"resources\":{\"encode_queue_slots\":8,\"pinned_capacity_bytes\":252764160,\"pinned_live_bytes\":0,\"pinned_peak_bytes\":32710656,\"queue_live_slots\":0},\"settings\":{\"codec\":\"h264_nvenc\",\"crf\":23,\"fused_output_pack\":true,\"parallel_prepare\":true,\"preset\":\"veryfast\",\"probe\":false,\"transfer_batch\":null},\"streamed\":true,\"timings_ms\":{\"first_encoded_packet_since_decode_start\":555.3272400000111,\"mp4_encode\":2587.0260390000085,\"prepare\":0.0,\"probe\":0.0,\"transfer\":0.8825999999970691}},\"decoded_image_retention\":{\"decoded_frames\":124,\"float_host_bytes_avoided\":731529216,\"mode\":\"final_frame\",\"returned_frames\":1},\"fps\":24.0,\"frames\":124,\"fused_output_pack_requested\":true,\"height\":704,\"internal_height\":704,\"internal_width\":704,\"media_publication_scope\":\"worker-local finalized MP4 path\",\"output_backend\":\"nvenc\",\"output_host_copy\":\"pinned\",\"output_paths\":[\"/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_2_257954614085183_00001_c1018d32.mp4\"],\"output_preflight\":{\"file_backed_video_wrapper\":\"comfy_api.latest.InputImpl.VideoFromFile\",\"h264_nvenc\":{\"available\":true,\"codec\":\"h264_nvenc\"},\"triton_rgb24_packing\":{\"available\":true}},\"peak_vram_bytes\":2479454720,\"run_knobs\":{\"audio_execution\":\"serial_comfyui_node\",\"audio_overlap\":false,\"comfystreamer_temporal_nvenc\":true,\"encode_backend\":\"nvenc\",\"fps\":24.0,\"fused_output_pack\":true,\"output_backend\":\"nvenc\",\"output_host_copy\":\"pinned\",\"overlap_output\":true,\"retain_final_frame_only\":true,\"stream_finalized_tiles\":true},\"run_nonce\":\"21ca35a3402b44c3bf886097ac161fa5\",\"save_video_wrap\":\"file\",\"schema_version\":1,\"seed\":257954614085183,\"status\":\"SUCCEEDED\",\"storage_boundaries\":{\"output_audio_entry\":{\"device\":\"cpu\",\"dtype\":\"torch.float32\",\"shape\":[1,2,165600],\"storage_bytes\":1324800,\"storage_offset\":0,\"storage_ptr\":47118214989504,\"stride\":[331200,165600,1],\"tensor_bytes\":1324800},\"output_images_entry\":{\"device\":\"cuda:0\",\"dtype\":\"torch.float32\",\"shape\":[1,704,704,3],\"storage_bytes\":5947392,\"storage_offset\":0,\"storage_ptr\":229778419712,\"stride\":[495616,704,1,495616],\"tensor_bytes\":5947392},\"output_images_final\":{\"device\":\"cuda:0\",\"dtype\":\"torch.float32\",\"shape\":[1,704,704,3],\"storage_bytes\":5947392,\"storage_offset\":0,\"storage_ptr\":229778419712,\"stride\":[495616,704,1,495616],\"tensor_bytes\":5947392}},\"stream_decode_mode\":\"temporal_write_part\",\"stream_encode\":{\"audio_sample_rate\":44100,\"codec\":\"h264_nvenc\",\"crf\":23,\"enabled\":true,\"encode_backend\":\"nvenc\",\"frames_queued\":124,\"fused_output_pack\":true,\"mode\":\"temporal_write_part\",\"path\":\"/tmp/fasth3-stream-p5annzuc.mp4\",\"preset\":\"veryfast\"},\"stream_encode_requested\":\"nvenc\",\"timings_ms\":{\"audio_decode\":84.83928500000104,\"encode_compress\":2587.0260390000085,\"encode_d2h\":0.8825999999970691,\"encode_mux_probe\":0.0,\"encode_yuv\":0.0,\"first_encoded_packet_since_decode_start\":555.3272400000111,\"mp4_encode\":98.65392999999756,\"stream_decode_adapter\":2379.7892730000003,\"video_decode\":2378.705314000001},\"vram_snapshots\":{\"encode_begin\":{\"allocated_bytes\":53229056,\"free_bytes\":60420849664,\"peak_allocated_bytes\":2479454720,\"reserved_bytes\":92274688,\"total_bytes\":102038896640},\"encode_end\":{\"allocated_bytes\":53229056,\"free_bytes\":60420849664,\"peak_allocated_bytes\":2479454720,\"reserved_bytes\":92274688,\"total_bytes\":102038896640}},\"weights_digest\":null,\"width\":704,\"workload_digest\":\"726d89ba3707a291f9315bd0639febc86f46991208216769b695b9e8d516a023\",\"workload_hash\":\"726d89ba3707a291f9315bd0639febc86f46991208216769b695b9e8d516a023\"}"
+        ]
+      },
+      "streaming_output_evidence": {
+        "compact_output": {
+          "diagnostic_capture": false,
+          "frames": 124,
+          "output_pack": {
+            "backend": "triton",
+            "calls": 8,
+            "eliminated_nhwc_float_bytes": 737476608,
+            "input_shape": [
+              1,
+              3,
+              5,
+              704,
+              704
+            ],
+            "last_eliminated_nhwc_float_bytes": 29736960,
+            "output_shape": [
+              5,
+              704,
+              704,
+              3
+            ],
+            "requested": "triton"
+          },
+          "path": "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_2_257954614085183_00001_c1018d32.mp4",
+          "probe": null,
+          "resources": {
+            "encode_queue_slots": 8,
+            "pinned_capacity_bytes": 252764160,
+            "pinned_live_bytes": 0,
+            "pinned_peak_bytes": 32710656,
+            "queue_live_slots": 0
+          },
+          "settings": {
+            "codec": "h264_nvenc",
+            "crf": 23,
+            "fused_output_pack": true,
+            "parallel_prepare": true,
+            "preset": "veryfast",
+            "probe": false,
+            "transfer_batch": null
+          },
+          "streamed": true,
+          "timings_ms": {
+            "first_encoded_packet_since_decode_start": 555.3272400000111,
+            "mp4_encode": 2587.0260390000085,
+            "prepare": 0.0,
+            "probe": 0.0,
+            "transfer": 0.8825999999970691
+          }
+        },
+        "failure_markers": [],
+        "ready_markers": [
+          "\u001b[32m[INFO]\u001b[0m PIKA_STREAM_DECODE_READY nonce=21ca35a3402b44c3bf886097ac161fa5 mode=temporal_write_part frames=124 returned_frames=1 triton=true pinned_copy=true"
+        ],
+        "report": {
+          "audio_enabled": true,
+          "benchmark_output_backend": "nvenc",
+          "cleanup_status": "complete",
+          "compact_output": {
+            "diagnostic_capture": false,
+            "frames": 124,
+            "output_pack": {
+              "backend": "triton",
+              "calls": 8,
+              "eliminated_nhwc_float_bytes": 737476608,
+              "input_shape": [
+                1,
+                3,
+                5,
+                704,
+                704
+              ],
+              "last_eliminated_nhwc_float_bytes": 29736960,
+              "output_shape": [
+                5,
+                704,
+                704,
+                3
+              ],
+              "requested": "triton"
+            },
+            "path": "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_2_257954614085183_00001_c1018d32.mp4",
+            "probe": null,
+            "resources": {
+              "encode_queue_slots": 8,
+              "pinned_capacity_bytes": 252764160,
+              "pinned_live_bytes": 0,
+              "pinned_peak_bytes": 32710656,
+              "queue_live_slots": 0
+            },
+            "settings": {
+              "codec": "h264_nvenc",
+              "crf": 23,
+              "fused_output_pack": true,
+              "parallel_prepare": true,
+              "preset": "veryfast",
+              "probe": false,
+              "transfer_batch": null
+            },
+            "streamed": true,
+            "timings_ms": {
+              "first_encoded_packet_since_decode_start": 555.3272400000111,
+              "mp4_encode": 2587.0260390000085,
+              "prepare": 0.0,
+              "probe": 0.0,
+              "transfer": 0.8825999999970691
+            }
+          },
+          "decoded_image_retention": {
+            "decoded_frames": 124,
+            "float_host_bytes_avoided": 731529216,
+            "mode": "final_frame",
+            "returned_frames": 1
+          },
+          "fps": 24.0,
+          "frames": 124,
+          "fused_output_pack_requested": true,
+          "height": 704,
+          "internal_height": 704,
+          "internal_width": 704,
+          "media_publication_scope": "worker-local finalized MP4 path",
+          "output_backend": "nvenc",
+          "output_host_copy": "pinned",
+          "output_paths": [
+            "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_2_257954614085183_00001_c1018d32.mp4"
+          ],
+          "output_preflight": {
+            "file_backed_video_wrapper": "comfy_api.latest.InputImpl.VideoFromFile",
+            "h264_nvenc": {
+              "available": true,
+              "codec": "h264_nvenc"
+            },
+            "triton_rgb24_packing": {
+              "available": true
+            }
+          },
+          "peak_vram_bytes": 2479454720,
+          "run_knobs": {
+            "audio_execution": "serial_comfyui_node",
+            "audio_overlap": false,
+            "comfystreamer_temporal_nvenc": true,
+            "encode_backend": "nvenc",
+            "fps": 24.0,
+            "fused_output_pack": true,
+            "output_backend": "nvenc",
+            "output_host_copy": "pinned",
+            "overlap_output": true,
+            "retain_final_frame_only": true,
+            "stream_finalized_tiles": true
+          },
+          "run_nonce": "21ca35a3402b44c3bf886097ac161fa5",
+          "save_video_wrap": "file",
+          "schema_version": 1,
+          "seed": 257954614085183,
+          "status": "SUCCEEDED",
+          "storage_boundaries": {
+            "output_audio_entry": {
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                2,
+                165600
+              ],
+              "storage_bytes": 1324800,
+              "storage_offset": 0,
+              "storage_ptr": 47118214989504,
+              "stride": [
+                331200,
+                165600,
+                1
+              ],
+              "tensor_bytes": 1324800
+            },
+            "output_images_entry": {
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                704,
+                704,
+                3
+              ],
+              "storage_bytes": 5947392,
+              "storage_offset": 0,
+              "storage_ptr": 229778419712,
+              "stride": [
+                495616,
+                704,
+                1,
+                495616
+              ],
+              "tensor_bytes": 5947392
+            },
+            "output_images_final": {
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                704,
+                704,
+                3
+              ],
+              "storage_bytes": 5947392,
+              "storage_offset": 0,
+              "storage_ptr": 229778419712,
+              "stride": [
+                495616,
+                704,
+                1,
+                495616
+              ],
+              "tensor_bytes": 5947392
+            }
+          },
+          "stream_decode_mode": "temporal_write_part",
+          "stream_encode": {
+            "audio_sample_rate": 44100,
+            "codec": "h264_nvenc",
+            "crf": 23,
+            "enabled": true,
+            "encode_backend": "nvenc",
+            "frames_queued": 124,
+            "fused_output_pack": true,
+            "mode": "temporal_write_part",
+            "path": "/tmp/fasth3-stream-p5annzuc.mp4",
+            "preset": "veryfast"
+          },
+          "stream_encode_requested": "nvenc",
+          "timings_ms": {
+            "audio_decode": 84.83928500000104,
+            "encode_compress": 2587.0260390000085,
+            "encode_d2h": 0.8825999999970691,
+            "encode_mux_probe": 0.0,
+            "encode_yuv": 0.0,
+            "first_encoded_packet_since_decode_start": 555.3272400000111,
+            "mp4_encode": 98.65392999999756,
+            "stream_decode_adapter": 2379.7892730000003,
+            "video_decode": 2378.705314000001
+          },
+          "vram_snapshots": {
+            "encode_begin": {
+              "allocated_bytes": 53229056,
+              "free_bytes": 60420849664,
+              "peak_allocated_bytes": 2479454720,
+              "reserved_bytes": 92274688,
+              "total_bytes": 102038896640
+            },
+            "encode_end": {
+              "allocated_bytes": 53229056,
+              "free_bytes": 60420849664,
+              "peak_allocated_bytes": 2479454720,
+              "reserved_bytes": 92274688,
+              "total_bytes": 102038896640
+            }
+          },
+          "weights_digest": null,
+          "width": 704,
+          "workload_digest": "726d89ba3707a291f9315bd0639febc86f46991208216769b695b9e8d516a023",
+          "workload_hash": "726d89ba3707a291f9315bd0639febc86f46991208216769b695b9e8d516a023"
+        },
+        "timings_ms": {
+          "audio_decode": 84.83928500000104,
+          "encode_compress": 2587.0260390000085,
+          "encode_d2h": 0.8825999999970691,
+          "encode_mux_probe": 0.0,
+          "encode_yuv": 0.0,
+          "first_encoded_packet_since_decode_start": 555.3272400000111,
+          "mp4_encode": 98.65392999999756,
+          "stream_decode_adapter": 2379.7892730000003,
+          "video_decode": 2378.705314000001
+        }
+      },
+      "wall_seconds": 19.744986776999994
+    },
+    {
+      "comfy_execution_seconds": 14.86,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 39103,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 39083,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "warmup_3",
+      "native_int8_vae_evidence": [],
+      "outputs": [
+        {
+          "bytes": 1234853,
+          "filename": "warmup_3_257954614085184_00001_f0520439.mp4",
+          "subfolder": "benchmark/pika_flex_speedkit_stream",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "b9339c0d-7860-40b5-8e20-0a4e9384ab7e",
+      "pyopt_vae_evidence": [],
+      "sage_dispatch_seen": false,
+      "sage_fallback_evidence": [],
+      "sage_log_evidence": [],
+      "seed": 257954614085184,
+      "speedkit_evidence": {
+        "complete_50_block_hit_report": true,
+        "failure_or_fallback_lines": [],
+        "hit_reports": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.97s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.97s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.97s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.97s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ],
+        "speedkit_lines": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.97s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.97s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.97s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.97s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          "\u001b[32m[INFO]\u001b[0m FASTH3_BENCHMARK_REPORT {\"audio_enabled\":true,\"benchmark_output_backend\":\"nvenc\",\"cleanup_status\":\"complete\",\"compact_output\":{\"diagnostic_capture\":false,\"frames\":124,\"output_pack\":{\"backend\":\"triton\",\"calls\":8,\"eliminated_nhwc_float_bytes\":737476608,\"input_shape\":[1,3,5,704,704],\"last_eliminated_nhwc_float_bytes\":29736960,\"output_shape\":[5,704,704,3],\"requested\":\"triton\"},\"path\":\"/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_3_257954614085184_00001_f0520439.mp4\",\"probe\":null,\"resources\":{\"encode_queue_slots\":8,\"pinned_capacity_bytes\":252764160,\"pinned_live_bytes\":0,\"pinned_peak_bytes\":32710656,\"queue_live_slots\":0},\"settings\":{\"codec\":\"h264_nvenc\",\"crf\":23,\"fused_output_pack\":true,\"parallel_prepare\":true,\"preset\":\"veryfast\",\"probe\":false,\"transfer_batch\":null},\"streamed\":true,\"timings_ms\":{\"first_encoded_packet_since_decode_start\":585.5323819999967,\"mp4_encode\":2613.1598899999917,\"prepare\":0.0,\"probe\":0.0,\"transfer\":0.869810000040161}},\"decoded_image_retention\":{\"decoded_frames\":124,\"float_host_bytes_avoided\":731529216,\"mode\":\"final_frame\",\"returned_frames\":1},\"fps\":24.0,\"frames\":124,\"fused_output_pack_requested\":true,\"height\":704,\"internal_height\":704,\"internal_width\":704,\"media_publication_scope\":\"worker-local finalized MP4 path\",\"output_backend\":\"nvenc\",\"output_host_copy\":\"pinned\",\"output_paths\":[\"/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_3_257954614085184_00001_f0520439.mp4\"],\"output_preflight\":{\"file_backed_video_wrapper\":\"comfy_api.latest.InputImpl.VideoFromFile\",\"h264_nvenc\":{\"available\":true,\"codec\":\"h264_nvenc\"},\"triton_rgb24_packing\":{\"available\":true}},\"peak_vram_bytes\":2479454720,\"run_knobs\":{\"audio_execution\":\"serial_comfyui_node\",\"audio_overlap\":false,\"comfystreamer_temporal_nvenc\":true,\"encode_backend\":\"nvenc\",\"fps\":24.0,\"fused_output_pack\":true,\"output_backend\":\"nvenc\",\"output_host_copy\":\"pinned\",\"overlap_output\":true,\"retain_final_frame_only\":true,\"stream_finalized_tiles\":true},\"run_nonce\":\"2d33edff39b34689abc5af8de6fcaf6f\",\"save_video_wrap\":\"file\",\"schema_version\":1,\"seed\":257954614085184,\"status\":\"SUCCEEDED\",\"storage_boundaries\":{\"output_audio_entry\":{\"device\":\"cpu\",\"dtype\":\"torch.float32\",\"shape\":[1,2,165600],\"storage_bytes\":1324800,\"storage_offset\":0,\"storage_ptr\":47118242969472,\"stride\":[331200,165600,1],\"tensor_bytes\":1324800},\"output_images_entry\":{\"device\":\"cuda:0\",\"dtype\":\"torch.float32\",\"shape\":[1,704,704,3],\"storage_bytes\":5947392,\"storage_offset\":0,\"storage_ptr\":229747195904,\"stride\":[495616,704,1,495616],\"tensor_bytes\":5947392},\"output_images_final\":{\"device\":\"cuda:0\",\"dtype\":\"torch.float32\",\"shape\":[1,704,704,3],\"storage_bytes\":5947392,\"storage_offset\":0,\"storage_ptr\":229747195904,\"stride\":[495616,704,1,495616],\"tensor_bytes\":5947392}},\"stream_decode_mode\":\"temporal_write_part\",\"stream_encode\":{\"audio_sample_rate\":44100,\"codec\":\"h264_nvenc\",\"crf\":23,\"enabled\":true,\"encode_backend\":\"nvenc\",\"frames_queued\":124,\"fused_output_pack\":true,\"mode\":\"temporal_write_part\",\"path\":\"/tmp/fasth3-stream-e77lxcts.mp4\",\"preset\":\"veryfast\"},\"stream_encode_requested\":\"nvenc\",\"timings_ms\":{\"audio_decode\":81.88517700000375,\"encode_compress\":2613.1598899999917,\"encode_d2h\":0.869810000040161,\"encode_mux_probe\":0.0,\"encode_yuv\":0.0,\"first_encoded_packet_since_decode_start\":585.5323819999967,\"mp4_encode\":93.61893199999827,\"stream_decode_adapter\":2412.3608909999916,\"video_decode\":2411.3151920000037},\"vram_snapshots\":{\"encode_begin\":{\"allocated_bytes\":59176448,\"free_bytes\":60399878144,\"peak_allocated_bytes\":2479454720,\"reserved_bytes\":113246208,\"total_bytes\":102038896640},\"encode_end\":{\"allocated_bytes\":59176448,\"free_bytes\":60399878144,\"peak_allocated_bytes\":2479454720,\"reserved_bytes\":113246208,\"total_bytes\":102038896640}},\"weights_digest\":null,\"width\":704,\"workload_digest\":\"a3364831c600e8483869e6e21959ec7c0d167a9fb93989d7416256ad0e3ba35b\",\"workload_hash\":\"a3364831c600e8483869e6e21959ec7c0d167a9fb93989d7416256ad0e3ba35b\"}"
+        ]
+      },
+      "streaming_output_evidence": {
+        "compact_output": {
+          "diagnostic_capture": false,
+          "frames": 124,
+          "output_pack": {
+            "backend": "triton",
+            "calls": 8,
+            "eliminated_nhwc_float_bytes": 737476608,
+            "input_shape": [
+              1,
+              3,
+              5,
+              704,
+              704
+            ],
+            "last_eliminated_nhwc_float_bytes": 29736960,
+            "output_shape": [
+              5,
+              704,
+              704,
+              3
+            ],
+            "requested": "triton"
+          },
+          "path": "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_3_257954614085184_00001_f0520439.mp4",
+          "probe": null,
+          "resources": {
+            "encode_queue_slots": 8,
+            "pinned_capacity_bytes": 252764160,
+            "pinned_live_bytes": 0,
+            "pinned_peak_bytes": 32710656,
+            "queue_live_slots": 0
+          },
+          "settings": {
+            "codec": "h264_nvenc",
+            "crf": 23,
+            "fused_output_pack": true,
+            "parallel_prepare": true,
+            "preset": "veryfast",
+            "probe": false,
+            "transfer_batch": null
+          },
+          "streamed": true,
+          "timings_ms": {
+            "first_encoded_packet_since_decode_start": 585.5323819999967,
+            "mp4_encode": 2613.1598899999917,
+            "prepare": 0.0,
+            "probe": 0.0,
+            "transfer": 0.869810000040161
+          }
+        },
+        "failure_markers": [],
+        "ready_markers": [
+          "\u001b[32m[INFO]\u001b[0m PIKA_STREAM_DECODE_READY nonce=2d33edff39b34689abc5af8de6fcaf6f mode=temporal_write_part frames=124 returned_frames=1 triton=true pinned_copy=true"
+        ],
+        "report": {
+          "audio_enabled": true,
+          "benchmark_output_backend": "nvenc",
+          "cleanup_status": "complete",
+          "compact_output": {
+            "diagnostic_capture": false,
+            "frames": 124,
+            "output_pack": {
+              "backend": "triton",
+              "calls": 8,
+              "eliminated_nhwc_float_bytes": 737476608,
+              "input_shape": [
+                1,
+                3,
+                5,
+                704,
+                704
+              ],
+              "last_eliminated_nhwc_float_bytes": 29736960,
+              "output_shape": [
+                5,
+                704,
+                704,
+                3
+              ],
+              "requested": "triton"
+            },
+            "path": "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_3_257954614085184_00001_f0520439.mp4",
+            "probe": null,
+            "resources": {
+              "encode_queue_slots": 8,
+              "pinned_capacity_bytes": 252764160,
+              "pinned_live_bytes": 0,
+              "pinned_peak_bytes": 32710656,
+              "queue_live_slots": 0
+            },
+            "settings": {
+              "codec": "h264_nvenc",
+              "crf": 23,
+              "fused_output_pack": true,
+              "parallel_prepare": true,
+              "preset": "veryfast",
+              "probe": false,
+              "transfer_batch": null
+            },
+            "streamed": true,
+            "timings_ms": {
+              "first_encoded_packet_since_decode_start": 585.5323819999967,
+              "mp4_encode": 2613.1598899999917,
+              "prepare": 0.0,
+              "probe": 0.0,
+              "transfer": 0.869810000040161
+            }
+          },
+          "decoded_image_retention": {
+            "decoded_frames": 124,
+            "float_host_bytes_avoided": 731529216,
+            "mode": "final_frame",
+            "returned_frames": 1
+          },
+          "fps": 24.0,
+          "frames": 124,
+          "fused_output_pack_requested": true,
+          "height": 704,
+          "internal_height": 704,
+          "internal_width": 704,
+          "media_publication_scope": "worker-local finalized MP4 path",
+          "output_backend": "nvenc",
+          "output_host_copy": "pinned",
+          "output_paths": [
+            "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_3_257954614085184_00001_f0520439.mp4"
+          ],
+          "output_preflight": {
+            "file_backed_video_wrapper": "comfy_api.latest.InputImpl.VideoFromFile",
+            "h264_nvenc": {
+              "available": true,
+              "codec": "h264_nvenc"
+            },
+            "triton_rgb24_packing": {
+              "available": true
+            }
+          },
+          "peak_vram_bytes": 2479454720,
+          "run_knobs": {
+            "audio_execution": "serial_comfyui_node",
+            "audio_overlap": false,
+            "comfystreamer_temporal_nvenc": true,
+            "encode_backend": "nvenc",
+            "fps": 24.0,
+            "fused_output_pack": true,
+            "output_backend": "nvenc",
+            "output_host_copy": "pinned",
+            "overlap_output": true,
+            "retain_final_frame_only": true,
+            "stream_finalized_tiles": true
+          },
+          "run_nonce": "2d33edff39b34689abc5af8de6fcaf6f",
+          "save_video_wrap": "file",
+          "schema_version": 1,
+          "seed": 257954614085184,
+          "status": "SUCCEEDED",
+          "storage_boundaries": {
+            "output_audio_entry": {
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                2,
+                165600
+              ],
+              "storage_bytes": 1324800,
+              "storage_offset": 0,
+              "storage_ptr": 47118242969472,
+              "stride": [
+                331200,
+                165600,
+                1
+              ],
+              "tensor_bytes": 1324800
+            },
+            "output_images_entry": {
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                704,
+                704,
+                3
+              ],
+              "storage_bytes": 5947392,
+              "storage_offset": 0,
+              "storage_ptr": 229747195904,
+              "stride": [
+                495616,
+                704,
+                1,
+                495616
+              ],
+              "tensor_bytes": 5947392
+            },
+            "output_images_final": {
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                704,
+                704,
+                3
+              ],
+              "storage_bytes": 5947392,
+              "storage_offset": 0,
+              "storage_ptr": 229747195904,
+              "stride": [
+                495616,
+                704,
+                1,
+                495616
+              ],
+              "tensor_bytes": 5947392
+            }
+          },
+          "stream_decode_mode": "temporal_write_part",
+          "stream_encode": {
+            "audio_sample_rate": 44100,
+            "codec": "h264_nvenc",
+            "crf": 23,
+            "enabled": true,
+            "encode_backend": "nvenc",
+            "frames_queued": 124,
+            "fused_output_pack": true,
+            "mode": "temporal_write_part",
+            "path": "/tmp/fasth3-stream-e77lxcts.mp4",
+            "preset": "veryfast"
+          },
+          "stream_encode_requested": "nvenc",
+          "timings_ms": {
+            "audio_decode": 81.88517700000375,
+            "encode_compress": 2613.1598899999917,
+            "encode_d2h": 0.869810000040161,
+            "encode_mux_probe": 0.0,
+            "encode_yuv": 0.0,
+            "first_encoded_packet_since_decode_start": 585.5323819999967,
+            "mp4_encode": 93.61893199999827,
+            "stream_decode_adapter": 2412.3608909999916,
+            "video_decode": 2411.3151920000037
+          },
+          "vram_snapshots": {
+            "encode_begin": {
+              "allocated_bytes": 59176448,
+              "free_bytes": 60399878144,
+              "peak_allocated_bytes": 2479454720,
+              "reserved_bytes": 113246208,
+              "total_bytes": 102038896640
+            },
+            "encode_end": {
+              "allocated_bytes": 59176448,
+              "free_bytes": 60399878144,
+              "peak_allocated_bytes": 2479454720,
+              "reserved_bytes": 113246208,
+              "total_bytes": 102038896640
+            }
+          },
+          "weights_digest": null,
+          "width": 704,
+          "workload_digest": "a3364831c600e8483869e6e21959ec7c0d167a9fb93989d7416256ad0e3ba35b",
+          "workload_hash": "a3364831c600e8483869e6e21959ec7c0d167a9fb93989d7416256ad0e3ba35b"
+        },
+        "timings_ms": {
+          "audio_decode": 81.88517700000375,
+          "encode_compress": 2613.1598899999917,
+          "encode_d2h": 0.869810000040161,
+          "encode_mux_probe": 0.0,
+          "encode_yuv": 0.0,
+          "first_encoded_packet_since_decode_start": 585.5323819999967,
+          "mp4_encode": 93.61893199999827,
+          "stream_decode_adapter": 2412.3608909999916,
+          "video_decode": 2411.3151920000037
+        }
+      },
+      "wall_seconds": 15.29797228999999
+    },
+    {
+      "comfy_execution_seconds": 14.9,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 39103,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 39103,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "warmup_4",
+      "native_int8_vae_evidence": [],
+      "outputs": [
+        {
+          "bytes": 1209736,
+          "filename": "warmup_4_257954614085185_00001_c0e3c33a.mp4",
+          "subfolder": "benchmark/pika_flex_speedkit_stream",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "379ca26c-e957-4365-9d7f-dab3aa220856",
+      "pyopt_vae_evidence": [],
+      "sage_dispatch_seen": false,
+      "sage_fallback_evidence": [],
+      "sage_log_evidence": [],
+      "seed": 257954614085185,
+      "speedkit_evidence": {
+        "complete_50_block_hit_report": true,
+        "failure_or_fallback_lines": [],
+        "hit_reports": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.98s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.97s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.97s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.97s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ],
+        "speedkit_lines": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.98s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.97s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.97s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.97s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          "\u001b[32m[INFO]\u001b[0m FASTH3_BENCHMARK_REPORT {\"audio_enabled\":true,\"benchmark_output_backend\":\"nvenc\",\"cleanup_status\":\"complete\",\"compact_output\":{\"diagnostic_capture\":false,\"frames\":124,\"output_pack\":{\"backend\":\"triton\",\"calls\":8,\"eliminated_nhwc_float_bytes\":737476608,\"input_shape\":[1,3,5,704,704],\"last_eliminated_nhwc_float_bytes\":29736960,\"output_shape\":[5,704,704,3],\"requested\":\"triton\"},\"path\":\"/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_4_257954614085185_00001_c0e3c33a.mp4\",\"probe\":null,\"resources\":{\"encode_queue_slots\":8,\"pinned_capacity_bytes\":252764160,\"pinned_live_bytes\":0,\"pinned_peak_bytes\":32710656,\"queue_live_slots\":0},\"settings\":{\"codec\":\"h264_nvenc\",\"crf\":23,\"fused_output_pack\":true,\"parallel_prepare\":true,\"preset\":\"veryfast\",\"probe\":false,\"transfer_batch\":null},\"streamed\":true,\"timings_ms\":{\"first_encoded_packet_since_decode_start\":556.512780999995,\"mp4_encode\":2601.9027309999956,\"prepare\":0.0,\"probe\":0.0,\"transfer\":1.0173499999837077}},\"decoded_image_retention\":{\"decoded_frames\":124,\"float_host_bytes_avoided\":731529216,\"mode\":\"final_frame\",\"returned_frames\":1},\"fps\":24.0,\"frames\":124,\"fused_output_pack_requested\":true,\"height\":704,\"internal_height\":704,\"internal_width\":704,\"media_publication_scope\":\"worker-local finalized MP4 path\",\"output_backend\":\"nvenc\",\"output_host_copy\":\"pinned\",\"output_paths\":[\"/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_4_257954614085185_00001_c0e3c33a.mp4\"],\"output_preflight\":{\"file_backed_video_wrapper\":\"comfy_api.latest.InputImpl.VideoFromFile\",\"h264_nvenc\":{\"available\":true,\"codec\":\"h264_nvenc\"},\"triton_rgb24_packing\":{\"available\":true}},\"peak_vram_bytes\":2479454720,\"run_knobs\":{\"audio_execution\":\"serial_comfyui_node\",\"audio_overlap\":false,\"comfystreamer_temporal_nvenc\":true,\"encode_backend\":\"nvenc\",\"fps\":24.0,\"fused_output_pack\":true,\"output_backend\":\"nvenc\",\"output_host_copy\":\"pinned\",\"overlap_output\":true,\"retain_final_frame_only\":true,\"stream_finalized_tiles\":true},\"run_nonce\":\"7f37cf97e133473fa0df7d631087a707\",\"save_video_wrap\":\"file\",\"schema_version\":1,\"seed\":257954614085185,\"status\":\"SUCCEEDED\",\"storage_boundaries\":{\"output_audio_entry\":{\"device\":\"cpu\",\"dtype\":\"torch.float32\",\"shape\":[1,2,165600],\"storage_bytes\":1324800,\"storage_offset\":0,\"storage_ptr\":47118236992960,\"stride\":[331200,165600,1],\"tensor_bytes\":1324800},\"output_images_entry\":{\"device\":\"cuda:0\",\"dtype\":\"torch.float32\",\"shape\":[1,704,704,3],\"storage_bytes\":5947392,\"storage_offset\":0,\"storage_ptr\":229753143296,\"stride\":[495616,704,1,495616],\"tensor_bytes\":5947392},\"output_images_final\":{\"device\":\"cuda:0\",\"dtype\":\"torch.float32\",\"shape\":[1,704,704,3],\"storage_bytes\":5947392,\"storage_offset\":0,\"storage_ptr\":229753143296,\"stride\":[495616,704,1,495616],\"tensor_bytes\":5947392}},\"stream_decode_mode\":\"temporal_write_part\",\"stream_encode\":{\"audio_sample_rate\":44100,\"codec\":\"h264_nvenc\",\"crf\":23,\"enabled\":true,\"encode_backend\":\"nvenc\",\"frames_queued\":124,\"fused_output_pack\":true,\"mode\":\"temporal_write_part\",\"path\":\"/tmp/fasth3-stream-2ejrcj0p.mp4\",\"preset\":\"veryfast\"},\"stream_encode_requested\":\"nvenc\",\"timings_ms\":{\"audio_decode\":82.8931759999989,\"encode_compress\":2601.9027309999956,\"encode_d2h\":1.0173499999837077,\"encode_mux_probe\":0.0,\"encode_yuv\":0.0,\"first_encoded_packet_since_decode_start\":556.512780999995,\"mp4_encode\":123.46028700000033,\"stream_decode_adapter\":2383.2835529999984,\"video_decode\":2382.1968430000024},\"vram_snapshots\":{\"encode_begin\":{\"allocated_bytes\":65123840,\"free_bytes\":60399878144,\"peak_allocated_bytes\":2479454720,\"reserved_bytes\":113246208,\"total_bytes\":102038896640},\"encode_end\":{\"allocated_bytes\":65123840,\"free_bytes\":60399878144,\"peak_allocated_bytes\":2479454720,\"reserved_bytes\":113246208,\"total_bytes\":102038896640}},\"weights_digest\":null,\"width\":704,\"workload_digest\":\"5f8756faed63a0e4786d12a4912d76d7297c22c414e67ecc268bfa66c4bae396\",\"workload_hash\":\"5f8756faed63a0e4786d12a4912d76d7297c22c414e67ecc268bfa66c4bae396\"}"
+        ]
+      },
+      "streaming_output_evidence": {
+        "compact_output": {
+          "diagnostic_capture": false,
+          "frames": 124,
+          "output_pack": {
+            "backend": "triton",
+            "calls": 8,
+            "eliminated_nhwc_float_bytes": 737476608,
+            "input_shape": [
+              1,
+              3,
+              5,
+              704,
+              704
+            ],
+            "last_eliminated_nhwc_float_bytes": 29736960,
+            "output_shape": [
+              5,
+              704,
+              704,
+              3
+            ],
+            "requested": "triton"
+          },
+          "path": "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_4_257954614085185_00001_c0e3c33a.mp4",
+          "probe": null,
+          "resources": {
+            "encode_queue_slots": 8,
+            "pinned_capacity_bytes": 252764160,
+            "pinned_live_bytes": 0,
+            "pinned_peak_bytes": 32710656,
+            "queue_live_slots": 0
+          },
+          "settings": {
+            "codec": "h264_nvenc",
+            "crf": 23,
+            "fused_output_pack": true,
+            "parallel_prepare": true,
+            "preset": "veryfast",
+            "probe": false,
+            "transfer_batch": null
+          },
+          "streamed": true,
+          "timings_ms": {
+            "first_encoded_packet_since_decode_start": 556.512780999995,
+            "mp4_encode": 2601.9027309999956,
+            "prepare": 0.0,
+            "probe": 0.0,
+            "transfer": 1.0173499999837077
+          }
+        },
+        "failure_markers": [],
+        "ready_markers": [
+          "\u001b[32m[INFO]\u001b[0m PIKA_STREAM_DECODE_READY nonce=7f37cf97e133473fa0df7d631087a707 mode=temporal_write_part frames=124 returned_frames=1 triton=true pinned_copy=true"
+        ],
+        "report": {
+          "audio_enabled": true,
+          "benchmark_output_backend": "nvenc",
+          "cleanup_status": "complete",
+          "compact_output": {
+            "diagnostic_capture": false,
+            "frames": 124,
+            "output_pack": {
+              "backend": "triton",
+              "calls": 8,
+              "eliminated_nhwc_float_bytes": 737476608,
+              "input_shape": [
+                1,
+                3,
+                5,
+                704,
+                704
+              ],
+              "last_eliminated_nhwc_float_bytes": 29736960,
+              "output_shape": [
+                5,
+                704,
+                704,
+                3
+              ],
+              "requested": "triton"
+            },
+            "path": "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_4_257954614085185_00001_c0e3c33a.mp4",
+            "probe": null,
+            "resources": {
+              "encode_queue_slots": 8,
+              "pinned_capacity_bytes": 252764160,
+              "pinned_live_bytes": 0,
+              "pinned_peak_bytes": 32710656,
+              "queue_live_slots": 0
+            },
+            "settings": {
+              "codec": "h264_nvenc",
+              "crf": 23,
+              "fused_output_pack": true,
+              "parallel_prepare": true,
+              "preset": "veryfast",
+              "probe": false,
+              "transfer_batch": null
+            },
+            "streamed": true,
+            "timings_ms": {
+              "first_encoded_packet_since_decode_start": 556.512780999995,
+              "mp4_encode": 2601.9027309999956,
+              "prepare": 0.0,
+              "probe": 0.0,
+              "transfer": 1.0173499999837077
+            }
+          },
+          "decoded_image_retention": {
+            "decoded_frames": 124,
+            "float_host_bytes_avoided": 731529216,
+            "mode": "final_frame",
+            "returned_frames": 1
+          },
+          "fps": 24.0,
+          "frames": 124,
+          "fused_output_pack_requested": true,
+          "height": 704,
+          "internal_height": 704,
+          "internal_width": 704,
+          "media_publication_scope": "worker-local finalized MP4 path",
+          "output_backend": "nvenc",
+          "output_host_copy": "pinned",
+          "output_paths": [
+            "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_4_257954614085185_00001_c0e3c33a.mp4"
+          ],
+          "output_preflight": {
+            "file_backed_video_wrapper": "comfy_api.latest.InputImpl.VideoFromFile",
+            "h264_nvenc": {
+              "available": true,
+              "codec": "h264_nvenc"
+            },
+            "triton_rgb24_packing": {
+              "available": true
+            }
+          },
+          "peak_vram_bytes": 2479454720,
+          "run_knobs": {
+            "audio_execution": "serial_comfyui_node",
+            "audio_overlap": false,
+            "comfystreamer_temporal_nvenc": true,
+            "encode_backend": "nvenc",
+            "fps": 24.0,
+            "fused_output_pack": true,
+            "output_backend": "nvenc",
+            "output_host_copy": "pinned",
+            "overlap_output": true,
+            "retain_final_frame_only": true,
+            "stream_finalized_tiles": true
+          },
+          "run_nonce": "7f37cf97e133473fa0df7d631087a707",
+          "save_video_wrap": "file",
+          "schema_version": 1,
+          "seed": 257954614085185,
+          "status": "SUCCEEDED",
+          "storage_boundaries": {
+            "output_audio_entry": {
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                2,
+                165600
+              ],
+              "storage_bytes": 1324800,
+              "storage_offset": 0,
+              "storage_ptr": 47118236992960,
+              "stride": [
+                331200,
+                165600,
+                1
+              ],
+              "tensor_bytes": 1324800
+            },
+            "output_images_entry": {
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                704,
+                704,
+                3
+              ],
+              "storage_bytes": 5947392,
+              "storage_offset": 0,
+              "storage_ptr": 229753143296,
+              "stride": [
+                495616,
+                704,
+                1,
+                495616
+              ],
+              "tensor_bytes": 5947392
+            },
+            "output_images_final": {
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                704,
+                704,
+                3
+              ],
+              "storage_bytes": 5947392,
+              "storage_offset": 0,
+              "storage_ptr": 229753143296,
+              "stride": [
+                495616,
+                704,
+                1,
+                495616
+              ],
+              "tensor_bytes": 5947392
+            }
+          },
+          "stream_decode_mode": "temporal_write_part",
+          "stream_encode": {
+            "audio_sample_rate": 44100,
+            "codec": "h264_nvenc",
+            "crf": 23,
+            "enabled": true,
+            "encode_backend": "nvenc",
+            "frames_queued": 124,
+            "fused_output_pack": true,
+            "mode": "temporal_write_part",
+            "path": "/tmp/fasth3-stream-2ejrcj0p.mp4",
+            "preset": "veryfast"
+          },
+          "stream_encode_requested": "nvenc",
+          "timings_ms": {
+            "audio_decode": 82.8931759999989,
+            "encode_compress": 2601.9027309999956,
+            "encode_d2h": 1.0173499999837077,
+            "encode_mux_probe": 0.0,
+            "encode_yuv": 0.0,
+            "first_encoded_packet_since_decode_start": 556.512780999995,
+            "mp4_encode": 123.46028700000033,
+            "stream_decode_adapter": 2383.2835529999984,
+            "video_decode": 2382.1968430000024
+          },
+          "vram_snapshots": {
+            "encode_begin": {
+              "allocated_bytes": 65123840,
+              "free_bytes": 60399878144,
+              "peak_allocated_bytes": 2479454720,
+              "reserved_bytes": 113246208,
+              "total_bytes": 102038896640
+            },
+            "encode_end": {
+              "allocated_bytes": 65123840,
+              "free_bytes": 60399878144,
+              "peak_allocated_bytes": 2479454720,
+              "reserved_bytes": 113246208,
+              "total_bytes": 102038896640
+            }
+          },
+          "weights_digest": null,
+          "width": 704,
+          "workload_digest": "5f8756faed63a0e4786d12a4912d76d7297c22c414e67ecc268bfa66c4bae396",
+          "workload_hash": "5f8756faed63a0e4786d12a4912d76d7297c22c414e67ecc268bfa66c4bae396"
+        },
+        "timings_ms": {
+          "audio_decode": 82.8931759999989,
+          "encode_compress": 2601.9027309999956,
+          "encode_d2h": 1.0173499999837077,
+          "encode_mux_probe": 0.0,
+          "encode_yuv": 0.0,
+          "first_encoded_packet_since_decode_start": 556.512780999995,
+          "mp4_encode": 123.46028700000033,
+          "stream_decode_adapter": 2383.2835529999984,
+          "video_decode": 2382.1968430000024
+        }
+      },
+      "wall_seconds": 15.369249206000006
+    },
+    {
+      "comfy_execution_seconds": 14.95,
+      "gpu_after": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 39103,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "gpu_before": {
+        "driver_version": "620.70.06",
+        "memory_total_mib": 97887,
+        "memory_used_mib": 39103,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "label": "warmup_5",
+      "native_int8_vae_evidence": [],
+      "outputs": [
+        {
+          "bytes": 1246007,
+          "filename": "warmup_5_257954614085186_00001_ffc74243.mp4",
+          "subfolder": "benchmark/pika_flex_speedkit_stream",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "6bf86655-ad24-455f-89c6-790e03a1bf04",
+      "pyopt_vae_evidence": [],
+      "sage_dispatch_seen": false,
+      "sage_fallback_evidence": [],
+      "sage_log_evidence": [],
+      "seed": 257954614085186,
+      "speedkit_evidence": {
+        "complete_50_block_hit_report": true,
+        "failure_or_fallback_lines": [],
+        "hit_reports": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.98s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}"
+        ],
+        "speedkit_lines": [
+          "  0%|          | 0/6 [00:00<?, ?it/s,   Model Initializing ...  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 17%|\u2588\u258b        | 1/6 [00:01<00:09,  1.98s/it,  Model Initialization complete!  ]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 33%|\u2588\u2588\u2588\u258e      | 2/6 [00:03<00:07,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:05<00:05,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:07<00:03,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          " 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 5/6 [00:09<00:01,  1.98s/it]\u001b[32m[INFO]\u001b[0m H3 SpeedKit hit report: tokens=19303 shape=(19303, 896) attention_backend=dense_int8 counts={'qkv': 50, 'attention': 50, 'norm_quant': 100, 'fc1': 50, 'gate': 100, 'last_block_window': 1}",
+          "\u001b[32m[INFO]\u001b[0m FASTH3_BENCHMARK_REPORT {\"audio_enabled\":true,\"benchmark_output_backend\":\"nvenc\",\"cleanup_status\":\"complete\",\"compact_output\":{\"diagnostic_capture\":false,\"frames\":124,\"output_pack\":{\"backend\":\"triton\",\"calls\":8,\"eliminated_nhwc_float_bytes\":737476608,\"input_shape\":[1,3,5,704,704],\"last_eliminated_nhwc_float_bytes\":29736960,\"output_shape\":[5,704,704,3],\"requested\":\"triton\"},\"path\":\"/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_5_257954614085186_00001_ffc74243.mp4\",\"probe\":null,\"resources\":{\"encode_queue_slots\":8,\"pinned_capacity_bytes\":252764160,\"pinned_live_bytes\":0,\"pinned_peak_bytes\":32710656,\"queue_live_slots\":0},\"settings\":{\"codec\":\"h264_nvenc\",\"crf\":23,\"fused_output_pack\":true,\"parallel_prepare\":true,\"preset\":\"veryfast\",\"probe\":false,\"transfer_batch\":null},\"streamed\":true,\"timings_ms\":{\"first_encoded_packet_since_decode_start\":591.4854739999953,\"mp4_encode\":2625.6247310000163,\"prepare\":0.0,\"probe\":0.0,\"transfer\":0.9782289999975546}},\"decoded_image_retention\":{\"decoded_frames\":124,\"float_host_bytes_avoided\":731529216,\"mode\":\"final_frame\",\"returned_frames\":1},\"fps\":24.0,\"frames\":124,\"fused_output_pack_requested\":true,\"height\":704,\"internal_height\":704,\"internal_width\":704,\"media_publication_scope\":\"worker-local finalized MP4 path\",\"output_backend\":\"nvenc\",\"output_host_copy\":\"pinned\",\"output_paths\":[\"/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_5_257954614085186_00001_ffc74243.mp4\"],\"output_preflight\":{\"file_backed_video_wrapper\":\"comfy_api.latest.InputImpl.VideoFromFile\",\"h264_nvenc\":{\"available\":true,\"codec\":\"h264_nvenc\"},\"triton_rgb24_packing\":{\"available\":true}},\"peak_vram_bytes\":2479454720,\"run_knobs\":{\"audio_execution\":\"serial_comfyui_node\",\"audio_overlap\":false,\"comfystreamer_temporal_nvenc\":true,\"encode_backend\":\"nvenc\",\"fps\":24.0,\"fused_output_pack\":true,\"output_backend\":\"nvenc\",\"output_host_copy\":\"pinned\",\"overlap_output\":true,\"retain_final_frame_only\":true,\"stream_finalized_tiles\":true},\"run_nonce\":\"1d99c76f5f5c4dd0bcdb8b2ed219c84e\",\"save_video_wrap\":\"file\",\"schema_version\":1,\"seed\":257954614085186,\"status\":\"SUCCEEDED\",\"storage_boundaries\":{\"output_audio_entry\":{\"device\":\"cpu\",\"dtype\":\"torch.float32\",\"shape\":[1,2,165600],\"storage_bytes\":1324800,\"storage_offset\":0,\"storage_ptr\":47118235384512,\"stride\":[331200,165600,1],\"tensor_bytes\":1324800},\"output_images_entry\":{\"device\":\"cuda:0\",\"dtype\":\"torch.float32\",\"shape\":[1,704,704,3],\"storage_bytes\":5947392,\"storage_offset\":0,\"storage_ptr\":229759090688,\"stride\":[495616,704,1,495616],\"tensor_bytes\":5947392},\"output_images_final\":{\"device\":\"cuda:0\",\"dtype\":\"torch.float32\",\"shape\":[1,704,704,3],\"storage_bytes\":5947392,\"storage_offset\":0,\"storage_ptr\":229759090688,\"stride\":[495616,704,1,495616],\"tensor_bytes\":5947392}},\"stream_decode_mode\":\"temporal_write_part\",\"stream_encode\":{\"audio_sample_rate\":44100,\"codec\":\"h264_nvenc\",\"crf\":23,\"enabled\":true,\"encode_backend\":\"nvenc\",\"frames_queued\":124,\"fused_output_pack\":true,\"mode\":\"temporal_write_part\",\"path\":\"/tmp/fasth3-stream-s3_cvm2m.mp4\",\"preset\":\"veryfast\"},\"stream_encode_requested\":\"nvenc\",\"timings_ms\":{\"audio_decode\":83.36122500000442,\"encode_compress\":2625.6247310000163,\"encode_d2h\":0.9782289999975546,\"encode_mux_probe\":0.0,\"encode_yuv\":0.0,\"first_encoded_packet_since_decode_start\":591.4854739999953,\"mp4_encode\":106.57005499999173,\"stream_decode_adapter\":2417.074100000008,\"video_decode\":2416.0190999999995},\"vram_snapshots\":{\"encode_begin\":{\"allocated_bytes\":71071232,\"free_bytes\":60399878144,\"peak_allocated_bytes\":2479454720,\"reserved_bytes\":113246208,\"total_bytes\":102038896640},\"encode_end\":{\"allocated_bytes\":71071232,\"free_bytes\":60399878144,\"peak_allocated_bytes\":2479454720,\"reserved_bytes\":113246208,\"total_bytes\":102038896640}},\"weights_digest\":null,\"width\":704,\"workload_digest\":\"6cb2fd9f20cbf35964c7e627b6dad64315e3aa5952c645309abad4c9689b0199\",\"workload_hash\":\"6cb2fd9f20cbf35964c7e627b6dad64315e3aa5952c645309abad4c9689b0199\"}"
+        ]
+      },
+      "streaming_output_evidence": {
+        "compact_output": {
+          "diagnostic_capture": false,
+          "frames": 124,
+          "output_pack": {
+            "backend": "triton",
+            "calls": 8,
+            "eliminated_nhwc_float_bytes": 737476608,
+            "input_shape": [
+              1,
+              3,
+              5,
+              704,
+              704
+            ],
+            "last_eliminated_nhwc_float_bytes": 29736960,
+            "output_shape": [
+              5,
+              704,
+              704,
+              3
+            ],
+            "requested": "triton"
+          },
+          "path": "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_5_257954614085186_00001_ffc74243.mp4",
+          "probe": null,
+          "resources": {
+            "encode_queue_slots": 8,
+            "pinned_capacity_bytes": 252764160,
+            "pinned_live_bytes": 0,
+            "pinned_peak_bytes": 32710656,
+            "queue_live_slots": 0
+          },
+          "settings": {
+            "codec": "h264_nvenc",
+            "crf": 23,
+            "fused_output_pack": true,
+            "parallel_prepare": true,
+            "preset": "veryfast",
+            "probe": false,
+            "transfer_batch": null
+          },
+          "streamed": true,
+          "timings_ms": {
+            "first_encoded_packet_since_decode_start": 591.4854739999953,
+            "mp4_encode": 2625.6247310000163,
+            "prepare": 0.0,
+            "probe": 0.0,
+            "transfer": 0.9782289999975546
+          }
+        },
+        "failure_markers": [],
+        "ready_markers": [
+          "\u001b[32m[INFO]\u001b[0m PIKA_STREAM_DECODE_READY nonce=1d99c76f5f5c4dd0bcdb8b2ed219c84e mode=temporal_write_part frames=124 returned_frames=1 triton=true pinned_copy=true"
+        ],
+        "report": {
+          "audio_enabled": true,
+          "benchmark_output_backend": "nvenc",
+          "cleanup_status": "complete",
+          "compact_output": {
+            "diagnostic_capture": false,
+            "frames": 124,
+            "output_pack": {
+              "backend": "triton",
+              "calls": 8,
+              "eliminated_nhwc_float_bytes": 737476608,
+              "input_shape": [
+                1,
+                3,
+                5,
+                704,
+                704
+              ],
+              "last_eliminated_nhwc_float_bytes": 29736960,
+              "output_shape": [
+                5,
+                704,
+                704,
+                3
+              ],
+              "requested": "triton"
+            },
+            "path": "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_5_257954614085186_00001_ffc74243.mp4",
+            "probe": null,
+            "resources": {
+              "encode_queue_slots": 8,
+              "pinned_capacity_bytes": 252764160,
+              "pinned_live_bytes": 0,
+              "pinned_peak_bytes": 32710656,
+              "queue_live_slots": 0
+            },
+            "settings": {
+              "codec": "h264_nvenc",
+              "crf": 23,
+              "fused_output_pack": true,
+              "parallel_prepare": true,
+              "preset": "veryfast",
+              "probe": false,
+              "transfer_batch": null
+            },
+            "streamed": true,
+            "timings_ms": {
+              "first_encoded_packet_since_decode_start": 591.4854739999953,
+              "mp4_encode": 2625.6247310000163,
+              "prepare": 0.0,
+              "probe": 0.0,
+              "transfer": 0.9782289999975546
+            }
+          },
+          "decoded_image_retention": {
+            "decoded_frames": 124,
+            "float_host_bytes_avoided": 731529216,
+            "mode": "final_frame",
+            "returned_frames": 1
+          },
+          "fps": 24.0,
+          "frames": 124,
+          "fused_output_pack_requested": true,
+          "height": 704,
+          "internal_height": 704,
+          "internal_width": 704,
+          "media_publication_scope": "worker-local finalized MP4 path",
+          "output_backend": "nvenc",
+          "output_host_copy": "pinned",
+          "output_paths": [
+            "/tmp/comfy/output/benchmark/pika_flex_speedkit_stream/warmup_5_257954614085186_00001_ffc74243.mp4"
+          ],
+          "output_preflight": {
+            "file_backed_video_wrapper": "comfy_api.latest.InputImpl.VideoFromFile",
+            "h264_nvenc": {
+              "available": true,
+              "codec": "h264_nvenc"
+            },
+            "triton_rgb24_packing": {
+              "available": true
+            }
+          },
+          "peak_vram_bytes": 2479454720,
+          "run_knobs": {
+            "audio_execution": "serial_comfyui_node",
+            "audio_overlap": false,
+            "comfystreamer_temporal_nvenc": true,
+            "encode_backend": "nvenc",
+            "fps": 24.0,
+            "fused_output_pack": true,
+            "output_backend": "nvenc",
+            "output_host_copy": "pinned",
+            "overlap_output": true,
+            "retain_final_frame_only": true,
+            "stream_finalized_tiles": true
+          },
+          "run_nonce": "1d99c76f5f5c4dd0bcdb8b2ed219c84e",
+          "save_video_wrap": "file",
+          "schema_version": 1,
+          "seed": 257954614085186,
+          "status": "SUCCEEDED",
+          "storage_boundaries": {
+            "output_audio_entry": {
+              "device": "cpu",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                2,
+                165600
+              ],
+              "storage_bytes": 1324800,
+              "storage_offset": 0,
+              "storage_ptr": 47118235384512,
+              "stride": [
+                331200,
+                165600,
+                1
+              ],
+              "tensor_bytes": 1324800
+            },
+            "output_images_entry": {
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                704,
+                704,
+                3
+              ],
+              "storage_bytes": 5947392,
+              "storage_offset": 0,
+              "storage_ptr": 229759090688,
+              "stride": [
+                495616,
+                704,
+                1,
+                495616
+              ],
+              "tensor_bytes": 5947392
+            },
+            "output_images_final": {
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                1,
+                704,
+                704,
+                3
+              ],
+              "storage_bytes": 5947392,
+              "storage_offset": 0,
+              "storage_ptr": 229759090688,
+              "stride": [
+                495616,
+                704,
+                1,
+                495616
+              ],
+              "tensor_bytes": 5947392
+            }
+          },
+          "stream_decode_mode": "temporal_write_part",
+          "stream_encode": {
+            "audio_sample_rate": 44100,
+            "codec": "h264_nvenc",
+            "crf": 23,
+            "enabled": true,
+            "encode_backend": "nvenc",
+            "frames_queued": 124,
+            "fused_output_pack": true,
+            "mode": "temporal_write_part",
+            "path": "/tmp/fasth3-stream-s3_cvm2m.mp4",
+            "preset": "veryfast"
+          },
+          "stream_encode_requested": "nvenc",
+          "timings_ms": {
+            "audio_decode": 83.36122500000442,
+            "encode_compress": 2625.6247310000163,
+            "encode_d2h": 0.9782289999975546,
+            "encode_mux_probe": 0.0,
+            "encode_yuv": 0.0,
+            "first_encoded_packet_since_decode_start": 591.4854739999953,
+            "mp4_encode": 106.57005499999173,
+            "stream_decode_adapter": 2417.074100000008,
+            "video_decode": 2416.0190999999995
+          },
+          "vram_snapshots": {
+            "encode_begin": {
+              "allocated_bytes": 71071232,
+              "free_bytes": 60399878144,
+              "peak_allocated_bytes": 2479454720,
+              "reserved_bytes": 113246208,
+              "total_bytes": 102038896640
+            },
+            "encode_end": {
+              "allocated_bytes": 71071232,
+              "free_bytes": 60399878144,
+              "peak_allocated_bytes": 2479454720,
+              "reserved_bytes": 113246208,
+              "total_bytes": 102038896640
+            }
+          },
+          "weights_digest": null,
+          "width": 704,
+          "workload_digest": "6cb2fd9f20cbf35964c7e627b6dad64315e3aa5952c645309abad4c9689b0199",
+          "workload_hash": "6cb2fd9f20cbf35964c7e627b6dad64315e3aa5952c645309abad4c9689b0199"
+        },
+        "timings_ms": {
+          "audio_decode": 83.36122500000442,
+          "encode_compress": 2625.6247310000163,
+          "encode_d2h": 0.9782289999975546,
+          "encode_mux_probe": 0.0,
+          "encode_yuv": 0.0,
+          "first_encoded_packet_since_decode_start": 591.4854739999953,
+          "mp4_encode": 106.57005499999173,
+          "stream_decode_adapter": 2417.074100000008,
+          "video_decode": 2416.0190999999995
+        }
+      },
+      "wall_seconds": 15.392773881999986
+    }
+  ]
+}

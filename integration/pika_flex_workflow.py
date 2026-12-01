@@ -46,6 +46,10 @@ SPEEDKIT_NODE = "H3SpeedKitOptimize"
 TRT_VAE_NODE = "MiniMaxH3TRTVAELoader"
 FLASH_NODE = "PikaFlexFlashAttention"
 CUDA_GRAPH_VAE_NODE = "PikaFlexVAEStaticGraph"
+PIKA_STREAM_REPORT_NODE = "PikaFlexStreamReport"
+PIKA_STREAM_VIDEO_NODE = "PikaFlexStreamingVideoDecode"
+PIKA_STREAM_AUDIO_NODE = "ComfyStreamerH3BenchmarkVAEDecodeAudio"
+PIKA_STREAM_OUTPUT_NODE = "ComfyStreamerH3BenchmarkOutput"
 
 
 class WorkflowContractError(ValueError):
@@ -633,6 +637,132 @@ def apply_speedkit_native_int8_vae(
     LOGGER.info(
         "configured SpeedKit %s DiT with ComfyUI native INT8 ConvRot video VAE",
         attention_backend,
+    )
+    return result
+
+
+def validate_comfystreamer_output_graph(graph: Mapping[str, Any]) -> None:
+    """Validate the strict output-only ComfyStreamerH3 graph boundary."""
+
+    _node(graph, "105:10", PIKA_STREAM_VIDEO_NODE)
+    _node(graph, "105:23", PIKA_STREAM_AUDIO_NODE)
+    _node(graph, "105:91", PIKA_STREAM_OUTPUT_NODE)
+    if "92" in graph:
+        raise WorkflowContractError("ComfyStreamer output graph must remove the SaveVideo node")
+
+    report_nodes = [
+        node_id for node_id, node in graph.items()
+        if isinstance(node, Mapping) and node.get("class_type") == PIKA_STREAM_REPORT_NODE
+    ]
+    if len(report_nodes) != 1:
+        raise WorkflowContractError(
+            "ComfyStreamer output graph must contain exactly one PikaFlexStreamReport node"
+        )
+    report_id = report_nodes[0]
+    video = _node(graph, "105:10", PIKA_STREAM_VIDEO_NODE)
+    audio = _node(graph, "105:23", PIKA_STREAM_AUDIO_NODE)
+    output = _node(graph, "105:91", PIKA_STREAM_OUTPUT_NODE)
+    if video["inputs"].get("report") != [report_id, 0]:
+        raise WorkflowContractError("streaming video decode must consume the stream report")
+    if video["inputs"].get("samples") != ["105:14", 0]:
+        raise WorkflowContractError("streaming video decode must preserve the production sampler output")
+    if video["inputs"].get("audio_vae") != ["105:24", 0]:
+        raise WorkflowContractError("streaming video decode must use the production audio VAE")
+    if audio["inputs"].get("samples") != ["105:14", 0] or audio["inputs"].get("vae") != ["105:24", 0]:
+        raise WorkflowContractError("streaming audio decode changed the production audio inputs")
+    if audio["inputs"].get("report") != ["105:10", 1]:
+        raise WorkflowContractError("streaming audio decode must consume the video stream report")
+    if output["inputs"].get("images") != ["105:10", 0]:
+        raise WorkflowContractError("streaming output must consume streamed video images")
+    if output["inputs"].get("audio") != ["105:23", 0]:
+        raise WorkflowContractError("streaming output must consume the decoded audio")
+    if output["inputs"].get("report") != ["105:23", 1]:
+        raise WorkflowContractError("streaming output must consume the final audio report")
+    if output["inputs"].get("output_backend") != "nvenc":
+        raise WorkflowContractError("streaming output must request the NVENC backend")
+
+
+def _validate_streaming_output_source(graph: Mapping[str, Any]) -> None:
+    """Validate the unchanged output boundary after a model/VAE transform."""
+
+    expected_nodes = {
+        "105:10": "VAEDecode",
+        "105:23": "VAEDecodeAudio",
+        "105:91": "CreateVideo",
+        "92": "SaveVideo",
+        "105:104": "MiniMaxH3ImageToVideo",
+        "105:24": "VAELoader",
+    }
+    for node_id, class_type in expected_nodes.items():
+        _node(graph, node_id, class_type)
+    _require_input(graph, "105:91", "CreateVideo", "fps", 24)
+    _require_input(graph, "92", "SaveVideo", "video", ["105:91", 0])
+    _require_input(graph, "105:23", "VAEDecodeAudio", "vae", ["105:24", 0])
+    video_vae = graph["105:10"]["inputs"].get("vae")
+    if graph["105:104"]["inputs"].get("vae") != video_vae:
+        raise WorkflowContractError(
+            "streaming output migration requires I2V encoding and video decode to share the video VAE"
+        )
+
+
+def apply_comfystreamer_output_stream(
+    graph: Mapping[str, Any],
+) -> dict[str, dict[str, Any]]:
+    """Replace only the Pika output boundary with strict temporal NVENC streaming.
+
+    The sampler, six-step schedule, LoRA, attention owner, I2V conditioning,
+    and VAE references are retained. The output node owns the registered
+    ComfyStreamerH3 encoder session and publishes the finalized MP4.
+    """
+
+    _validate_streaming_output_source(graph)
+    result = copy.deepcopy(graph)
+    video_vae_ref = result["105:10"]["inputs"]["vae"]
+    filename_prefix = result["92"]["inputs"].get("filename_prefix")
+    if not isinstance(filename_prefix, str) or not filename_prefix:
+        raise WorkflowContractError("SaveVideo filename_prefix is required for output migration")
+    fps = result["105:91"]["inputs"].get("fps")
+    if fps != 24:
+        raise WorkflowContractError(f"Pika Flex streaming requires fps=24, got {fps!r}")
+
+    report_id = _allocate_node_id(result)
+    result[report_id] = {
+        "class_type": PIKA_STREAM_REPORT_NODE,
+        "inputs": {"run_nonce": "", "seed": 0},
+    }
+    result["105:10"] = {
+        "class_type": PIKA_STREAM_VIDEO_NODE,
+        "inputs": {
+            "samples": ["105:14", 0],
+            "vae": video_vae_ref,
+            "report": [report_id, 0],
+            "audio_vae": ["105:24", 0],
+        },
+    }
+    result["105:23"] = {
+        "class_type": PIKA_STREAM_AUDIO_NODE,
+        "inputs": {
+            "samples": ["105:14", 0],
+            "vae": ["105:24", 0],
+            "report": ["105:10", 1],
+        },
+    }
+    result["105:91"] = {
+        "class_type": PIKA_STREAM_OUTPUT_NODE,
+        "inputs": {
+            "images": ["105:10", 0],
+            "audio": ["105:23", 0],
+            "report": ["105:23", 1],
+            "filename_prefix": filename_prefix,
+            "fps": 24.0,
+            "output_backend": "nvenc",
+        },
+    }
+    del result["92"]
+    validate_comfystreamer_output_graph(result)
+    LOGGER.info(
+        "configured ComfyStreamerH3 temporal decode/Triton RGB24/NVENC output node=%s",
+        report_id,
     )
     return result
 

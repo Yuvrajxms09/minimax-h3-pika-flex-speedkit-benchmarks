@@ -7,7 +7,9 @@ from .pika_flex_workflow import (
     graph_sha256,
     load_manifest,
     load_workflow,
+    apply_comfystreamer_output_stream,
     validate_production_graph,
+    validate_comfystreamer_output_graph,
     validate_variant_combination,
     validate_variant,
 )
@@ -150,6 +152,26 @@ class PikaFlexWorkflowTest(unittest.TestCase):
         self.assertEqual(speedkit["inputs"]["attention_backend"], "sage")
         self.assertEqual(graph["105:10"]["inputs"]["vae"], ["160", 0])
         self.assertEqual(graph["105:104"]["inputs"]["vae"], ["160", 0])
+
+    def test_comfystreamer_output_preserves_native_vae_and_replaces_only_output_boundary(self):
+        from .pika_flex_workflow import apply_speedkit_native_int8_vae
+
+        graph = apply_speedkit_native_int8_vae(
+            self.graph, attention_backend="dense_int8",
+        )
+        graph = apply_comfystreamer_output_stream(graph)
+        validate_comfystreamer_output_graph(graph)
+        self.assertNotIn("92", graph)
+        self.assertEqual(graph["105:10"]["class_type"], "PikaFlexStreamingVideoDecode")
+        self.assertEqual(graph["105:10"]["inputs"]["vae"], ["160", 0])
+        self.assertEqual(graph["105:23"]["class_type"], "ComfyStreamerH3BenchmarkVAEDecodeAudio")
+        self.assertEqual(graph["105:91"]["class_type"], "ComfyStreamerH3BenchmarkOutput")
+        self.assertEqual(graph["105:91"]["inputs"]["output_backend"], "nvenc")
+        report_id = next(
+            node_id for node_id, node in graph.items()
+            if node.get("class_type") == "PikaFlexStreamReport"
+        )
+        self.assertEqual(graph["105:10"]["inputs"]["report"], [report_id, 0])
 
     def test_speedkit_can_disable_embedding_release_for_experimental_h3_revision(self):
         from .pika_flex_workflow import apply_speedkit_sm120

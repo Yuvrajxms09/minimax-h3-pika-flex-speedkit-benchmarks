@@ -15,6 +15,15 @@ SpeedKit dense INT8 DiT path
 
 The native INT8 ConvRot VAE is applied after the SpeedKit graph transform. It is used for both the first-frame I2V encode and final video decode. The audio VAE, LoRA, sampler, sigmas, frame count and output path remain unchanged.
 
+The selected stack's ComfyStreamerH3 output-boundary qualification measured
+**15.493 s median** at 704×704 after five warmups and five measured requests,
+versus **15.709 s** with the native `SaveVideo` boundary. It uses temporal
+decoder-part streaming, Triton RGB24 packing, pinned staging and H.264 NVENC.
+The output report proved 124 frames, file-backed publication and no fallback.
+The optional upstream audio side-thread is disabled explicitly on ComfyUI 0.39
+because it races the global model cache; audio remains on the serial ComfyUI
+node.
+
 This is the best measured candidate, not yet the unconditional production default. The measured arm uses SpeedKit dense INT8 attention, while the production attention contract remains SageAttention. Native INT8 video VAE still needs broader visual, temporal and audio qualification before replacing the FP16 VAE in production.
 
 The second-best measured complete stack is **SpeedKit fused kernels +
@@ -63,6 +72,7 @@ All rows below are complete request wall times after five warmups, with five mea
 | SpeedKit fused path + SageAttention, native FP16 VAE | 18.151 s | 1.38% faster than Sage baseline |
 | Same-image control: SpeedKit dense INT8 + native FP16 VAE | 17.311 s | Direct control for the VAE A/B |
 | **Selected: SpeedKit dense INT8 + native INT8 ConvRot VAE** | **15.709 s** | **9.25% faster than the same-image FP16 control** |
+| **Selected stack + ComfyStreamerH3 output** | **15.493 s** | **1.38% faster than the 15.709 s native-output reference** |
 | **SpeedKit fused path + SageAttention + native INT8 ConvRot VAE** | **16.590 s** | **9.87% lower than Sage baseline; 10.95% faster by ratio** |
 | SpeedKit dense INT8 + PyOpt INT8 decoder | 16.085 s | 7.09% faster than the same-image FP16 control; not selected |
 

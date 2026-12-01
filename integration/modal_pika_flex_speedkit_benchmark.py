@@ -75,8 +75,8 @@ if not COMFYUI_CONFIG["qualification"]:
         "the v0.34 profile is retained only for historical source comparison "
         "and cannot run a benchmark"
     )
-APP_NAME = f"h3-pika-flex-speedkit-{COMFYUI_PROFILE}-vae-ab-20261201"
 COMFY = "/opt/ComfyUI"
+APP_NAME = f"h3-pika-flex-speedkit-{COMFYUI_PROFILE}-output-ab-20261201"
 WEIGHTS_ROOT = "/weights"
 WEIGHTS_VOLUME_NAME = "h3-weights"
 GPU = "RTX-PRO-6000"
@@ -89,10 +89,43 @@ SPEEDKIT_EMBEDDED_SOURCE_SHA256 = "353ea548d201ac4ad797e230e328bb1cb014389417943
 PYOPT_SOURCE_COMMIT = "5face9697f0170c4e67a39f3728cc8da3f6607e7"
 PYOPT_MODEL_REVISION = "12253298adb81e36757eabebb81d2ba1c0cc70cc"
 SAGEATTENTION_REF = "v2.2.0"
-SPEEDKIT_ROOT = Path(__file__).resolve().parent.parent / "speedkit"
-PYOPT_PATCH = Path(__file__).with_name("patches") / "pyopt_kitchen_0236.patch"
-VAE_GUARD_SOURCE = Path(__file__).with_name("nodes") / "h3_vae_guard"
-WORKFLOW_DEFAULT = Path(__file__).with_name("workflows") / "i2v_v1_pika_flex.json"
+_MODULE_PATH = Path(__file__).resolve()
+_WORKSPACE_ROOT = (
+    _MODULE_PATH.parents[2]
+    if len(_MODULE_PATH.parents) > 2 and (_MODULE_PATH.parents[2] / "optimization_repos").is_dir()
+    else None
+)
+SPEEDKIT_ROOT = (
+    _MODULE_PATH.parent.parent / "speedkit"
+    if (_MODULE_PATH.parent.parent / "speedkit").is_dir()
+    else Path(f"{COMFY}/custom_nodes/ComfyUI-H3-SpeedKit")
+)
+COMFYSTREAMER_ROOT = (
+    _WORKSPACE_ROOT / "optimization_repos" / "comfystreamerh3"
+    if _WORKSPACE_ROOT is not None
+    else Path(f"{COMFY}/custom_nodes/comfystreamerh3")
+)
+COMFYSTREAMER_SOURCE_COMMIT = "7e201e56252c9b3ed3ac1cbbc6181e5dd3386351"
+PYOPT_PATCH = (
+    _MODULE_PATH.with_name("patches") / "pyopt_kitchen_0236.patch"
+    if (_MODULE_PATH.with_name("patches") / "pyopt_kitchen_0236.patch").is_file()
+    else Path("/tmp/pyopt_kitchen_0236.patch")
+)
+VAE_GUARD_SOURCE = (
+    _MODULE_PATH.with_name("nodes") / "h3_vae_guard"
+    if (_MODULE_PATH.with_name("nodes") / "h3_vae_guard").is_dir()
+    else Path(f"{COMFY}/custom_nodes/h3_vae_guard")
+)
+PIKA_STREAM_SOURCE = (
+    _MODULE_PATH.with_name("nodes") / "pika_flex_streaming"
+    if (_MODULE_PATH.with_name("nodes") / "pika_flex_streaming").is_dir()
+    else Path(f"{COMFY}/custom_nodes/pika_flex_streaming")
+)
+WORKFLOW_DEFAULT = (
+    _MODULE_PATH.with_name("workflows") / "i2v_v1_pika_flex.json"
+    if (_MODULE_PATH.with_name("workflows") / "i2v_v1_pika_flex.json").is_file()
+    else Path("/tmp/i2v_v1_pika_flex.json")
+)
 FIRST_FRAME_DEFAULT = Path("/Users/yuvraj/Downloads/rdj_far.webp")
 RESULTS_DEFAULT = (
     Path(__file__).with_name("results")
@@ -155,7 +188,7 @@ image = (
         "torchvision==0.27.0",
         index_url="https://download.pytorch.org/whl/cu130",
     )
-    .pip_install("setuptools", "wheel", "packaging", "ninja", "requests")
+    .pip_install("setuptools", "wheel", "packaging", "ninja", "requests", "av>=14,<16")
     .run_commands(
         f"git clone --branch {COMFYUI_REF} --depth 1 https://github.com/comfyanonymous/ComfyUI.git {COMFY}",
         f"cd {COMFY} && git fetch --depth 1 origin {COMFYUI_COMMIT} && git checkout --detach {COMFYUI_COMMIT}",
@@ -172,6 +205,7 @@ image = (
         "rm -rf /tmp/sage",
         "python -c \"import sageattention, importlib.metadata; print('SageAttention ABI preflight:', importlib.metadata.version('sageattention'), sageattention.__file__)\"",
         "python -m pip show torch torchvision comfy-kitchen triton",
+        "python -c \"import av; print('PyAV preflight:', av.__version__)\"",
         f"cat > {COMFY}/extra_model_paths.yaml <<'EOF'\n"
         f"h3:\n  base_path: {WEIGHTS_ROOT}\n"
         f"  diffusion_models: diffusion_models\n  text_encoders: text_encoders\n"
@@ -184,10 +218,30 @@ image = (
         ignore=["**/.git/**", "**/__pycache__/**", "h3_speedkit/_native/**"],
     )
     .add_local_dir(VAE_GUARD_SOURCE, f"{COMFY}/custom_nodes/h3_vae_guard", copy=True)
+    .add_local_dir(
+        COMFYSTREAMER_ROOT,
+        f"{COMFY}/custom_nodes/comfystreamerh3",
+        copy=True,
+        ignore=[
+            "**/.git/**",
+            "**/__pycache__/**",
+            "benchmark-results/**",
+            "docs/**",
+            "examples/**",
+            "*.md",
+            "*.mp4",
+        ],
+    )
+    .add_local_dir(
+        PIKA_STREAM_SOURCE,
+        f"{COMFY}/custom_nodes/pika_flex_streaming",
+        copy=True,
+    )
     .run_commands(
         "git clone --branch v4.5.0 --depth 1 https://github.com/NVIDIA/cutlass.git /opt/cutlass",
         f"cd {COMFY}/custom_nodes/ComfyUI-H3-SpeedKit && python tools/build_kernels.py --cutlass /opt/cutlass",
         f"PYTHONPATH={COMFY}/custom_nodes/ComfyUI-H3-SpeedKit python -m h3_speedkit --probe-cuda",
+        f"python -m compileall -q {COMFY}/custom_nodes/comfystreamerh3 {COMFY}/custom_nodes/pika_flex_streaming",
     )
     .add_local_file(str(PYOPT_PATCH), "/tmp/pyopt_kitchen_0236.patch", copy=True)
     .run_commands(
@@ -414,6 +468,18 @@ def _output_metadata(history: dict[str, Any]) -> list[dict[str, Any]]:
     return outputs
 
 
+def _find_single_node_id(workflow: dict[str, Any], class_type: str) -> str:
+    matches = [
+        node_id for node_id, node in workflow.items()
+        if isinstance(node, dict) and node.get("class_type") == class_type
+    ]
+    if len(matches) != 1:
+        raise RuntimeError(
+            f"expected exactly one {class_type} node, found {matches!r}"
+        )
+    return matches[0]
+
+
 def _execution_error_summary(status: dict[str, Any]) -> dict[str, Any]:
     """Extract the actionable ComfyUI error without serializing tensor inputs."""
 
@@ -460,6 +526,91 @@ def _sage_fallback_lines(lines: list[str]) -> list[str]:
         line for line in lines
         if re.search(r"sage.*(fallback|pytorch)|using pytorch.*attention", line, re.IGNORECASE)
     ]
+
+
+def _streaming_evidence(lines: list[str]) -> dict[str, Any]:
+    """Parse and validate the strict ComfyStreamerH3 output proof."""
+
+    marker = "FASTH3_BENCHMARK_REPORT "
+    report_lines = [line for line in lines if marker in line]
+    reports = []
+    parse_errors = []
+    for line in report_lines:
+        try:
+            reports.append(json.loads(line.split(marker, 1)[1].strip()))
+        except json.JSONDecodeError as error:
+            parse_errors.append(f"{type(error).__name__}: {error}: {line}")
+
+    ready_lines = [line for line in lines if "PIKA_STREAM_DECODE_READY" in line]
+    failed_lines = [
+        line for line in lines
+        if "PIKA_STREAM_DECODE_FAILED" in line
+        or re.search(r"fused_output_pack.*(?:unavailable|fallback)|stream.*fallback|save_fallback",
+                     line, re.IGNORECASE)
+    ]
+    if parse_errors:
+        raise RuntimeError("ComfyStreamerH3 report parsing failed: " + "\n".join(parse_errors[-5:]))
+    if len(reports) != 1:
+        raise RuntimeError(
+            "ComfyStreamerH3 requires exactly one successful output report per prompt; "
+            f"found {len(reports)}"
+        )
+    report = reports[0]
+    compact = report.get("compact_output")
+    settings = compact.get("settings") if isinstance(compact, dict) else None
+    output_pack = compact.get("output_pack") if isinstance(compact, dict) else None
+    stream_encode = report.get("stream_encode")
+    mode = report.get("stream_decode_mode")
+    if report.get("status") != "SUCCEEDED":
+        raise RuntimeError(f"ComfyStreamerH3 report did not succeed: {report.get('status')!r}")
+    if report.get("output_backend") != "nvenc":
+        raise RuntimeError(f"ComfyStreamerH3 output backend was not NVENC: {report.get('output_backend')!r}")
+    if report.get("output_host_copy") != "pinned":
+        raise RuntimeError(
+            f"ComfyStreamerH3 pinned output copy was not proven: {report.get('output_host_copy')!r}"
+        )
+    if not isinstance(compact, dict) or settings is None or output_pack is None:
+        raise RuntimeError("ComfyStreamerH3 report is missing compact output evidence")
+    if settings.get("codec") != "h264_nvenc" or settings.get("fused_output_pack") is not True:
+        raise RuntimeError(f"ComfyStreamerH3 NVENC/fused-pack settings are not proven: {settings!r}")
+    if output_pack.get("backend") != "triton" or output_pack.get("requested") != "triton":
+        raise RuntimeError(f"ComfyStreamerH3 Triton output packing is not proven: {output_pack!r}")
+    if output_pack.get("calls", 0) < 1:
+        raise RuntimeError(f"ComfyStreamerH3 reported no Triton packing calls: {output_pack!r}")
+    resources = compact.get("resources")
+    if not isinstance(resources, dict) or int(resources.get("pinned_peak_bytes", 0)) <= 0:
+        raise RuntimeError(f"ComfyStreamerH3 pinned GPU-to-CPU staging is not proven: {resources!r}")
+    if mode not in {"temporal_write_part", "temporal_write_part_replay"}:
+        raise RuntimeError(f"ComfyStreamerH3 native temporal decode is not proven: {mode!r}")
+    if not isinstance(stream_encode, dict) or stream_encode.get("encode_backend") != "nvenc":
+        raise RuntimeError(f"ComfyStreamerH3 stream encoder evidence is incomplete: {stream_encode!r}")
+    if stream_encode.get("save_fallback") is not None:
+        raise RuntimeError(f"ComfyStreamerH3 output fell back from the stream session: {stream_encode!r}")
+    retention = report.get("decoded_image_retention")
+    if (
+        not isinstance(retention, dict)
+        or retention.get("mode") != "final_frame"
+        or retention.get("decoded_frames") != compact.get("frames")
+        or retention.get("returned_frames") != 1
+    ):
+        raise RuntimeError(f"ComfyStreamerH3 final-frame retention is not proven: {retention!r}")
+    if report.get("save_video_wrap") != "file":
+        raise RuntimeError(
+            f"ComfyStreamerH3 output did not use the file-backed VIDEO wrapper: "
+            f"{report.get('save_video_wrap')!r}"
+        )
+    if not ready_lines or failed_lines:
+        raise RuntimeError(
+            "ComfyStreamerH3 stream markers are incomplete or contain fallback evidence: "
+            + "\n".join((ready_lines + failed_lines)[-20:])
+        )
+    return {
+        "ready_markers": ready_lines,
+        "failure_markers": failed_lines,
+        "report": report,
+        "timings_ms": report.get("timings_ms", {}),
+        "compact_output": compact,
+    }
 
 
 @app.cls(
@@ -601,6 +752,11 @@ class PikaFlexSpeedKitBenchmark:
             "compute_capability": list(actual_capability),
             "comfyui_actual_commit": actual_comfy_commit,
             "system_stats": stats.json(),
+            "output_preflight": (
+                "PikaFlexStreamReport performs h264_nvenc, Triton, and file-wrapper "
+                "checks inside the ComfyUI server process before denoising"
+                if "ComfyStreamerH3BenchmarkOutput" in required_nodes else None
+            ),
         }
         print("Preflight passed:\n" + json.dumps(report, indent=2, sort_keys=True), flush=True)
         return report
@@ -613,12 +769,23 @@ class PikaFlexSpeedKitBenchmark:
         *,
         attention_backend: str,
         video_vae_backend: str,
+        streaming_output: bool,
     ) -> dict[str, Any]:
         import requests
 
         graph = copy.deepcopy(workflow)
         graph["105:15"]["inputs"]["noise_seed"] = seed
-        graph["92"]["inputs"]["filename_prefix"] = f"benchmark/pika_flex_speedkit/{label}_{seed}"
+        if streaming_output:
+            report_node = _find_single_node_id(graph, "PikaFlexStreamReport")
+            output_node = _find_single_node_id(graph, "ComfyStreamerH3BenchmarkOutput")
+            run_nonce = uuid.uuid4().hex
+            graph[report_node]["inputs"]["run_nonce"] = run_nonce
+            graph[report_node]["inputs"]["seed"] = seed
+            graph[output_node]["inputs"]["filename_prefix"] = (
+                f"benchmark/pika_flex_speedkit_stream/{label}_{seed}"
+            )
+        else:
+            graph["92"]["inputs"]["filename_prefix"] = f"benchmark/pika_flex_speedkit/{label}_{seed}"
         client_id = uuid.uuid4().hex
         log_before = len(self.log_path.read_text(errors="replace"))
         started = time.perf_counter()
@@ -659,6 +826,7 @@ class PikaFlexSpeedKitBenchmark:
         after = _gpu_snapshot()
         log_delta = self.log_path.read_text(errors="replace")[log_before:].splitlines()
         evidence = _speedkit_evidence(log_delta)
+        stream_evidence = _streaming_evidence(log_delta) if streaming_output else None
         sage_lines = _sage_lines(log_delta)
         sage_fallback_lines = _sage_fallback_lines(log_delta)
         sage_dispatch_seen = any("attention_backend=sage" in line for line in evidence["hit_reports"])
@@ -702,14 +870,47 @@ class PikaFlexSpeedKitBenchmark:
             "pyopt_vae_evidence": vae_lines,
             "native_int8_vae_evidence": native_int8_vae_lines,
             "outputs": _output_metadata(history),
+            "streaming_output_evidence": stream_evidence,
         }
         print(
             f"{label}: wall={item['wall_seconds']:.3f}s "
             f"comfy={item['comfy_execution_seconds']}s "
-            f"speedkit=50-block-hit attention={attention_backend}",
+            f"speedkit=50-block-hit attention={attention_backend} "
+            f"output={'comfystreamer_nvenc' if streaming_output else 'native_save_video'}",
             flush=True,
         )
         return item
+
+    @modal.method()
+    def preflight(
+        self,
+        workflow: dict[str, Any],
+        *,
+        width: int,
+        height: int,
+        comfyui_profile: str = QUALIFICATION_COMFYUI_PROFILE,
+        comfyui_ref: str = QUALIFICATION_COMFYUI_REF,
+        comfyui_commit: str = QUALIFICATION_COMFYUI_COMMIT,
+        kitchen_version: str = QUALIFICATION_KITCHEN_VERSION,
+        release_embeddings: bool = False,
+    ) -> str:
+        if width <= 0 or height <= 0 or width % 32 or height % 32:
+            raise ValueError(f"width and height must be positive multiples of 32, got {width}x{height}")
+        workflow = copy.deepcopy(workflow)
+        workflow["151"]["inputs"]["value"] = width
+        workflow["152"]["inputs"]["value"] = height
+        report = self._preflight_graph(
+            workflow,
+            comfyui_profile=comfyui_profile,
+            comfyui_ref=comfyui_ref,
+            comfyui_commit=comfyui_commit,
+            kitchen_version=kitchen_version,
+            release_embeddings=release_embeddings,
+        )
+        report["preflight_only"] = True
+        report["shape"] = [width, height]
+        print("Preflight-only validation passed:\n" + json.dumps(report, indent=2, sort_keys=True), flush=True)
+        return json.dumps(report, sort_keys=True)
 
     @modal.method()
     def benchmark(
@@ -729,6 +930,7 @@ class PikaFlexSpeedKitBenchmark:
         comfyui_commit: str = QUALIFICATION_COMFYUI_COMMIT,
         kitchen_version: str = QUALIFICATION_KITCHEN_VERSION,
         release_embeddings: bool = False,
+        streaming_output: bool = False,
     ) -> str:
         if attention_backend not in ("dense_int8", "sage"):
             raise ValueError(f"Unsupported SpeedKit attention backend: {attention_backend!r}")
@@ -754,6 +956,12 @@ class PikaFlexSpeedKitBenchmark:
             if any(workflow[node]["inputs"].get("vae") != ["160", 0]
                    for node in ("105:10", "105:104")):
                 raise RuntimeError("Native INT8 VAE must feed both I2V encoding and output decoding")
+        if streaming_output:
+            _find_single_node_id(workflow, "PikaFlexStreamReport")
+            _find_single_node_id(workflow, "PikaFlexStreamingVideoDecode")
+            _find_single_node_id(workflow, "ComfyStreamerH3BenchmarkOutput")
+            if "92" in workflow:
+                raise RuntimeError("Streaming output graph still contains the SaveVideo node")
         if warmup_runs < 1:
             raise ValueError("warmup_runs must be positive")
         if measured_runs < 1:
@@ -782,6 +990,7 @@ class PikaFlexSpeedKitBenchmark:
                 base_seed + index,
                 attention_backend=attention_backend,
                 video_vae_backend=video_vae_backend,
+                streaming_output=streaming_output,
             )
             for index in range(warmup_runs)
         ]
@@ -792,6 +1001,7 @@ class PikaFlexSpeedKitBenchmark:
                 base_seed + warmup_runs + index,
                 attention_backend=attention_backend,
                 video_vae_backend=video_vae_backend,
+                streaming_output=streaming_output,
             )
             for index in range(measured_runs)
         ]
@@ -857,7 +1067,16 @@ class PikaFlexSpeedKitBenchmark:
                     "SageAttention" if attention_backend == "sage" else "dense INT8 attention",
                     "FC1/FC2 epilogues",
                 ],
+                "output_optimization": (
+                    "comfystreamer_temporal_decode_triton_rgb24_nvenc"
+                    if streaming_output else "native_save_video"
+                ),
+                "output_backend": "h264_nvenc" if streaming_output else "native_save_video",
+                "comfystreamer_source_commit": (
+                    COMFYSTREAMER_SOURCE_COMMIT if streaming_output else None
+                ),
             },
+            "streaming_output": streaming_output,
             "warmup_runs": warmups,
             "steady_runs": measured,
             "steady_wall_summary_seconds": {
@@ -893,8 +1112,9 @@ class PikaFlexSpeedKitBenchmark:
         )
         if not preview_source.is_file() or preview_source.stat().st_size == 0:
             raise RuntimeError(f"SpeedKit preview artifact is missing or empty: {preview_source}")
+        output_tag = "comfystreamer" if streaming_output else "native_save_video"
         preview_target = Path(
-            f"/weights/benchmark_results/pika_flex_speedkit_{comfyui_profile}_{attention_backend}_{video_vae_backend}_preview.mp4"
+            f"/weights/benchmark_results/pika_flex_speedkit_{comfyui_profile}_{attention_backend}_{video_vae_backend}_{output_tag}_preview.mp4"
         )
         preview_target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(preview_source, preview_target)
@@ -907,7 +1127,7 @@ class PikaFlexSpeedKitBenchmark:
         serialized = json.dumps(result, indent=2, sort_keys=True)
         remote_result = (
             Path("/weights/benchmark_results")
-            / f"pika_flex_modal_speedkit_{comfyui_profile}_{attention_backend}_{video_vae_backend}.json"
+            / f"pika_flex_modal_speedkit_{comfyui_profile}_{attention_backend}_{video_vae_backend}_{output_tag}.json"
         )
         remote_result.parent.mkdir(parents=True, exist_ok=True)
         remote_result.write_text(serialized + "\n", encoding="utf-8")
@@ -942,6 +1162,8 @@ def main(
     height: int = 1024,
     attention_backend: str = "dense_int8",
     video_vae_backend: str = "native_fp16",
+    streaming_output: bool = False,
+    preflight_only: bool = False,
 ) -> None:
     workflow_file = Path(workflow_path).expanduser().resolve()
     first_frame_file = Path(first_frame_path).expanduser().resolve()
@@ -963,6 +1185,7 @@ def main(
         apply_speedkit_sm120_with_sage,
         apply_speedkit_pyopt_int8_decoder,
         apply_speedkit_native_int8_vae,
+        apply_comfystreamer_output_stream,
         load_workflow,
         graph_sha256,
         validate_variant,
@@ -995,10 +1218,22 @@ def main(
         validate_variant(graph, "speedkit_sm120")
     else:
         raise ValueError(f"Unsupported SpeedKit attention backend: {attention_backend!r}")
+    if streaming_output:
+        if video_vae_backend != "native_int8_convrot":
+            raise ValueError(
+                "ComfyStreamerH3 qualification is pinned to SpeedKit dense INT8 "
+                "+ native INT8 VAE"
+            )
+        graph = apply_comfystreamer_output_stream(graph)
     print(f"Starting isolated {APP_NAME}; graph={graph_sha256(graph)}; GPU={GPU}", flush=True)
     print("SpeedKit strict mode is enabled; any unsupported shape, verification mismatch, or fallback aborts the run.", flush=True)
     print(f"SpeedKit attention backend: {attention_backend}", flush=True)
     print(f"Video VAE backend: {video_vae_backend}", flush=True)
+    print(
+        "Output optimization: "
+        f"{'ComfyStreamerH3 temporal NVENC' if streaming_output else 'native SaveVideo'}",
+        flush=True,
+    )
     print(json.dumps(ensure_assets.remote(
         include_pyopt=video_vae_backend == "pyopt_int8_decoder",
         include_native_int8=video_vae_backend == "native_int8_convrot",
@@ -1007,6 +1242,19 @@ def main(
         print(json.dumps(preflight_pyopt_int8.remote(), indent=2, sort_keys=True), flush=True)
     if video_vae_backend == "native_int8_convrot":
         print(json.dumps(preflight_native_int8_vae.remote(), indent=2, sort_keys=True), flush=True)
+    if preflight_only:
+        preflight_json = PikaFlexSpeedKitBenchmark().preflight.remote(
+            workflow=graph,
+            width=width,
+            height=height,
+            comfyui_profile=COMFYUI_PROFILE,
+            comfyui_ref=COMFYUI_REF,
+            comfyui_commit=COMFYUI_COMMIT,
+            kitchen_version=KITCHEN_VERSION,
+            release_embeddings=RELEASE_EMBEDDINGS,
+        )
+        print(preflight_json, flush=True)
+        return
     result_json = PikaFlexSpeedKitBenchmark().benchmark.remote(
         workflow=graph,
         first_frame_name=first_frame_file.name,
@@ -1023,12 +1271,14 @@ def main(
         comfyui_commit=COMFYUI_COMMIT,
         kitchen_version=KITCHEN_VERSION,
         release_embeddings=RELEASE_EMBEDDINGS,
+        streaming_output=streaming_output,
     )
     result = json.loads(result_json)
-    if video_vae_backend != "native_fp16" and result_path == str(RESULTS_DEFAULT):
+    if (video_vae_backend != "native_fp16" or streaming_output) and result_path == str(RESULTS_DEFAULT):
+        output_tag = "comfystreamer" if streaming_output else "native_save_video"
         result_path = str(
             Path(__file__).resolve().parent.parent / "results"
-            / f"pika_flex_modal_speedkit_{COMFYUI_PROFILE}_{attention_backend}_{video_vae_backend}_{width}x{height}.json"
+            / f"pika_flex_modal_speedkit_{COMFYUI_PROFILE}_{attention_backend}_{video_vae_backend}_{output_tag}_{width}x{height}.json"
         )
     output_path = Path(result_path).expanduser().resolve()
     output_path.parent.mkdir(parents=True, exist_ok=True)

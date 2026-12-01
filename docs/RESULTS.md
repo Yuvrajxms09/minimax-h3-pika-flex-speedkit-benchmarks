@@ -123,6 +123,47 @@ Raw ranked results:
 - [`SpeedKit fused + Sage + native INT8 VAE`](../results/pika_flex_modal_speedkit_v039_sage_native_int8_convrot_704x704.json)
 - [`Sage baseline`](../results/pika_flex_modal_sage_cuda13_v039_704_square_5warm.json)
 
+## ComfyStreamerH3 output path on the selected dense/native-INT8 stack
+
+This is an output-boundary A/B on the selected **SpeedKit dense INT8 + native
+INT8 ConvRot VAE** configuration. The sampler, six-step schedule, Pika Flex
+LoRA, dense SpeedKit kernels, native INT8 VAE, input, seed sequence, GPU and
+runtime are unchanged from the `15.709350 s` reference above. The only graph
+change is the ComfyStreamerH3 temporal decode/output boundary at upstream
+commit `7e201e56252c9b3ed3ac1cbbc6181e5dd3386351`: finalized temporal decoder
+parts are packed with Triton RGB24, staged through pinned GPU→CPU buffers and
+encoded through H.264 NVENC while later decode work continues.
+
+| Arm | Warmup wall times (s) | Measured wall times (s) | Median | Difference vs 15.709350 s reference |
+| --- | --- | --- | ---: | ---: |
+| SpeedKit dense INT8 + native INT8 VAE + ComfyStreamerH3 | 63.375, 19.745, 15.298, 15.369, 15.393 | 15.381, 15.493, 15.535, 15.528, 15.426 | **15.493** | **0.217 s / 1.38% lower latency** |
+
+The first warmup includes model initialization and kernel compilation; it is
+not included in the measured median. The five measured runs had a 15.381–15.535
+second range and a 15.473 second mean. This is a modest but real improvement
+over the native `SaveVideo` reference for this workload, not a DiT speedup:
+ComfyStreamerH3 targets temporal VAE output, color packing, host staging and
+video encoding, while the six DiT forwards remain SpeedKit dense INT8.
+
+Every measured run passed the strict output contract:
+
+- `temporal_write_part` native decode mode;
+- Triton RGB24 packing, 8 calls per run;
+- H.264 NVENC codec with no save fallback;
+- pinned staging with a 32,710,656-byte peak;
+- 124 encoded frames at 24 FPS and a file-backed `VideoFromFile` result;
+- only the final decoded frame retained at the ComfyUI output boundary;
+- no SpeedKit fallback markers and no Sage dispatch.
+
+Audio remains on the normal serial ComfyUI audio node. The upstream optional
+side-thread audio overlap was deliberately not enabled because ComfyUI 0.39's
+global model-cache loader is not thread-safe; enabling it caused an
+`IndexError` in `current_loaded_models` during concurrent VAE loading. This is
+an explicit compatibility choice, not a silent fallback. The measured output
+optimization is the temporal decode/Triton/pinned/NVENC path.
+
+Raw file: [`pika_flex_modal_speedkit_v039_dense_int8_native_int8_convrot_comfystreamer_704x704.json`](../results/pika_flex_modal_speedkit_v039_dense_int8_native_int8_convrot_comfystreamer_704x704.json)
+
 ## Isolated Rapid-H3 candidate A/B
 
 These runs use the same `576×1024`, 124-frame Pika Flex graph and the same
