@@ -734,8 +734,8 @@ class PikaFlexSpeedKitBenchmark:
             raise ValueError(f"Unsupported SpeedKit attention backend: {attention_backend!r}")
         if video_vae_backend not in ("native_fp16", "pyopt_int8_decoder", "native_int8_convrot"):
             raise ValueError(f"Unsupported video VAE backend: {video_vae_backend!r}")
-        if video_vae_backend != "native_fp16" and attention_backend != "dense_int8":
-            raise ValueError("INT8 VAE qualification arms require SpeedKit dense INT8 attention")
+        if video_vae_backend == "pyopt_int8_decoder" and attention_backend != "dense_int8":
+            raise ValueError("PyOpt INT8 VAE qualification requires SpeedKit dense INT8 attention")
         vae_node = workflow.get("105:11", {})
         expected_node = "H3VAEPyOptLoader" if video_vae_backend == "pyopt_int8_decoder" else "VAELoader"
         if vae_node.get("class_type") != expected_node:
@@ -975,10 +975,10 @@ def main(
             load_workflow(workflow_file), release_embeddings=RELEASE_EMBEDDINGS,
         )
     elif video_vae_backend == "native_int8_convrot":
-        if attention_backend != "dense_int8":
-            raise ValueError("The native INT8 VAE arm requires SpeedKit dense INT8 attention")
         graph = apply_speedkit_native_int8_vae(
-            load_workflow(workflow_file), release_embeddings=RELEASE_EMBEDDINGS,
+            load_workflow(workflow_file),
+            release_embeddings=RELEASE_EMBEDDINGS,
+            attention_backend=attention_backend,
         )
     elif video_vae_backend != "native_fp16":
         raise ValueError(f"Unsupported video VAE backend: {video_vae_backend!r}")
@@ -1028,7 +1028,7 @@ def main(
     if video_vae_backend != "native_fp16" and result_path == str(RESULTS_DEFAULT):
         result_path = str(
             Path(__file__).resolve().parent.parent / "results"
-            / f"pika_flex_modal_speedkit_{COMFYUI_PROFILE}_dense_int8_{video_vae_backend}_{width}x{height}.json"
+            / f"pika_flex_modal_speedkit_{COMFYUI_PROFILE}_{attention_backend}_{video_vae_backend}_{width}x{height}.json"
         )
     output_path = Path(result_path).expanduser().resolve()
     output_path.parent.mkdir(parents=True, exist_ok=True)

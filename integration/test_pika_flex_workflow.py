@@ -131,6 +131,26 @@ class PikaFlexWorkflowTest(unittest.TestCase):
         self.assertTrue(speedkit["inputs"]["release_embeddings"])
         self.assertEqual(graph["122"]["inputs"]["model"], ["121", 0])
 
+    def test_native_int8_vae_can_be_qualified_with_sage(self):
+        from .pika_flex_workflow import (
+            apply_speedkit_native_int8_vae,
+            validate_speedkit_sage_graph,
+        )
+
+        graph = apply_speedkit_native_int8_vae(
+            self.graph, attention_backend="sage",
+        )
+        validate_speedkit_sage_graph(graph)
+        self.assertEqual(
+            graph["105:11"]["inputs"]["vae_name"],
+            "minimax_h3_video_vae_int8_convrot.safetensors",
+        )
+        self.assertEqual(graph["122"]["inputs"]["model"], ["121", 0])
+        speedkit = graph[str(graph["105:16"]["inputs"]["model"][0])]
+        self.assertEqual(speedkit["inputs"]["attention_backend"], "sage")
+        self.assertEqual(graph["105:10"]["inputs"]["vae"], ["160", 0])
+        self.assertEqual(graph["105:104"]["inputs"]["vae"], ["160", 0])
+
     def test_speedkit_can_disable_embedding_release_for_experimental_h3_revision(self):
         from .pika_flex_workflow import apply_speedkit_sm120
 

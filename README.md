@@ -4,7 +4,7 @@ Private handoff repository for the fixed MiniMax H3 Pika Flex I2V workflow on an
 
 This repository contains the actual SpeedKit integration used for the ComfyUI 0.39 benchmark, the repeatable Modal and MagicHour harnesses, pinned compatibility data, and the raw JSON timing evidence. It does not contain model weights, API keys, compiled CUDA binaries, or production deployment credentials.
 
-The current handoff decision and complete tried/rejected optimization list are in [`docs/OPTIMIZATION_STATUS.md`](docs/OPTIMIZATION_STATUS.md). The selected best measured stack is native INT8 ConvRot video VAE on top of SpeedKit dense INT8.
+The current handoff decision and complete tried/rejected optimization list are in [`docs/OPTIMIZATION_STATUS.md`](docs/OPTIMIZATION_STATUS.md). The first-ranked measured stack is native INT8 ConvRot video VAE on top of SpeedKit dense INT8. The second-ranked stack is the Sage-preserving SpeedKit fused path with the same native INT8 VAE.
 
 The full repository-by-repository optimization triage—including published evidence, realistic Pika E2E expectations, the fixed production constraints, excluded paths, and the remaining work queue—is in [`docs/REPOSITORY_ASSESSMENT.md`](docs/REPOSITORY_ASSESSMENT.md). Read it before treating any cloned repository's benchmark or workflow as applicable to production.
 
@@ -59,11 +59,12 @@ All Modal results below use ComfyUI 0.39.0, CUDA 13, the same GPU, 704×704, 124
 | SpeedKit fused kernels + SageAttention | **18.151 s** |
 | SpeedKit dense INT8 + native FP16 VAE, later same-image control | 17.311 s |
 | SpeedKit dense INT8 + native INT8 ConvRot VAE, same image | **15.709 s** |
+| SpeedKit fused kernels + SageAttention + native INT8 ConvRot VAE | **16.590 s** |
 | MagicHour API rendering interval | **17.849 s** |
 
-Relative to the same ComfyUI 0.39 Sage baseline, dense SpeedKit is 7.47% faster and fused SpeedKit + Sage is 1.38% faster. Dense SpeedKit is 6.58% faster than SpeedKit + Sage on this workload.
+Relative to the same ComfyUI 0.39 Sage baseline at **18.406 s**, the first-ranked dense SpeedKit + native INT8 VAE configuration measures **15.709 s**: **2.696 s / 14.65% lower latency**, or **17.16% faster by ratio**. The second-ranked fused SpeedKit + Sage + native INT8 VAE configuration measures **16.590 s**: **1.816 s / 9.87% lower latency**, or **10.95% faster by ratio**. The earlier FP16-VAE-only fused SpeedKit + Sage arm measured 18.151 s, 1.38% lower latency than baseline.
 
-The VAE comparison used a later isolated Modal image; its **17.311 s** FP16 arm is the valid direct control for the **15.709 s** INT8 arm, a **9.25%** end-to-end reduction. Native INT8 ConvRot is selected for further SpeedKit optimization. Video quality was compared on one seed; production still uses the FP16 VAE and SageAttention until broader quality qualification. The native INT8 change affects only the video VAE; it preserves the fixed Pika Flex LoRA, six-step schedule, and audio VAE.
+The VAE comparison used a later isolated Modal image; its **17.311 s** FP16 arm is the valid direct control for the **15.709 s** dense INT8 + native INT8 arm, a **9.25%** end-to-end reduction. The separate **16.590 s** Sage + native INT8 run establishes the fastest Sage-preserving stack. Native INT8 ConvRot is selected for further SpeedKit optimization, but video and audio quality were only checked on limited evidence; production still uses the FP16 VAE and SageAttention until broader qualification. The native INT8 change affects only the video VAE; it preserves the fixed Pika Flex LoRA, six-step schedule, and audio VAE.
 
 MagicHour's five-run inference intervals were `19.729, 17.831, 17.849, 18.009, 17.427 s`: median **17.849 s**, mean **18.169 s**. MagicHour queue and download time are excluded from that field.
 

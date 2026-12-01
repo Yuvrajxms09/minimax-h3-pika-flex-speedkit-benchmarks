@@ -2,7 +2,17 @@
 
 ## Decision
 
-The fastest measured Pika Flex candidate at 704×704 is SpeedKit dense INT8 plus ComfyUI's native 36-block INT8 ConvRot video VAE: **15.709 s median end to end**, 9.25% below the same-image FP16 VAE control. **Select native INT8 ConvRot for the next SpeedKit optimization and quality qualification.** Keep the FP16 VAE as the current production default until INT8 video and audio outputs pass review on representative inputs. The PyOpt INT8 candidate is slower than native INT8 and differs much more from the FP16 output on this input. SpeedKit dense INT8 attention remains an experimental A/B backend; Sage is still the production attention default.
+The fastest measured Pika Flex candidate at 704×704 is SpeedKit dense INT8 plus ComfyUI's native 36-block INT8 ConvRot video VAE: **15.709 s median end to end**, 2.696 s / 14.65% below the 18.406 s Sage baseline, or 17.16% faster by ratio. **Select native INT8 ConvRot for the next SpeedKit optimization and quality qualification.**
+
+The second-best measured candidate is SpeedKit's fused Sage-preserving path
+plus the same native INT8 ConvRot video VAE: **16.590 s median end to end**,
+1.816 s / 9.87% below the Sage baseline, or 10.95% faster by ratio. This is
+the fastest measured configuration that keeps SageAttention. Keep the FP16
+VAE as the current production default until INT8 video and audio outputs pass
+review on representative inputs. The PyOpt INT8 candidate is slower than
+native INT8 and differs much more from the FP16 output on this input. Dense
+INT8 attention remains an experimental A/B backend; Sage remains the
+production attention default.
 
 No megakernel decoder kernel ran in this A/B. That repository's current decoder adapter targets FastVideo's 26-block lightweight VAE and eight-step FastH3 checkpoint. This run uses the matching 36-block Comfy-Org INT8 VAE through ComfyUI 0.39. A megakernel-inspired fusion for that VAE is separate engineering work and must be qualified against the native INT8 arm.
 
@@ -24,6 +34,31 @@ The `speedkit/` directory is vendored with three local integration edits relativ
 | Native FP16 control | ComfyUI 36-block FP16 VAE | 66.117, 21.324, 17.145, 17.172, 17.172 | 17.324, 17.240, 17.410, 17.311, 17.258 | **17.311 s** | — |
 | PyOpt INT8 decoder | FP16 checkpoint; runtime INT8 rowwise QKV, attention output, FFN up/down; FP16 encoder | 158.834, 20.176, 16.192, 16.542, 16.045 | 16.502, 16.056, 16.085, 16.469, 16.030 | **16.085 s** | **7.09% faster** |
 | Native INT8 ConvRot | Comfy-Org 36-block INT8 ConvRot decoder; native ComfyUI encoder | 61.988, 19.719, 15.534, 15.450, 15.626 | 15.555, 15.491, 15.916, 15.728, 15.709 | **15.709 s** | **9.25% faster** |
+
+The dense table above is the VAE A/B that established the overall fastest
+stack. A separate Sage-preserving qualification used the same fixed Pika
+workload, native INT8 ConvRot VAE, and SpeedKit fused kernels while retaining
+SageAttention:
+
+| Attention/DiT path | Video VAE | Warmups, seconds | Measured wall times, seconds | Median | Compared with 18.406 s Sage baseline |
+| --- | --- | --- | --- | ---: | ---: |
+| SpeedKit fused + SageAttention | Native INT8 ConvRot | 64.253, 20.723, 16.435, 16.379, 16.422 | 16.450, 16.590, 16.593, 16.490, 16.737 | **16.590 s** | **9.87% lower latency; 10.95% faster by ratio** |
+
+The two complete-stack rankings are therefore:
+
+1. **SpeedKit dense INT8 + native INT8 ConvRot VAE — 15.709 s.** Fastest
+   measured overall, but its dense INT8 attention is an experimental change
+   from Sage.
+2. **SpeedKit fused + SageAttention + native INT8 ConvRot VAE — 16.590 s.**
+   Fastest measured Sage-preserving configuration and the relevant runtime
+   reference for the production attention contract.
+
+The dense/native-INT8 result and Sage/native-INT8 result must not be merged
+into a single additive claim. The first changes attention and VAE relative to
+baseline; the second preserves Sage and changes the VAE. The baseline
+comparison is a complete-stack comparison, while the same-image 17.311 s
+control isolates the native VAE improvement only within the dense SpeedKit
+image.
 
 The earlier SpeedKit result was 17.030 s median in a separate image build. Against that recorded result, PyOpt is 5.55% faster and native INT8 ConvRot is 7.76% faster. The same-image control above is the primary comparator because package resolution and image contents can drift between builds.
 
@@ -47,6 +82,7 @@ The preview files are local at `results/previews/native_fp16_control_704x704.mp4
 - `results/pika_flex_modal_speedkit_v039_dense_int8_native_fp16_control_704x704.json`
 - `results/pika_flex_modal_speedkit_v039_dense_int8_pyopt_int8_decoder_704x704.json`
 - `results/pika_flex_modal_speedkit_v039_dense_int8_native_int8_convrot_704x704.json`
+- `results/pika_flex_modal_speedkit_v039_sage_native_int8_convrot_704x704.json`
 
 ## Implementation and provenance
 

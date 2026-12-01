@@ -234,6 +234,41 @@ GB300, GB200, and RTX PRO 6000 are all Blackwell-family systems, so GB300 work i
 
 ## 5. Deployment and packaging references
 
+### ComfyStreamerH3 assessment
+
+The checked-out `comfystreamerh3` repository is a serious SM120/ComfyUI
+runtime reference, but its benchmark path is a different workload: FastH3 V2,
+an eight-step pruned INT8 ConvRot checkpoint, VSA, a Qwen3-VL 4B FP8 text
+encoder plus ClipProj, and ComfyUI 0.36/Kitchen 0.2.34. Those recipe changes
+are intentionally excluded from the fixed Pika Flex qualification.
+
+The useful pieces are:
+
+| Component | What the repository actually does | Relevance to fixed Pika Flex |
+| --- | --- | --- |
+| Fused FP4 MLP | Requantizes the loaded 50-block H3 `fc1`/`fc2` path to native Comfy NVFP4 and fuses SwiGLU preprocessing into the FC2 input. It requires native NVFP4 support and fails closed; it is not a generic BF16/INT8 kernel. | High-performance research reference, but not a drop-in for the current Pika BF16 LoRA/INT8-ConvRot DiT. Applying it would change transformer precision and likely the numeric/quality contract. |
+| Tiled VAE streaming | Streams finalized temporal decoder tiles into a bounded encoder queue, using pinned GPU→CPU staging and optional NVENC overlap. It also caches decoder metadata and reuses selected buffers. | Potentially useful after the native 36-block INT8 VAE path is qualified. It targets decode/output overlap and memory traffic, not the six DiT forwards. |
+| Kitchen VAE adapters | Adds explicit INT8 input norm/activation/residual and FP16 convolution/linear gates around native H3 VAE modules, with per-feature execution/skip reports. | Useful as a design reference for a clean, fail-closed native VAE adapter. It must be tested against the current ComfyUI 0.39/Kitchen 0.2.36 stack; the repository is pinned to 0.2.34 and ComfyUI 0.36. |
+| ClipProj | Replaces the 32B text encoder with Qwen3-VL 4B plus a trained ClipProj MLP. | Not compatible with the fixed Pika graph without changing conditioning weights and semantics. It is a model replacement, not a transparent optimization. |
+| Decoder CUDA graph/cache | Provides fixed-shape decoder-tile replay, metadata caching and bounded temporal tile plans. | Candidate only for the fixed native VAE tile after quality and correctness qualification. It cannot capture the full dynamic Pika DiT graph. |
+
+The repository's own benchmark is not an E2E comparison for this project: it
+reports 17.3–17.5 seconds for 15.08-second, 448×256 FastH3 output on an RTX
+5090, with four-step VSA and a different checkpoint. The numbers must not be
+compared with the 15–18-second five-second Pika runs.
+
+The best porting order from this repository is therefore:
+
+1. Reuse its bounded tiled decode/NVENC overlap ideas only after the native
+   Pika INT8 VAE is qualified.
+2. Compare its Kitchen VAE feature gates against the current 36-block VAE,
+   one feature at a time, with explicit executed/skipped counters.
+3. Do not port the FP4 MLP or ClipProj into production unless the model,
+   conditioning and precision contract are deliberately changed and
+   requalified.
+4. Keep VSA, four/eight-step FastH3 schedules and the pruned FastH3 checkpoint
+   outside the Pika benchmark.
+
 | Repository | Useful part | What must be ignored for this project |
 | --- | --- | --- |
 | `comfyui-h3-colab` | CUDA 13/Blackwell dependency staging, persistent environment snapshots, model-volume layout, and warm-start deployment ideas. | Its one-click workflow and 8-step/Turbo defaults. |

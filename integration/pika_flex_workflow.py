@@ -453,6 +453,29 @@ def apply_speedkit_sm120_with_sage(
     return result
 
 
+def validate_speedkit_sage_graph(graph: Mapping[str, Any]) -> None:
+    """Validate the Sage-preserving SpeedKit graph boundary."""
+
+    guider = _node(graph, "105:16", "BasicGuider")
+    model_ref = guider["inputs"].get("model")
+    if not isinstance(model_ref, list) or len(model_ref) != 2:
+        raise WorkflowContractError("Sage SpeedKit graph has no final model patch")
+    speedkit = _node(graph, str(model_ref[0]), SPEEDKIT_NODE)
+    if (
+        speedkit["inputs"].get("model") != ["122", 0]
+        or speedkit["inputs"].get("enabled") is not True
+        or speedkit["inputs"].get("strict") is not True
+        or speedkit["inputs"].get("attention_backend") != "sage"
+    ):
+        raise WorkflowContractError(
+            "Sage SpeedKit graph must use a strict Sage attention backend"
+        )
+    if graph["122"]["inputs"].get("model") != ["121", 0]:
+        raise WorkflowContractError(
+            "Sage SpeedKit graph must preserve the Sage patch after the fixed LoRA"
+        )
+
+
 def apply_tensorrt_video_vae(
     graph: Mapping[str, Any],
     *,
@@ -575,10 +598,27 @@ def apply_speedkit_native_int8_vae(
     graph: Mapping[str, Any],
     *,
     release_embeddings: bool = False,
+    attention_backend: str = "dense_int8",
 ) -> dict[str, dict[str, Any]]:
-    """Keep SpeedKit and use ComfyUI's matching 36-block INT8 ConvRot VAE."""
-    result = apply_speedkit_sm120(graph, release_embeddings=release_embeddings)
-    validate_variant(result, "speedkit_sm120")
+    """Use the native 36-block INT8 ConvRot VAE with one explicit attention owner.
+
+    The VAE is independent of SpeedKit's DiT attention choice.  Dense INT8 is
+    the historical A/B path; Sage is the production-compatible qualification
+    path.  PyOpt INT8 remains dense-only because its existing graph contract
+    and qualification are separate.
+    """
+    if attention_backend == "dense_int8":
+        result = apply_speedkit_sm120(graph, release_embeddings=release_embeddings)
+        validate_variant(result, "speedkit_sm120")
+    elif attention_backend == "sage":
+        result = apply_speedkit_sm120_with_sage(
+            graph, release_embeddings=release_embeddings,
+        )
+        validate_speedkit_sage_graph(result)
+    else:
+        raise WorkflowContractError(
+            "native INT8 VAE qualification supports only dense_int8 or sage attention"
+        )
     result["105:11"]["inputs"]["vae_name"] = (
         "minimax_h3_video_vae_int8_convrot.safetensors"
     )
@@ -590,7 +630,10 @@ def apply_speedkit_native_int8_vae(
         if result[node_id]["inputs"].get("vae") != ["105:11", 0]:
             raise WorkflowContractError(f"{node_id} does not use the video VAE loader")
         result[node_id]["inputs"]["vae"] = ["160", 0]
-    LOGGER.info("configured SpeedKit dense INT8 DiT with ComfyUI native INT8 ConvRot video VAE")
+    LOGGER.info(
+        "configured SpeedKit %s DiT with ComfyUI native INT8 ConvRot video VAE",
+        attention_backend,
+    )
     return result
 
 
