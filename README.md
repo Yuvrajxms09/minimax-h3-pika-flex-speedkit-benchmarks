@@ -10,14 +10,25 @@ Pika Flex LoRA, sampler, six-step schedule, transformer checkpoint, audio VAE,
 frame count, and output behavior unchanged. They add the following runtime
 changes:
 
-- Remove the SageAttention node and use SpeedKit’s dense INT8 attention path.
-- Add `H3SpeedKitOptimize` with strict Dense INT8 dispatch and SM120 fused DiT
-  kernels.
+- Do not use SageAttention in these runners. The SageAttention node is removed
+  from the graph, and the optimized graph uses `H3SpeedKitOptimize` as its
+  single attention/SpeedKit optimization node.
+- Configure `H3SpeedKitOptimize` with strict `dense_int8` dispatch. Unsupported
+  kernels or an unavailable dense INT8 path fail the run instead of silently
+  falling back to another attention implementation.
+- Use SpeedKit’s SM120 fused DiT kernels for the transformer linears and fused
+  operations.
 - Replace the FP16 video VAE with the native INT8 ConvRot video VAE.
 
 The Pika Flex LoRA remains
 `minimax/pika_h3_flex_fl2va_v1_bf16.safetensors` at strength `1.0`. No new
 LoRA or prompt-processing code is required.
+
+SpeedKit is supplied by this repository’s [`speedkit/`](speedkit/) directory.
+The runner copies it into ComfyUI as the `ComfyUI-H3-SpeedKit` custom node at
+`/opt/ComfyUI/custom_nodes/ComfyUI-H3-SpeedKit`; it does not clone the
+upstream SpeedKit repository at runtime. The image then builds the kernels
+from that custom node using [NVIDIA CUTLASS v4.5.0](https://github.com/NVIDIA/cutlass/tree/v4.5.0).
 
 ## Files to use
 
@@ -30,8 +41,9 @@ Both files are plain inference runners. They do not run benchmark loops.
 
 ## Additional requirements
 
-- SpeedKit’s `speedkit/` package and kernels installed as the
-  `ComfyUI-H3-SpeedKit` custom node.
+- CUDA 13.0, ComfyUI 0.39.0, and Comfy-Kitchen 0.2.36.
+- The required ComfyUI nodes used by the workflow, including KJNodes and
+  VideoHelperSuite.
 - `minimax_h3_video_vae_int8_convrot.safetensors` in the model volume.
 
 ## Measured speedup
