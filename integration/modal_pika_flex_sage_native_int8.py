@@ -27,22 +27,6 @@ from typing import Any
 import modal
 
 
-COMFYUI_PROFILES = {
-    "v034": {
-        "ref": "v0.34.0",
-        "commit": "2504e68d4d9dedb514e172692f13436623f25aed",
-        "kitchen": "0.2.36",
-        "release_embeddings": True,
-        "qualification": False,
-    },
-    "v039": {
-        "ref": "v0.39.0",
-        "commit": "b0b743566f65daafc423b4fea8a2fbda94b3384a",
-        "kitchen": "0.2.36",
-        "release_embeddings": False,
-        "qualification": True,
-    },
-}
 QUALIFICATION_COMFYUI_PROFILE = "v039"
 QUALIFICATION_COMFYUI_REF = "v0.39.0"
 QUALIFICATION_COMFYUI_COMMIT = "b0b743566f65daafc423b4fea8a2fbda94b3384a"
@@ -51,19 +35,7 @@ QUALIFICATION_TORCH_PREFIX = "2.12.0"
 QUALIFICATION_CUDA = "13.0"
 QUALIFICATION_TRITON = "3.7.0"
 QUALIFICATION_COMPUTE_CAPABILITY = (12, 0)
-COMFYUI_PROFILE = os.environ.get("H3_SPEEDKIT_COMFYUI_PROFILE", QUALIFICATION_COMFYUI_PROFILE).strip().lower()
-if COMFYUI_PROFILE not in COMFYUI_PROFILES:
-    raise ValueError(
-        f"H3_SPEEDKIT_COMFYUI_PROFILE must be one of {sorted(COMFYUI_PROFILES)}, "
-        f"got {COMFYUI_PROFILE!r}"
-    )
-COMFYUI_CONFIG = COMFYUI_PROFILES[COMFYUI_PROFILE]
-if not COMFYUI_CONFIG["qualification"]:
-    raise ValueError(
-        "SpeedKit qualification requires ComfyUI v0.39.0 with CUDA 13.0; "
-        "the v0.34 profile is retained only for historical source comparison "
-        "and cannot run a benchmark"
-    )
+COMFYUI_PROFILE = QUALIFICATION_COMFYUI_PROFILE
 COMFY = "/opt/ComfyUI"
 CONFIG_ATTENTION_BACKEND = "sage"
 CONFIG_VIDEO_VAE_BACKEND = "native_int8_convrot"
@@ -73,10 +45,10 @@ APP_NAME = f"h3-pika-flex-sage-native-int8-{COMFYUI_PROFILE}-704"
 WEIGHTS_ROOT = "/weights"
 WEIGHTS_VOLUME_NAME = "h3-weights"
 GPU = "RTX-PRO-6000"
-COMFYUI_REF = COMFYUI_CONFIG["ref"]
-COMFYUI_COMMIT = COMFYUI_CONFIG["commit"]
-KITCHEN_VERSION = COMFYUI_CONFIG["kitchen"]
-RELEASE_EMBEDDINGS = COMFYUI_CONFIG["release_embeddings"]
+COMFYUI_REF = QUALIFICATION_COMFYUI_REF
+COMFYUI_COMMIT = QUALIFICATION_COMFYUI_COMMIT
+KITCHEN_VERSION = QUALIFICATION_KITCHEN_VERSION
+RELEASE_EMBEDDINGS = False
 SPEEDKIT_SOURCE_COMMIT = "c96d05099ef67fd4594655c51180cc929f82bccc"
 SPEEDKIT_EMBEDDED_SOURCE_SHA256 = "353ea548d201ac4ad797e230e328bb1cb0143894179438f2aba5c4418f4fcb54"
 PYOPT_SOURCE_COMMIT = "5face9697f0170c4e67a39f3728cc8da3f6607e7"
