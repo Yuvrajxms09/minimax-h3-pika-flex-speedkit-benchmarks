@@ -122,65 +122,25 @@ image = (
 
 )
 
-def _download_missing_assets() -> dict[str, str]:
-    from huggingface_hub import snapshot_download
-
+def _verify_assets() -> tuple[str, ...]:
     root = Path(WEIGHTS_ROOT)
-    root.mkdir(parents=True, exist_ok=True)
-    statuses: dict[str, str] = {}
-    missing_model_files = []
-    for name in MODEL_FILES:
-        path = root / name
-        if path.is_file() and path.stat().st_size > 0:
-            statuses[name] = "present"
-        else:
-            missing_model_files.append(name)
-
-    if missing_model_files:
-        snapshot_download(
-            repo_id=HF_REPO,
-            local_dir=WEIGHTS_ROOT,
-            allow_patterns=missing_model_files,
-            token=os.environ.get("HF_TOKEN") or None,
-            max_workers=8,
-        )
-
-    if NATIVE_INT8_VAE_FILE and not (root / NATIVE_INT8_VAE_FILE).is_file():
-        snapshot_download(
-            repo_id=HF_REPO,
-            revision=NATIVE_INT8_VAE_REVISION,
-            local_dir=WEIGHTS_ROOT,
-            allow_patterns=[NATIVE_INT8_VAE_FILE],
-            token=os.environ.get("HF_TOKEN") or None,
-            max_workers=8,
-        )
-
-    lora_source = root / "loras/pika_h3_flex_fl2va_v1_bf16.safetensors"
-    lora_target = root / "loras/minimax/pika_h3_flex_fl2va_v1_bf16.safetensors"
-    if lora_source.is_file() and not lora_target.is_file():
-        lora_target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(lora_source), str(lora_target))
-
+    missing = []
     for name in REQUIRED_WEIGHT_FILES:
         path = root / name
         if not path.is_file() or path.stat().st_size == 0:
-            raise FileNotFoundError(f"Missing H3 asset: {path}")
-        statuses.setdefault(name, "snapshot_downloaded")
-
-    return statuses
+            missing.append(name)
+    if missing:
+        raise FileNotFoundError(
+            "Missing required files in the h3-weights Volume: " + ", ".join(missing)
+        )
+    return REQUIRED_WEIGHT_FILES
 
 
 @app.function(image=image, volumes={WEIGHTS_ROOT: weights}, timeout=60 * 60)
-def ensure_assets() -> dict[str, str]:
-    statuses = _download_missing_assets()
-    if any(value != "present" for value in statuses.values()):
-        weights.commit()
-    print(
-        f"Assets ready: {len(statuses)} files "
-        f"({', '.join(sorted(set(statuses.values())))})",
-        flush=True,
-    )
-    return statuses
+def verify_assets() -> tuple[str, ...]:
+    files = _verify_assets()
+    print(f"Weights ready: {len(files)} files", flush=True)
+    return files
 
 def _gpu_snapshot() -> dict[str, Any]:
     command = [
@@ -669,7 +629,7 @@ def main(
         f"graph={graph_sha256(graph)}",
         flush=True,
     )
-    ensure_assets.remote()
+    verify_assets.remote()
     result_json = PikaFlexBaselineRunner().benchmark.remote(
         graph,
         first_frame_file.name,
