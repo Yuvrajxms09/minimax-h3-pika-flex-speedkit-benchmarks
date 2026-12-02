@@ -192,6 +192,7 @@ has the retrieval command.
 | [`integration/modal_pika_flex_speedkit_benchmark.py`](../integration/modal_pika_flex_speedkit_benchmark.py) | Pinned isolated Modal image, assets/preflight, full-request benchmark, fallback checks and trace export. |
 | [`integration/modal_pika_flex_sage_candidates_benchmark.py`](../integration/modal_pika_flex_sage_candidates_benchmark.py) | Separate RowChunk/Rapid-H3 candidate runner. |
 | [`integration/pika_flex_colab.py`](../integration/pika_flex_colab.py) | `/content`-only Colab asset installer, SM120 kernel build and dense/Sage native-INT8 graph adapter. |
+| [`integration/colab/`](../integration/colab/) | Colab base/optimized T2V and I2V inference cells plus the paste-ready setup cell for extra dependencies, SM120 kernels, custom nodes and the native INT8 video VAE. |
 | [`integration/test_pika_flex_colab.py`](../integration/test_pika_flex_colab.py) | Local graph-contract tests for both notebook arms. |
 | [`results/`](../results/) | Raw JSONs and selected preview artifacts; preserve on reruns. |
 
@@ -233,12 +234,16 @@ only as a separately labeled experiment.
 - **GB300/GB200 sources:** useful for Blackwell research and profiler
   methods, but Grace/C2C/multi-GPU assumptions cannot directly predict one
   RTX PRO 6000 SM120 ComfyUI request.
-- **Colab wiring:** the graph adapter and two notebook cells are implemented
-  and locally unit-tested, but have not yet been runtime-validated in a fresh
-  Colab session. The notebook must use `/content`, pin the CUDA 13/ComfyUI
-  0.39 stack, build SpeedKit for SM120, download the native INT8 VAE into
-  `ComfyUI/models/vae`, restart ComfyUI, and verify `H3SpeedKitOptimize` plus
-  `H3VAEInt8Guard` in `/object_info` before submitting inference.
+- **Colab wiring:** the original and optimized T2V/I2V cells plus the
+  paste-ready extra setup cell are in [`integration/colab/`](../integration/colab/)
+  and the graph adapter is locally unit-tested, but the full stack has not yet
+  been runtime-validated in a fresh Colab session. The notebook must use
+  `/content`, pin the CUDA 13/ComfyUI 0.39 stack, build SpeedKit for SM120,
+  download the native INT8 VAE into `ComfyUI/models/vae`, restart ComfyUI, and
+  verify `H3SpeedKitOptimize` plus `H3VAEInt8Guard` in `/object_info` before
+  submitting inference. The optimized I2V cell is currently first-frame I2V
+  only; the original copied runner remains the L2V control until the optimized
+  `last_frame` transform is explicitly ported and tested.
 
 Use the [repository-by-repository assessment](REPOSITORY_ASSESSMENT.md) for
 exact source evidence. Cloning a repo does not mean its kernels are built,

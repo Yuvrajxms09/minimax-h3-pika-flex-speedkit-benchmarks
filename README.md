@@ -175,6 +175,7 @@ attention default.
 - [`integration/modal_pika_flex_speedkit_benchmark.py`](integration/modal_pika_flex_speedkit_benchmark.py) — CUDA 13 Modal runner and evidence checks.
 - [`integration/modal_pika_flex_sage_candidates_benchmark.py`](integration/modal_pika_flex_sage_candidates_benchmark.py) — isolated RowChunk and Rapid-H3 Sage-preserving qualification runner.
 - [`integration/pika_flex_colab.py`](integration/pika_flex_colab.py) — `/content` Colab installer and dense/Sage native-INT8 graph adapter.
+- [`integration/colab/`](integration/colab/) — paste-ready base/optimized T2V and I2V cells plus the strict extra-dependency, kernel-build and native-INT8-VAE setup cell.
 - [`integration/magichour_pika_flex_i2v_benchmark.py`](integration/magichour_pika_flex_i2v_benchmark.py) — five-run API timing harness.
 - [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md) — code-level architecture and 0.39 port boundary.
 - [`docs/RESULTS.md`](docs/RESULTS.md) — exact run arrays, medians, comparison rules and fallback evidence.

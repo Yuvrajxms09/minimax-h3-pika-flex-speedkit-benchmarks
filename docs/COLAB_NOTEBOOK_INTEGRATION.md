@@ -25,6 +25,34 @@ the seven-value sigma schedule, the FP32 audio VAE and the native `SaveVideo`
 boundary. Sol, sparse attention, alternate LoRAs, alternate step counts and
 ComfyStreamer output are not part of this notebook integration.
 
+## Maintained paste-ready artifacts
+
+The notebook cell copies and the extra installation cell are kept together in
+[`integration/colab/`](../integration/colab/):
+
+- `pika_flex_i2v_inference.py` and `pika_flex_t2v_inference.py` are the original
+  control cells;
+- `pika_flex_i2v_inference_optimized.py` and
+  `pika_flex_t2v_inference_optimized.py` are the explicit SpeedKit/native-INT8
+  graph arms; and
+- `pika_flex_colab_optimized_setup.py` is the top-level cell to paste after the
+  notebook's existing base asset/KJNodes/Sage setup and before starting
+  ComfyUI.
+
+Use the setup file as the maintained installation cell. It does not repeat the
+base model downloads or install Sage/KJNodes; it verifies those existing
+artifacts, installs Comfy-Kitchen 0.2.36/Triton 3.7/PyAV, downloads only the
+native INT8 video VAE with `snapshot_download`, builds the pinned SM120
+SpeedKit kernels, links the two custom nodes and prints a reproducibility
+report. It requires Colab Secrets `HF_TOKEN` and `GITHUB_TOKEN` when the
+corresponding asset/checkout is not already present. It hard-fails on the
+current CUDA 12.1 notebook setup; replace that with the pinned CUDA 13.0
+environment first.
+
+The original I2V control supports both first-frame I2V and last-frame L2V. The
+optimized I2V cell currently has a first-frame-only graph contract and must not
+be used for L2V until its `last_frame` branch is explicitly ported and tested.
+
 ## Notebook corrections required for matching the measured stack
 
 Use `/content` consistently. The notebook currently allows Cell 0 to choose
