@@ -115,13 +115,18 @@ native INT8 VAE candidate measured **16.589912 s** and remains the relevant
 performance reference if Sage stays fixed. See [all results](RESULTS.md) for
 the separate VAE and attention comparisons.
 
-## Reproduce the selected measurement
+## Reproduce the selected measurements
 
-The two native-`SaveVideo` arms also have standalone Modal entrypoints. Each
+All three native-`SaveVideo` arms have standalone Modal entrypoints. Each
 contains the full image, asset, graph, preflight, kernel-hit, fallback and
-result logic; they are not subprocess wrappers around the canonical runner:
+result logic; the baseline intentionally omits SpeedKit graph patching and
+rejects unexpected SpeedKit evidence. They are not subprocess wrappers around
+the canonical runner:
 
 ```bash
+# Sage + FP16 VAE production baseline
+modal run integration/modal_pika_flex_baseline.py
+
 # 15.709350 s measured dense SpeedKit + native INT8 VAE arm
 modal run integration/modal_pika_flex_dense_native_int8.py
 
@@ -129,10 +134,32 @@ modal run integration/modal_pika_flex_dense_native_int8.py
 modal run integration/modal_pika_flex_sage_native_int8.py
 ```
 
-Both standalone files are pinned to 704×704, five warmups, five measured
-requests, native `SaveVideo`, the fixed Pika Flex LoRA and the native INT8
-ConvRot video VAE. They reject attempts to switch attention, VAE, resolution
-or output path; use the canonical runner below for other explicit arms.
+The two optimized standalone files are pinned to 704×704, five warmups, five
+measured requests, native `SaveVideo`, the fixed Pika Flex LoRA and the native
+INT8 ConvRot video VAE. They reject attempts to switch attention, VAE,
+resolution or output path; use the canonical runner below for other explicit
+arms. The baseline is pinned to the same shape and timing protocol but keeps
+the original Sage + FP16 VAE graph.
+
+The baseline file is pinned to the original Sage + FP16 VAE graph. For the
+latest directly comparable rerun, use two warmups followed by five measured
+requests and write to new result files:
+
+```bash
+modal run integration/modal_pika_flex_baseline.py \
+  --warmup-runs 2 --measured-runs 5 --width 704 --height 704 \
+  --result-path results/rerun_2warm_5measured_baseline_sage_fp16_704x704.json
+
+modal run integration/modal_pika_flex_dense_native_int8.py \
+  --warmup-runs 2 --measured-runs 5 --width 704 --height 704 \
+  --result-path results/rerun_2warm_5measured_dense_native_int8_704x704.json
+
+modal run integration/modal_pika_flex_sage_native_int8.py \
+  --warmup-runs 2 --measured-runs 5 --width 704 --height 704 \
+  --result-path results/rerun_2warm_5measured_sage_native_int8_704x704.json
+```
+
+The measured rerun statistics are recorded in [`RESULTS.md`](RESULTS.md#three-arm-rerun-two-warmups-plus-five-measured-requests).
 
 ```bash
 modal run integration/modal_pika_flex_speedkit_benchmark.py \

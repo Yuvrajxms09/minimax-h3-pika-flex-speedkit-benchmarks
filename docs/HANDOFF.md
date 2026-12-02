@@ -115,6 +115,26 @@ image builds; use only the named direct control to isolate a change.
 | **Dense SpeedKit + native INT8 VAE + ComfyStreamerH3** | **15.492775 s** | Fastest measured full path; 1.38% below native `SaveVideo`. [JSON](../results/pika_flex_modal_speedkit_v039_dense_int8_native_int8_convrot_comfystreamer_704x704.json) |
 | Fused SpeedKit + Sage + native INT8 VAE | **16.589912 s** | Fastest measured Sage-preserving stack. [JSON](../results/pika_flex_modal_speedkit_v039_sage_native_int8_convrot_704x704.json) |
 
+### Latest three-arm rerun (2 warmups + 5 measured)
+
+The three standalone runners were executed again on 2026-12-02 with the
+same fixed contract. This rerun is intentionally separate from the earlier
+five-warmup qualification records and should be used when comparing the
+individual files directly.
+
+| Runner / configuration | Warmups (s) | Measured mean | Median | Min–max |
+| --- | --- | ---: | ---: | ---: |
+| [`modal_pika_flex_baseline.py`](../integration/modal_pika_flex_baseline.py), Sage + FP16 VAE | 67.744599, 18.177831 | 18.365771 s | **18.351861 s** | 18.225409–18.505467 s |
+| [`modal_pika_flex_dense_native_int8.py`](../integration/modal_pika_flex_dense_native_int8.py), dense + native INT8 VAE | 77.583886, 19.836673 | 15.666277 s | **15.668646 s** | 15.618317–15.708031 s |
+| [`modal_pika_flex_sage_native_int8.py`](../integration/modal_pika_flex_sage_native_int8.py), Sage + native INT8 VAE | 78.374365, 20.811027 | 16.679551 s | **16.688393 s** | 16.586342–16.776636 s |
+
+Against the rerun baseline median, dense + native INT8 VAE is **2.683215 s /
+14.6209% lower latency** and **17.1247% faster by ratio**; Sage + native INT8
+VAE is **1.663468 s / 9.0643% lower latency** and **9.9678% faster by ratio**.
+The raw JSONs are [`baseline`](../results/rerun_2warm_5measured_baseline_sage_fp16_704x704.json),
+[`dense`](../results/rerun_2warm_5measured_dense_native_int8_704x704.json), and
+[`Sage`](../results/rerun_2warm_5measured_sage_native_int8_704x704.json).
+
 The native VAE guard proved **144/144 INT8 ConvRot decoder linears across 36
 blocks**. All five selected measured requests had complete SpeedKit
 **50-block** kernel-hit reports, no logged fallback, 124 queued frames,
@@ -190,6 +210,7 @@ has the retrieval command.
 | [`integration/nodes/h3_vae_guard/`](../integration/nodes/h3_vae_guard/) | Rejects wrong/dequantized native INT8 VAE structure. |
 | [`integration/nodes/pika_flex_streaming/`](../integration/nodes/pika_flex_streaming/) | Registered temporal video/audio/output adapter and opt-in profiler. |
 | [`integration/modal_pika_flex_speedkit_benchmark.py`](../integration/modal_pika_flex_speedkit_benchmark.py) | Pinned isolated Modal image, assets/preflight, full-request benchmark, fallback checks and trace export. |
+| [`integration/modal_pika_flex_baseline.py`](../integration/modal_pika_flex_baseline.py) | Standalone 704×704 Sage + FP16 VAE control runner; original graph only, no SpeedKit patch. |
 | [`integration/modal_pika_flex_dense_native_int8.py`](../integration/modal_pika_flex_dense_native_int8.py) | Standalone Modal app for dense SpeedKit + native INT8 VAE at 704×704, five warmups and five measured runs. |
 | [`integration/modal_pika_flex_sage_native_int8.py`](../integration/modal_pika_flex_sage_native_int8.py) | Standalone Modal app for SpeedKit + Sage + native INT8 VAE at 704×704, five warmups and five measured runs. |
 | [`integration/modal_pika_flex_sage_candidates_benchmark.py`](../integration/modal_pika_flex_sage_candidates_benchmark.py) | Separate RowChunk/Rapid-H3 candidate runner. |

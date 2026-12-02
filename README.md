@@ -99,6 +99,21 @@ Important resolution distinction: MagicHour returned **720×720** for the `720p`
 
 Raw evidence is in [`results/`](results/), with interpretation and timing boundaries in [`docs/RESULTS.md`](docs/RESULTS.md).
 
+### Latest three-arm rerun
+
+The three standalone Modal files were rerun on the same CUDA 13 / ComfyUI
+0.39 / RTX PRO 6000 environment with **2 warmups followed by 5 measured
+requests**. These are complete prompt-to-MP4 wall times; the warmups are
+excluded from the statistics.
+
+| Configuration | Mean | Median | Min–max | Difference vs rerun baseline median |
+| --- | ---: | ---: | ---: | ---: |
+| Sage + FP16 VAE baseline | 18.365771 s | **18.351861 s** | 18.225409–18.505467 s | — |
+| Dense SpeedKit + native INT8 VAE | 15.666277 s | **15.668646 s** | 15.618317–15.708031 s | **2.683215 s / 14.6209% lower** |
+| SpeedKit fused + Sage + native INT8 VAE | 16.679551 s | **16.688393 s** | 16.586342–16.776636 s | **1.663468 s / 9.0643% lower** |
+
+The exact warmup/measured arrays and evidence are in [`docs/RESULTS.md`](docs/RESULTS.md#three-arm-rerun-two-warmups-plus-five-measured-requests), with raw JSON files under [`results/`](results/).
+
 ## Reproduce
 
 Run local graph checks:
@@ -137,6 +152,23 @@ modal run integration/modal_pika_flex_speedkit_benchmark.py \
   --result-path results/pika_flex_modal_speedkit_sage_v039_704_square_5warm.json
 ```
 
+Run the three self-contained native `SaveVideo` arms with the latest rerun
+protocol:
+
+```bash
+modal run integration/modal_pika_flex_baseline.py \
+  --warmup-runs 2 --measured-runs 5 --width 704 --height 704 \
+  --result-path results/rerun_2warm_5measured_baseline_sage_fp16_704x704.json
+
+modal run integration/modal_pika_flex_dense_native_int8.py \
+  --warmup-runs 2 --measured-runs 5 --width 704 --height 704 \
+  --result-path results/rerun_2warm_5measured_dense_native_int8_704x704.json
+
+modal run integration/modal_pika_flex_sage_native_int8.py \
+  --warmup-runs 2 --measured-runs 5 --width 704 --height 704 \
+  --result-path results/rerun_2warm_5measured_sage_native_int8_704x704.json
+```
+
 The Modal image builds SageAttention 2.2.0 for SM120 and SpeedKit's CUTLASS 4.5 kernels. Model files are loaded from the existing `h3-weights` Modal Volume through `snapshot_download`; the benchmark app is ephemeral and does not alter the production `h3-render` deployment.
 
 Profile the fastest measured complete configuration with PyTorch Profiler in an isolated app. This runs five ordinary warmups and one diagnostic trace; the traced wall time is not a replacement for the unprofiled 15.493 s median.
@@ -173,6 +205,7 @@ attention default.
 - [`speedkit/`](speedkit/) — modified SpeedKit source, native-kernel build tooling and compatibility manifest.
 - [`integration/pika_flex_workflow.py`](integration/pika_flex_workflow.py) — fail-closed graph transforms.
 - [`integration/modal_pika_flex_speedkit_benchmark.py`](integration/modal_pika_flex_speedkit_benchmark.py) — CUDA 13 Modal runner and evidence checks.
+- [`integration/modal_pika_flex_baseline.py`](integration/modal_pika_flex_baseline.py) — standalone Modal app for the Sage + FP16 VAE baseline at 704×704.
 - [`integration/modal_pika_flex_dense_native_int8.py`](integration/modal_pika_flex_dense_native_int8.py) — standalone Modal app for the measured 15.709350 s dense/native-INT8 arm.
 - [`integration/modal_pika_flex_sage_native_int8.py`](integration/modal_pika_flex_sage_native_int8.py) — standalone Modal app for the measured 16.589912 s Sage/native-INT8 arm.
 - [`integration/modal_pika_flex_sage_candidates_benchmark.py`](integration/modal_pika_flex_sage_candidates_benchmark.py) — isolated RowChunk and Rapid-H3 Sage-preserving qualification runner.

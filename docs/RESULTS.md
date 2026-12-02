@@ -21,6 +21,43 @@ For the repository-level evidence assessment and remaining optimization plan, se
 - No Sol Attention, no intentional offload.
 - Five warmups followed by five measured runs.
 
+## Three-arm rerun: two warmups plus five measured requests
+
+On 2026-12-02, all three standalone Modal files were run again with an
+explicit **2 warmup + 5 measured** protocol. This is a separately labeled
+rerun; it does not overwrite the earlier five-warmup qualification records.
+The timing boundary is complete request wall time: ComfyUI `/prompt`
+submission through a verified MP4 artifact. Warmups are reported for startup
+behavior and excluded from the measured statistics.
+
+| Arm | Standalone runner | Warmup wall times (s) | Measured wall times (s) | Mean | Median | Min | Max | Comfy mean / median (s) |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| Sage + FP16 VAE baseline | [`modal_pika_flex_baseline.py`](../integration/modal_pika_flex_baseline.py) | 67.744599, 18.177831 | 18.304419, 18.225409, 18.505467, 18.351861, 18.441701 | 18.365771 | 18.351861 | 18.225409 | 18.505467 | 18.004 / 18.020 |
+| Dense SpeedKit + native INT8 ConvRot VAE | [`modal_pika_flex_dense_native_int8.py`](../integration/modal_pika_flex_dense_native_int8.py) | 77.583886, 19.836673 | 15.618317, 15.681819, 15.668646, 15.708031, 15.654572 | 15.666277 | 15.668646 | 15.618317 | 15.708031 | 15.390 / 15.380 |
+| SpeedKit fused kernels + Sage + native INT8 ConvRot VAE | [`modal_pika_flex_sage_native_int8.py`](../integration/modal_pika_flex_sage_native_int8.py) | 78.374365, 20.811027 | 16.646484, 16.586342, 16.776636, 16.699899, 16.688393 | 16.679551 | 16.688393 | 16.586342 | 16.776636 | 16.394 / 16.400 |
+
+Relative to the rerun baseline median of **18.351861 s**:
+
+- Dense SpeedKit + native INT8 VAE: **2.683215 s lower**, **14.6209% lower latency**, **17.1247% faster by ratio** (1.171×).
+- SpeedKit fused kernels + Sage + native INT8 VAE: **1.663468 s lower**, **9.0643% lower latency**, **9.9678% faster by ratio** (1.100×).
+
+The dense arm proved complete 50-block SpeedKit hit reports and no fallback
+lines on all measured requests. The Sage arm proved complete 50-block reports
+with `attention_backend=sage`, no Sage fallback evidence, and the native VAE
+guard verified `144/144` INT8 ConvRot decoder linears across 36 blocks. The
+baseline preserved the original `PathchSageAttentionKJ` node, loaded the FP16
+video VAE, emitted no SpeedKit hit report, and had no Sage fallback markers.
+All three runs used CUDA 13.0, PyTorch 2.12.0+cu130, ComfyUI 0.39 at the
+pinned commit, Comfy-Kitchen 0.2.36, the RTX PRO 6000/SM120, 704×704, 124
+frames, six LCM forwards, the fixed Pika Flex LoRA, native `SaveVideo`, no
+offload and no Sol attention.
+
+Raw rerun files:
+
+- [`rerun_2warm_5measured_baseline_sage_fp16_704x704.json`](../results/rerun_2warm_5measured_baseline_sage_fp16_704x704.json)
+- [`rerun_2warm_5measured_dense_native_int8_704x704.json`](../results/rerun_2warm_5measured_dense_native_int8_704x704.json)
+- [`rerun_2warm_5measured_sage_native_int8_704x704.json`](../results/rerun_2warm_5measured_sage_native_int8_704x704.json)
+
 ## Modal timings
 
 | Arm | Warmup wall times (s) | Measured wall times (s) | Median | Mean | Comfy internal median |
