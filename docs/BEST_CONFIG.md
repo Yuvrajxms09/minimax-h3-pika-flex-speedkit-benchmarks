@@ -12,6 +12,22 @@ This selects a *performance candidate*. Production still defaults to
 SageAttention and the FP16 video VAE. Dense INT8 attention and native INT8 VAE
 need representative visual, motion and audio qualification before deployment.
 
+## Current retained top three
+
+The current ranking excludes the rejected PyOpt INT8 VAE arm:
+
+1. **SpeedKit dense INT8 + native INT8 ConvRot VAE + ComfyStreamerH3 —
+   15.492775 s median.**
+2. **SpeedKit dense INT8 + native INT8 ConvRot VAE + native `SaveVideo` —
+   15.709350 s median.**
+3. **SpeedKit fused kernels + SageAttention + native INT8 ConvRot VAE —
+   16.589912 s median.** This is the fastest retained Sage-preserving
+   candidate.
+
+The rejected PyOpt INT8 decoder measured 16.084645 s, but it is excluded from
+the ranking and from future candidate selection because its compared output
+quality was materially worse than native INT8 ConvRot.
+
 ## Exact workload and software
 
 | Item | Selected value |

@@ -48,7 +48,7 @@ SageAttention:
 | --- | --- | --- | --- | ---: | ---: |
 | SpeedKit fused + SageAttention | Native INT8 ConvRot | 64.253, 20.723, 16.435, 16.379, 16.422 | 16.450, 16.590, 16.593, 16.490, 16.737 | **16.590 s** | **9.87% lower latency; 10.95% faster by ratio** |
 
-The two complete-stack rankings are therefore:
+The two complete-stack results in this historical VAE comparison are:
 
 1. **SpeedKit dense INT8 + native INT8 ConvRot VAE — 15.709 s.** Fastest
    measured overall, but its dense INT8 attention is an experimental change
@@ -56,6 +56,13 @@ The two complete-stack rankings are therefore:
 2. **SpeedKit fused + SageAttention + native INT8 ConvRot VAE — 16.590 s.**
    Fastest measured Sage-preserving configuration and the relevant runtime
    reference for the production attention contract.
+
+The current retained top-three ranking is maintained in [the handoff](HANDOFF.md)
+and [the results table](RESULTS.md): ComfyStreamerH3 output is first at
+15.492775 s, native `SaveVideo` is second at 15.709350 s, and this Sage +
+native INT8 VAE configuration is third at 16.589912 s. The PyOpt INT8 arm is
+intentionally excluded from that ranking because it was rejected by the
+operator; its 16.084645 s timing remains here only as historical evidence.
 
 The dense/native-INT8 result and Sage/native-INT8 result must not be merged
 into a single additive claim. The first changes attention and VAE relative to

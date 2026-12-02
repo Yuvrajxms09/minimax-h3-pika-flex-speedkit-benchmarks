@@ -92,16 +92,21 @@ just denoising time.
 | ---: | --- | ---: | ---: | ---: | --- |
 | 1 | **SpeedKit dense INT8 + native INT8 ConvRot VAE + ComfyStreamerH3 output** | **15.492775 s** | **2.912973 s lower / 15.83% lower latency** | **18.80% faster by ratio** | Fastest measured complete output path; dense attention remains experimental |
 | 2 | **SpeedKit dense INT8 + native INT8 ConvRot VAE + native `SaveVideo`** | **15.709350 s** | **2.696398 s lower / 14.65% lower latency** | **17.16% faster by ratio** | Direct output-path control |
-| 3 | SpeedKit dense INT8 + PyOpt INT8 decoder + native output | 16.084645 s | 2.321103 s lower / 12.61% lower latency | 14.43% faster by ratio | Rejected: slower and farther from FP16 output than native INT8 VAE on the compared seed |
-| 4 | **SpeedKit fused kernels + SageAttention + native INT8 ConvRot VAE** | **16.589912 s** | **1.815836 s lower / 9.87% lower latency** | **10.95% faster by ratio** | Fastest measured Sage-preserving configuration |
+| 3 | **SpeedKit fused kernels + SageAttention + native INT8 ConvRot VAE** | **16.589912 s** | **1.815836 s lower / 9.87% lower latency** | **10.95% faster by ratio** | Fastest retained Sage-preserving configuration |
+
+The measured PyOpt INT8 decoder result (**16.084645 s**) is deliberately not
+ranked here. It was rejected as a VAE choice because its compared output was
+materially farther from the FP16 control than native INT8 ConvRot. Its raw
+timing and quality evidence remain in the VAE A/B document for historical
+traceability, but it is not a retained performance candidate.
 
 The first-ranked arm changes attention, video VAE and output path relative to
 the baseline. It is the fastest measured candidate, not an unconditional
-production decision. The fourth-ranked arm keeps SageAttention and adds the
+production decision. The third-ranked arm keeps SageAttention and adds the
 native INT8 ConvRot VAE on top of SpeedKit's Sage-preserving fused path; it is
 the relevant Sage-preserving performance result.
 
-The fourth-ranked Sage/native-INT8 run used warmups of `64.253, 20.723,
+The third-ranked Sage/native-INT8 run used warmups of `64.253, 20.723,
 16.435, 16.379, 16.422 s` and measured requests of `16.450, 16.590, 16.593,
 16.490, 16.737 s`. Its ComfyUI internal median was `16.12 s`. The native VAE
 guard logged `144/144 INT8 ConvRot decoder linears across 36 blocks` during

@@ -51,6 +51,23 @@ attention contract. It is **1.816 s / 9.87% lower latency** than the
 runtime result is separate from the first-ranked dense-attention result; it
 does not silently replace Sage with dense INT8 attention.
 
+## Retained top three
+
+The retained ranking is based on complete-request medians and intentionally
+excludes the rejected PyOpt INT8 VAE arm:
+
+1. **SpeedKit dense INT8 + native INT8 ConvRot VAE + ComfyStreamerH3 —
+   15.492775 s.**
+2. **SpeedKit dense INT8 + native INT8 ConvRot VAE + native `SaveVideo` —
+   15.709350 s.**
+3. **SpeedKit fused kernels + SageAttention + native INT8 ConvRot VAE —
+   16.589912 s.** This is the fastest retained Sage-preserving candidate.
+
+PyOpt INT8 measured **16.084645 s**, but it is not rank 3: it was rejected by
+the operator because its compared output had materially worse agreement with
+the FP16 control. Keep its raw evidence only in the rejected-experiment
+history; do not propose it for production or further optimization.
+
 ## Fixed contract
 
 Every valid comparison uses the following settings:
@@ -95,7 +112,7 @@ All rows below are complete request wall times after five warmups, with five mea
 
 The selected native INT8 arm saves 1.602 s against its direct FP16 VAE control. Relative to the earlier Sage baseline, it is 14.65% lower wall time, or 2.696 s faster, but that comparison changes both the attention backend and the video VAE. The direct 9.25% figure isolates the native VAE change within the later dense SpeedKit image.
 
-The ranking is therefore:
+The retained ranking is therefore:
 
 1. **SpeedKit dense INT8 + native INT8 ConvRot VAE + ComfyStreamerH3 output — 15.493 s median.**
    This is **0.217 s / 1.38% lower latency** than the 15.709 s native-output
@@ -104,11 +121,7 @@ The ranking is therefore:
    attention, VAE and output. Dense INT8 attention remains quality-gated.
 2. **SpeedKit dense INT8 + native INT8 ConvRot VAE + native `SaveVideo` —
    15.709 s median.** This is the direct output-path control.
-3. **SpeedKit dense INT8 + PyOpt INT8 decoder + native output — 16.085 s
-   median.** This was faster than the Sage-preserving arm but slower than
-   native INT8 VAE and had materially worse visual agreement with the FP16
-   control on the compared seed. It was rejected as the VAE choice.
-4. **SpeedKit fused kernels + SageAttention + native INT8 ConvRot VAE —
+3. **SpeedKit fused kernels + SageAttention + native INT8 ConvRot VAE —
    16.590 s median.** This is **1.816 s / 9.87% lower latency** than the same
    Sage baseline, or **10.95% faster by ratio**. It is the fastest measured
    Sage-preserving stack and the correct performance reference for the fixed

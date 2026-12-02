@@ -74,6 +74,14 @@ attention backend, CUDA/ComfyUI version or provider is not a direct A/B.
 - Fastest Sage-preserving measured stack: SpeedKit fused kernels + Sage +
   native INT8 ConvRot video VAE, **16.589912 s**. Sage and FP16 video VAE
   remain production defaults pending quality decisions.
+- Retained top three, excluding the rejected PyOpt INT8 VAE arm:
+  1. dense SpeedKit + native INT8 VAE + ComfyStreamerH3 — **15.492775 s**;
+  2. dense SpeedKit + native INT8 VAE + native `SaveVideo` — **15.709350 s**;
+  3. fused SpeedKit + Sage + native INT8 VAE — **16.589912 s**. The third
+     result is the fastest retained Sage-preserving candidate. Do not rank the
+     measured PyOpt INT8 decoder result (**16.084645 s**) because the operator
+     rejected it for its inferior output agreement and it is not a candidate
+     for further work.
 - The later same-image FP16 VAE control is **17.311186 s**. The earlier
   17.030 s SpeedKit-only run came from a separate image build; it is not the
   direct VAE control. Rapid-H3 results use 576×1024 and MagicHour returned

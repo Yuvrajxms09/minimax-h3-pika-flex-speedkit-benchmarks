@@ -11,7 +11,7 @@ for implementation, benchmarking and evidence rules.
 
 This repository contains the actual SpeedKit integration used for the ComfyUI 0.39 benchmark, the repeatable Modal and MagicHour harnesses, pinned compatibility data, and the raw JSON timing evidence. It does not contain model weights, API keys, compiled CUDA binaries, or production deployment credentials.
 
-The [exact best measured configuration](docs/BEST_CONFIG.md) is SpeedKit dense INT8, native INT8 ConvRot video VAE, and ComfyStreamerH3 output: **15.493 s median**. Its native `SaveVideo` control measured 15.709 s (**1.38% lower latency**); the fastest Sage-preserving stack measured 16.590 s. The current handoff decision and complete tried/rejected optimization list are in [`docs/OPTIMIZATION_STATUS.md`](docs/OPTIMIZATION_STATUS.md).
+The [exact best measured configuration](docs/BEST_CONFIG.md) is SpeedKit dense INT8, native INT8 ConvRot video VAE, and ComfyStreamerH3 output: **15.493 s median**. Its native `SaveVideo` control measured 15.709 s (**1.38% lower latency**); the fastest retained Sage-preserving stack measured 16.589912 s. The current retained top three deliberately exclude the rejected PyOpt INT8 VAE arm; the handoff decision and complete tried/rejected optimization list are in [`docs/OPTIMIZATION_STATUS.md`](docs/OPTIMIZATION_STATUS.md).
 
 The [best-configuration PyTorch end-to-end profile](docs/E2E_PROFILE_2026-12-02.md) separates six DiT forwards, text and first-frame encode, video/audio decode, and overlapping NVENC output. The 15.493 s median is a warm, repeated-input result; the diagnostic profile explicitly reruns conditioning on the same image bytes under a new filename.
 
@@ -72,6 +72,18 @@ All Modal results below use ComfyUI 0.39.0, CUDA 13, the same GPU, 704×704, 124
 | SpeedKit dense INT8 + native INT8 ConvRot VAE + ComfyStreamerH3 output | **15.493 s** |
 | SpeedKit fused kernels + SageAttention + native INT8 ConvRot VAE | **16.590 s** |
 | MagicHour API rendering interval | **17.849 s** |
+
+### Current retained top three
+
+These are the three retained performance candidates, ordered by measured
+complete-request median. The PyOpt INT8 VAE result is intentionally omitted
+from this ranking because it was rejected as a VAE choice.
+
+| Rank | Configuration | Median |
+| ---: | --- | ---: |
+| 1 | SpeedKit dense INT8 + native INT8 ConvRot VAE + ComfyStreamerH3 output | **15.492775 s** |
+| 2 | SpeedKit dense INT8 + native INT8 ConvRot VAE + native `SaveVideo` | **15.709350 s** |
+| 3 | SpeedKit fused kernels + SageAttention + native INT8 ConvRot VAE | **16.589912 s** |
 
 Relative to the ComfyUI 0.39 Sage baseline at **18.406 s**, the fastest complete configuration measures **15.493 s**: **2.913 s / 15.83% lower latency**. The native-output version measures **15.709 s**, and the Sage-preserving SpeedKit + native INT8 VAE configuration measures **16.590 s**. The streaming output change was directly tested against the 15.709 s native-output configuration.
 

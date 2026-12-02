@@ -67,6 +67,25 @@ attention choice but its native INT8 VAE still needs broader quality approval.
 Dense attention, native INT8 video VAE, and the streaming output path all
 require representative quality gates before production use.
 
+### Retained top three
+
+The current ranking intentionally excludes the measured PyOpt INT8 VAE arm,
+which was rejected as a VAE choice. The retained candidates are:
+
+1. **SpeedKit dense INT8 + native INT8 ConvRot VAE + ComfyStreamerH3 —
+   15.492775 s median.**
+2. **SpeedKit dense INT8 + native INT8 ConvRot VAE + native `SaveVideo` —
+   15.709350 s median.**
+3. **SpeedKit fused kernels + SageAttention + native INT8 ConvRot VAE —
+   16.589912 s median.** This is the fastest retained Sage-preserving
+   candidate and the relevant reference for the fixed production attention
+   contract.
+
+The rejected PyOpt INT8 decoder measured **16.084645 s**, but its timing does
+not make it a retained candidate: its compared output had materially worse
+agreement with the FP16 control, and the operator explicitly rejected that
+VAE path.
+
 The selected graph SHA256 is
 `d667906e22f49a84f77338b03872008fe8a246d213345f83c4be73b867673b3a`.
 The runner and result JSON agree on SpeedKit source
