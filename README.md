@@ -13,6 +13,8 @@ This repository contains the actual SpeedKit integration used for the ComfyUI 0.
 
 The [exact best measured configuration](docs/BEST_CONFIG.md) is SpeedKit dense INT8, native INT8 ConvRot video VAE, and ComfyStreamerH3 output: **15.493 s median**. Its native `SaveVideo` control measured 15.709 s (**1.38% lower latency**); the fastest retained Sage-preserving stack measured 16.589912 s. The current retained top three deliberately exclude the rejected PyOpt INT8 VAE arm; the handoff decision and complete tried/rejected optimization list are in [`docs/OPTIMIZATION_STATUS.md`](docs/OPTIMIZATION_STATUS.md).
 
+The attached Colab notebook can use the same two native-`SaveVideo` arms through the added `/content` setup and execution cells. See [`docs/COLAB_NOTEBOOK_INTEGRATION.md`](docs/COLAB_NOTEBOOK_INTEGRATION.md); model weights stay in `/content/ComfyUI/models` and are never committed to this repository.
+
 The [best-configuration PyTorch end-to-end profile](docs/E2E_PROFILE_2026-12-02.md) separates six DiT forwards, text and first-frame encode, video/audio decode, and overlapping NVENC output. The 15.493 s median is a warm, repeated-input result; the diagnostic profile explicitly reruns conditioning on the same image bytes under a new filename.
 
 The full repository-by-repository optimization triage—including published evidence, realistic Pika E2E expectations, the fixed production constraints, excluded paths, and the remaining work queue—is in [`docs/REPOSITORY_ASSESSMENT.md`](docs/REPOSITORY_ASSESSMENT.md). Read it before treating any cloned repository's benchmark or workflow as applicable to production.
@@ -172,6 +174,7 @@ attention default.
 - [`integration/pika_flex_workflow.py`](integration/pika_flex_workflow.py) — fail-closed graph transforms.
 - [`integration/modal_pika_flex_speedkit_benchmark.py`](integration/modal_pika_flex_speedkit_benchmark.py) — CUDA 13 Modal runner and evidence checks.
 - [`integration/modal_pika_flex_sage_candidates_benchmark.py`](integration/modal_pika_flex_sage_candidates_benchmark.py) — isolated RowChunk and Rapid-H3 Sage-preserving qualification runner.
+- [`integration/pika_flex_colab.py`](integration/pika_flex_colab.py) — `/content` Colab installer and dense/Sage native-INT8 graph adapter.
 - [`integration/magichour_pika_flex_i2v_benchmark.py`](integration/magichour_pika_flex_i2v_benchmark.py) — five-run API timing harness.
 - [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md) — code-level architecture and 0.39 port boundary.
 - [`docs/RESULTS.md`](docs/RESULTS.md) — exact run arrays, medians, comparison rules and fallback evidence.

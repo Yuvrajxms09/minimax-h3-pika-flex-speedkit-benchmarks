@@ -24,6 +24,9 @@ For project-specific working rules, read the repository's [`AGENTS.md`](../AGENT
 6. [Repository assessment](REPOSITORY_ASSESSMENT.md) and
    [remaining speedup analysis](NEXT_SPEEDUP_ANALYSIS.md): what each source
    offers, what overlaps, and what published numbers actually prove.
+7. [Colab notebook integration](COLAB_NOTEBOOK_INTEGRATION.md): the two
+   additional `/content` cells for installing SpeedKit/native INT8 VAE and
+   submitting the dense or Sage graph without modifying prompt authoring.
 
 The [December 1 VAE comparison](VAE_INT8_SPEEDKIT_AB_2026-12-01.md) is a
 historical intermediate result. Its 15.709 s native-output stack was later
@@ -188,6 +191,8 @@ has the retrieval command.
 | [`integration/nodes/pika_flex_streaming/`](../integration/nodes/pika_flex_streaming/) | Registered temporal video/audio/output adapter and opt-in profiler. |
 | [`integration/modal_pika_flex_speedkit_benchmark.py`](../integration/modal_pika_flex_speedkit_benchmark.py) | Pinned isolated Modal image, assets/preflight, full-request benchmark, fallback checks and trace export. |
 | [`integration/modal_pika_flex_sage_candidates_benchmark.py`](../integration/modal_pika_flex_sage_candidates_benchmark.py) | Separate RowChunk/Rapid-H3 candidate runner. |
+| [`integration/pika_flex_colab.py`](../integration/pika_flex_colab.py) | `/content`-only Colab asset installer, SM120 kernel build and dense/Sage native-INT8 graph adapter. |
+| [`integration/test_pika_flex_colab.py`](../integration/test_pika_flex_colab.py) | Local graph-contract tests for both notebook arms. |
 | [`results/`](../results/) | Raw JSONs and selected preview artifacts; preserve on reruns. |
 
 The runner's default first frame is
@@ -228,6 +233,12 @@ only as a separately labeled experiment.
 - **GB300/GB200 sources:** useful for Blackwell research and profiler
   methods, but Grace/C2C/multi-GPU assumptions cannot directly predict one
   RTX PRO 6000 SM120 ComfyUI request.
+- **Colab wiring:** the graph adapter and two notebook cells are implemented
+  and locally unit-tested, but have not yet been runtime-validated in a fresh
+  Colab session. The notebook must use `/content`, pin the CUDA 13/ComfyUI
+  0.39 stack, build SpeedKit for SM120, download the native INT8 VAE into
+  `ComfyUI/models/vae`, restart ComfyUI, and verify `H3SpeedKitOptimize` plus
+  `H3VAEInt8Guard` in `/object_info` before submitting inference.
 
 Use the [repository-by-repository assessment](REPOSITORY_ASSESSMENT.md) for
 exact source evidence. Cloning a repo does not mean its kernels are built,
