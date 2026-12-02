@@ -117,6 +117,23 @@ the separate VAE and attention comparisons.
 
 ## Reproduce the selected measurement
 
+The two native-`SaveVideo` arms also have standalone Modal entrypoints. Each
+contains the full image, asset, graph, preflight, kernel-hit, fallback and
+result logic; they are not subprocess wrappers around the canonical runner:
+
+```bash
+# 15.709350 s measured dense SpeedKit + native INT8 VAE arm
+modal run integration/modal_pika_flex_dense_native_int8.py
+
+# 16.589912 s measured SpeedKit fused kernels + Sage + native INT8 VAE arm
+modal run integration/modal_pika_flex_sage_native_int8.py
+```
+
+Both standalone files are pinned to 704×704, five warmups, five measured
+requests, native `SaveVideo`, the fixed Pika Flex LoRA and the native INT8
+ConvRot video VAE. They reject attempts to switch attention, VAE, resolution
+or output path; use the canonical runner below for other explicit arms.
+
 ```bash
 modal run integration/modal_pika_flex_speedkit_benchmark.py \
   --attention-backend dense_int8 \

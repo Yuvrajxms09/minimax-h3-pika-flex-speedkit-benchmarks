@@ -190,6 +190,8 @@ has the retrieval command.
 | [`integration/nodes/h3_vae_guard/`](../integration/nodes/h3_vae_guard/) | Rejects wrong/dequantized native INT8 VAE structure. |
 | [`integration/nodes/pika_flex_streaming/`](../integration/nodes/pika_flex_streaming/) | Registered temporal video/audio/output adapter and opt-in profiler. |
 | [`integration/modal_pika_flex_speedkit_benchmark.py`](../integration/modal_pika_flex_speedkit_benchmark.py) | Pinned isolated Modal image, assets/preflight, full-request benchmark, fallback checks and trace export. |
+| [`integration/modal_pika_flex_dense_native_int8.py`](../integration/modal_pika_flex_dense_native_int8.py) | Standalone Modal app for dense SpeedKit + native INT8 VAE at 704×704, five warmups and five measured runs. |
+| [`integration/modal_pika_flex_sage_native_int8.py`](../integration/modal_pika_flex_sage_native_int8.py) | Standalone Modal app for SpeedKit + Sage + native INT8 VAE at 704×704, five warmups and five measured runs. |
 | [`integration/modal_pika_flex_sage_candidates_benchmark.py`](../integration/modal_pika_flex_sage_candidates_benchmark.py) | Separate RowChunk/Rapid-H3 candidate runner. |
 | [`integration/pika_flex_colab.py`](../integration/pika_flex_colab.py) | `/content`-only Colab asset installer, SM120 kernel build and dense/Sage native-INT8 graph adapter. |
 | [`integration/colab/`](../integration/colab/) | Colab base/optimized T2V and I2V inference cells plus the paste-ready setup cell for extra dependencies, SM120 kernels, custom nodes and the native INT8 video VAE. |

@@ -173,6 +173,8 @@ attention default.
 - [`speedkit/`](speedkit/) — modified SpeedKit source, native-kernel build tooling and compatibility manifest.
 - [`integration/pika_flex_workflow.py`](integration/pika_flex_workflow.py) — fail-closed graph transforms.
 - [`integration/modal_pika_flex_speedkit_benchmark.py`](integration/modal_pika_flex_speedkit_benchmark.py) — CUDA 13 Modal runner and evidence checks.
+- [`integration/modal_pika_flex_dense_native_int8.py`](integration/modal_pika_flex_dense_native_int8.py) — standalone Modal app for the measured 15.709350 s dense/native-INT8 arm.
+- [`integration/modal_pika_flex_sage_native_int8.py`](integration/modal_pika_flex_sage_native_int8.py) — standalone Modal app for the measured 16.589912 s Sage/native-INT8 arm.
 - [`integration/modal_pika_flex_sage_candidates_benchmark.py`](integration/modal_pika_flex_sage_candidates_benchmark.py) — isolated RowChunk and Rapid-H3 Sage-preserving qualification runner.
 - [`integration/pika_flex_colab.py`](integration/pika_flex_colab.py) — `/content` Colab installer and dense/Sage native-INT8 graph adapter.
 - [`integration/colab/`](integration/colab/) — paste-ready base/optimized T2V and I2V cells plus the strict extra-dependency, kernel-build and native-INT8-VAE setup cell.
