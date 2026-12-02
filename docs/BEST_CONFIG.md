@@ -86,10 +86,12 @@ All five selected measured runs reported complete 50-block SpeedKit kernel
 hits, no SpeedKit fallback, 124 queued and encoded frames, 24 FPS, audio
 enabled, H.264 NVENC, temporal `write_part`, eight Triton packing calls,
 pinned staging, final-frame-only retention and no streaming fallback. The
-native VAE guard verified **144/144 INT8 ConvRot decoder linears across 36
-blocks** when the model loaded. These are runtime dispatch and model-structure
-checks; they do not by themselves establish visual equivalence or prove every
-underlying GPU instruction.
+historical qualification runner's native VAE guard verified **144/144 INT8
+ConvRot decoder linears across 36 blocks** when the model loaded. These are
+runtime dispatch and model-structure checks; they do not by themselves
+establish visual equivalence or prove every underlying GPU instruction. The
+current standalone Modal runners use the direct native VAE loader and do not
+install that guard node.
 
 The selected output differs from native `SaveVideo` in encoding implementation
 and encoded file size. Codec and color/frame-order/audio-sync quality still
