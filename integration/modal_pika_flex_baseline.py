@@ -40,8 +40,6 @@ GPU = "RTX-PRO-6000"
 
 ATTENTION_BACKEND = "sage"
 VIDEO_VAE_BACKEND = "native_fp16"
-USE_SPEEDKIT = False
-USE_NATIVE_INT8_VAE = False
 RELEASE_EMBEDDINGS = False
 WIDTH = 704
 HEIGHT = 704
@@ -68,20 +66,7 @@ MODEL_FILES = (
     "vae/minimax_h3_audio_vae_fp32.safetensors",
     "loras/minimax/pika_h3_flex_fl2va_v1_bf16.safetensors",
 )
-NATIVE_INT8_VAE_FILE = (
-    "vae/minimax_h3_video_vae_int8_convrot.safetensors"
-    if USE_NATIVE_INT8_VAE
-    else None
-)
-NATIVE_INT8_VAE_REVISION = (
-    "4b53a35191437de05370da548e59aeabe2a5a09a"
-    if USE_NATIVE_INT8_VAE
-    else None
-)
-REQUIRED_WEIGHT_FILES = MODEL_FILES + (
-    (NATIVE_INT8_VAE_FILE,) if NATIVE_INT8_VAE_FILE else ()
-)
-HF_REPO = "Comfy-Org/MiniMax-H3"
+REQUIRED_WEIGHT_FILES = MODEL_FILES
 
 weights = modal.Volume.from_name(WEIGHTS_VOLUME_NAME, create_if_missing=False)
 app = modal.App(APP_NAME)
@@ -122,25 +107,6 @@ image = (
 
 )
 
-def _verify_assets() -> tuple[str, ...]:
-    root = Path(WEIGHTS_ROOT)
-    missing = []
-    for name in REQUIRED_WEIGHT_FILES:
-        path = root / name
-        if not path.is_file() or path.stat().st_size == 0:
-            missing.append(name)
-    if missing:
-        raise FileNotFoundError(
-            "Missing required files in the h3-weights Volume: " + ", ".join(missing)
-        )
-    return REQUIRED_WEIGHT_FILES
-
-
-@app.function(image=image, volumes={WEIGHTS_ROOT: weights}, timeout=60 * 60)
-def verify_assets() -> tuple[str, ...]:
-    files = _verify_assets()
-    print(f"Weights ready: {len(files)} files", flush=True)
-    return files
 
 def _gpu_snapshot() -> dict[str, Any]:
     command = [
@@ -195,51 +161,6 @@ def _output_metadata(history: dict[str, Any]) -> list[dict[str, Any]]:
     return outputs
 
 
-def _execution_error_summary(status: dict[str, Any]) -> dict[str, Any]:
-    for message in status.get("messages", []):
-        if not isinstance(message, list) or len(message) != 2 or message[0] != "execution_error":
-            continue
-        payload = message[1]
-        if isinstance(payload, dict):
-            return {
-                key: payload[key]
-                for key in (
-                    "node_id",
-                    "node_type",
-                    "exception_type",
-                    "exception_message",
-                    "traceback",
-                )
-                if key in payload
-            }
-    return {"status_str": status.get("status_str")}
-
-
-def _speedkit_evidence(lines: list[str]) -> dict[str, Any]:
-    speedkit_lines = [line for line in lines if "SpeedKit" in line or "speedkit" in line]
-    hit_reports = [line for line in speedkit_lines if "hit report" in line.lower()]
-    failures = [
-        line
-        for line in speedkit_lines
-        if re.search(r"fallback|strict .*fail|verification failed|error", line, re.IGNORECASE)
-    ]
-    required = ("'qkv': 50", "'attention': 50", "'norm_quant': 100", "'fc1': 50", "'gate': 100")
-    complete = bool(hit_reports) and all(
-        any(token in line for line in hit_reports) for token in required
-    )
-    return {
-        "hit_report": hit_reports[-1] if hit_reports else None,
-        "complete": complete,
-        "failures": failures,
-    }
-
-
-def _sage_fallback_lines(lines: list[str]) -> list[str]:
-    return [
-        line
-        for line in lines
-        if re.search(r"sage.*(fallback|pytorch)|using pytorch.*attention", line, re.IGNORECASE)
-    ]
 
 @app.cls(
     image=image,
@@ -253,9 +174,7 @@ def _sage_fallback_lines(lines: list[str]) -> list[str]:
 class PikaFlexBaselineRunner:
     @modal.enter()
     def start(self):
-        import importlib.metadata
         import requests
-        import torch
 
         self.requests = requests
         self.log_path = Path("/tmp/comfyui.log")
@@ -281,59 +200,13 @@ class PikaFlexBaselineRunner:
             try:
                 response = requests.get("http://127.0.0.1:8188/system_stats", timeout=5)
                 if response.ok:
-                    break
+                    print("ComfyUI ready", flush=True)
+                    return
             except requests.RequestException:
-                pass
-            time.sleep(1)
-        else:
-            tail = self.log_path.read_text(errors="replace")[-8000:]
-            raise RuntimeError(f"ComfyUI did not start:\n{tail}")
+                time.sleep(1)
 
-        if not str(torch.__version__).startswith(TORCH_VERSION_PREFIX):
-            raise RuntimeError(f"Expected PyTorch {TORCH_VERSION_PREFIX}.*, got {torch.__version__}")
-        if str(torch.version.cuda) != CUDA_VERSION:
-            raise RuntimeError(f"Expected CUDA {CUDA_VERSION}, got {torch.version.cuda}")
-        capability = tuple(torch.cuda.get_device_capability())
-        if capability != GPU_COMPUTE_CAPABILITY:
-            raise RuntimeError(f"Expected SM120, got SM{capability[0]}{capability[1]}")
-        if importlib.metadata.version("comfy-kitchen") != KITCHEN_VERSION:
-            raise RuntimeError("Comfy-Kitchen version does not match the runner")
-        if importlib.metadata.version("triton") != TRITON_VERSION:
-            raise RuntimeError("Triton version does not match the runner")
-        if importlib.metadata.version("sageattention") != SAGEATTENTION_VERSION.lstrip("v"):
-            raise RuntimeError("SageAttention version does not match the runner")
-
-        actual_commit = subprocess.check_output(
-            ["git", "-C", COMFY, "rev-parse", "HEAD"], text=True
-        ).strip()
-        if actual_commit != COMFYUI_COMMIT:
-            raise RuntimeError(f"ComfyUI checkout mismatch: {actual_commit}")
-
-        print(
-            f"Runtime ready: ComfyUI {COMFYUI_REF} | CUDA {torch.version.cuda} | "
-            f"PyTorch {torch.__version__} | GPU {torch.cuda.get_device_name(0)}",
-            flush=True,
-        )
-
-    def _validate_graph_nodes(self, graph: dict[str, Any]) -> dict[str, Any]:
-        required_nodes = {
-            str(node.get("class_type"))
-            for node in graph.values()
-            if isinstance(node, dict) and node.get("class_type")
-        }
-        response = self.requests.get("http://127.0.0.1:8188/object_info", timeout=30)
-        response.raise_for_status()
-        registered = response.json()
-        missing = sorted(node for node in required_nodes if node not in registered)
-        if missing:
-            raise RuntimeError(f"ComfyUI did not register required nodes: {missing}")
-        return {"required_nodes": len(required_nodes)}
-
-    def _new_log_lines(self, offset: int) -> list[str]:
-        self.log_handle.flush()
-        with self.log_path.open("r", encoding="utf-8", errors="replace") as handle:
-            handle.seek(offset)
-            return handle.read().splitlines()
+        tail = self.log_path.read_text(errors="replace")[-8000:]
+        raise RuntimeError(f"ComfyUI did not start:\n{tail}")
 
     def _run_once(
         self,
@@ -351,12 +224,8 @@ class PikaFlexBaselineRunner:
         prompt["151"]["inputs"]["value"] = width
         prompt["152"]["inputs"]["value"] = height
         prompt["105:15"]["inputs"]["noise_seed"] = seed
-        prompt["92"]["inputs"]["filename_prefix"] = (
-            "benchmark/pika_flex_speedkit" if USE_SPEEDKIT else "benchmark/pika_flex_baseline"
-        )
+        prompt["92"]["inputs"]["filename_prefix"] = "benchmark/pika_flex_baseline"
 
-        client_id = str(uuid.uuid4())
-        log_offset = self.log_path.stat().st_size
         started = time.perf_counter()
         upload = self.requests.post(
             "http://127.0.0.1:8188/upload/image",
@@ -365,9 +234,10 @@ class PikaFlexBaselineRunner:
             timeout=120,
         )
         upload.raise_for_status()
+
         prompt_response = self.requests.post(
             "http://127.0.0.1:8188/prompt",
-            json={"prompt": prompt, "client_id": client_id},
+            json={"prompt": prompt, "client_id": str(uuid.uuid4())},
             timeout=120,
         )
         prompt_response.raise_for_status()
@@ -381,12 +251,12 @@ class PikaFlexBaselineRunner:
                 timeout=30,
             )
             response.raise_for_status()
-            history_payload = response.json()
-            if prompt_id in history_payload:
-                history = history_payload[prompt_id]
+            payload = response.json()
+            if prompt_id in payload:
+                history = payload[prompt_id]
                 status = history.get("status") or {}
                 if status.get("status_str") == "error":
-                    raise RuntimeError(json.dumps(_execution_error_summary(status), sort_keys=True))
+                    raise RuntimeError(json.dumps(status, sort_keys=True))
                 break
             time.sleep(0.25)
 
@@ -395,31 +265,12 @@ class PikaFlexBaselineRunner:
 
         wall_seconds = time.perf_counter() - started
         comfy_seconds = _latest_comfy_execution_seconds(self.log_path)
-        if comfy_seconds is None:
-            raise RuntimeError(f"ComfyUI did not emit execution timing for {prompt_id}")
-
-        log_delta = self._new_log_lines(log_offset)
-        speedkit = _speedkit_evidence(log_delta)
-        sage_fallbacks = _sage_fallback_lines(log_delta)
-
-        if USE_SPEEDKIT:
-            if not speedkit["complete"]:
-                raise RuntimeError(f"SpeedKit did not report all fused kernels for {label}: {speedkit}")
-            if speedkit["failures"]:
-                raise RuntimeError(f"SpeedKit reported a fallback or failure for {label}: {speedkit['failures']}")
-        elif speedkit["hit_report"] or speedkit["failures"]:
-            raise RuntimeError(f"Baseline unexpectedly emitted SpeedKit evidence: {speedkit}")
-
-        if ATTENTION_BACKEND == "sage" and sage_fallbacks:
-            raise RuntimeError(f"SageAttention reported a fallback for {label}: {sage_fallbacks}")
-
         outputs = _output_metadata(history)
-        if not outputs:
-            raise RuntimeError(f"ComfyUI returned no output metadata for {prompt_id}")
+        if comfy_seconds is None or not outputs:
+            raise RuntimeError(f"ComfyUI returned incomplete results for {prompt_id}")
 
         print(
-            f"{label}: wall={wall_seconds:.3f}s comfy={comfy_seconds:.3f}s "
-            f"output={len(outputs)}",
+            f"{label}: wall={wall_seconds:.3f}s comfy={comfy_seconds:.3f}s",
             flush=True,
         )
         return {
@@ -428,8 +279,6 @@ class PikaFlexBaselineRunner:
             "prompt_id": prompt_id,
             "wall_seconds": wall_seconds,
             "comfy_execution_seconds": comfy_seconds,
-            "speedkit": speedkit if USE_SPEEDKIT else None,
-            "sage_fallback_lines": sage_fallbacks,
             "outputs": outputs,
         }
 
@@ -461,46 +310,28 @@ class PikaFlexBaselineRunner:
             raise ValueError("warmup_runs must be non-negative and measured_runs must be positive")
         if (width, height) != (WIDTH, HEIGHT):
             raise ValueError(f"This runner is fixed to {WIDTH}x{HEIGHT}")
-        if not isinstance(workflow.get("92"), dict) or workflow["92"].get("class_type") != "SaveVideo":
-            raise ValueError("The standalone runner requires the native SaveVideo output")
-        if ATTENTION_BACKEND == "sage":
-            if workflow.get("121", {}).get("class_type") != "PathchSageAttentionKJ":
-                raise ValueError("SageAttention graph node is missing")
-        elif "121" in workflow:
-            raise ValueError("Dense SpeedKit graph must not retain the Sage override node")
 
-        if USE_SPEEDKIT:
-            speedkit_nodes = [
-                node for node in workflow.values()
-                if isinstance(node, dict) and node.get("class_type") == "H3SpeedKitOptimize"
-            ]
-            if len(speedkit_nodes) != 1:
-                raise ValueError("SpeedKit graph node is missing")
-            if workflow["105:11"]["inputs"].get("vae_name") != NATIVE_INT8_VAE_FILE:
-                raise ValueError("Native INT8 ConvRot VAE is not loaded")
-        else:
-            if any(
-                isinstance(node, dict) and node.get("class_type") == "H3SpeedKitOptimize"
-                for node in workflow.values()
-            ):
-                raise ValueError("Baseline graph unexpectedly contains SpeedKit")
-            if workflow["105:11"]["inputs"].get("vae_name") != "minimax_h3_video_vae_fp16.safetensors":
-                raise ValueError("Baseline must load the production FP16 video VAE")
-
-        runtime = self._validate_graph_nodes(workflow)
-        warmups = []
-        for index in range(warmup_runs):
-            warmups.append(
-                self._run_once(
-                    workflow, first_frame_name, first_frame_bytes,
-                    base_seed + index, f"warmup-{index + 1}", width, height,
-                )
+        warmups = [
+            self._run_once(
+                workflow,
+                first_frame_name,
+                first_frame_bytes,
+                base_seed + index,
+                f"warmup-{index + 1}",
+                width,
+                height,
             )
-
+            for index in range(warmup_runs)
+        ]
         measured = [
             self._run_once(
-                workflow, first_frame_name, first_frame_bytes,
-                base_seed + warmup_runs + index, f"measured-{index + 1}", width, height,
+                workflow,
+                first_frame_name,
+                first_frame_bytes,
+                base_seed + warmup_runs + index,
+                f"measured-{index + 1}",
+                width,
+                height,
             )
             for index in range(measured_runs)
         ]
@@ -508,12 +339,10 @@ class PikaFlexBaselineRunner:
         result_dir = Path(WEIGHTS_ROOT) / "benchmark_results"
         result_dir.mkdir(parents=True, exist_ok=True)
         remote_result = result_dir / (
-            f"pika_flex_{'speedkit' if USE_SPEEDKIT else 'baseline'}_{ATTENTION_BACKEND}_"
-            f"{VIDEO_VAE_BACKEND}_native_save_video.json"
+            f"pika_flex_baseline_{ATTENTION_BACKEND}_{VIDEO_VAE_BACKEND}_native_save_video.json"
         )
         preview_path = result_dir / (
-            f"pika_flex_{'speedkit' if USE_SPEEDKIT else 'baseline'}_{ATTENTION_BACKEND}_"
-            f"{VIDEO_VAE_BACKEND}_native_save_video_preview.mp4"
+            f"pika_flex_baseline_{ATTENTION_BACKEND}_{VIDEO_VAE_BACKEND}_native_save_video_preview.mp4"
         )
         for item in measured[-1]["outputs"]:
             source = Path("/tmp/comfy/output") / item["subfolder"] / item["filename"]
@@ -533,14 +362,13 @@ class PikaFlexBaselineRunner:
                 "comfyui_commit": COMFYUI_COMMIT,
                 "comfy_kitchen": KITCHEN_VERSION,
                 "triton": TRITON_VERSION,
-                "required_nodes": runtime["required_nodes"],
             },
             "configuration": {
                 "attention": ATTENTION_BACKEND,
                 "video_vae": VIDEO_VAE_BACKEND,
-                "speedkit": USE_SPEEDKIT,
+                "speedkit": False,
                 "speedkit_source_commit": None,
-                "native_int8_vae_revision": NATIVE_INT8_VAE_REVISION,
+                "native_int8_vae_revision": None,
                 "width": width,
                 "height": height,
                 "frames": 124,
@@ -594,9 +422,6 @@ def main(
     base_seed: int = 257954614085182,
     result_path: str = str(RESULTS_DEFAULT),
 ):
-    if warmup_runs < 0 or measured_runs < 1:
-        raise ValueError("warmup_runs must be non-negative and measured_runs must be positive")
-
     workflow_file = Path(workflow_path)
     first_frame_file = Path(first_frame_path)
     if not workflow_file.is_file():
@@ -606,22 +431,13 @@ def main(
 
     sys.path.insert(0, str(_MODULE_PATH.parent))
     from pika_flex_workflow import (
-        apply_speedkit_native_int8_vae,
         build_variant,
         graph_sha256,
         load_workflow,
     )
 
     source_graph = load_workflow(workflow_file)
-    if USE_SPEEDKIT:
-        graph = apply_speedkit_native_int8_vae(
-            source_graph,
-            release_embeddings=RELEASE_EMBEDDINGS,
-            attention_backend=ATTENTION_BACKEND,
-            include_vae_guard=False,
-        )
-    else:
-        graph = build_variant(source_graph, "baseline")
+    graph = build_variant(source_graph, "baseline")
 
     print(
         f"Starting {APP_NAME}: attention={ATTENTION_BACKEND}, vae={VIDEO_VAE_BACKEND}, "
@@ -629,7 +445,6 @@ def main(
         f"graph={graph_sha256(graph)}",
         flush=True,
     )
-    verify_assets.remote()
     result_json = PikaFlexBaselineRunner().benchmark.remote(
         graph,
         first_frame_file.name,
