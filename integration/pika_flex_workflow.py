@@ -603,13 +603,14 @@ def apply_speedkit_native_int8_vae(
     *,
     release_embeddings: bool = False,
     attention_backend: str = "dense_int8",
+    include_vae_guard: bool = True,
 ) -> dict[str, dict[str, Any]]:
     """Use the native 36-block INT8 ConvRot VAE with one explicit attention owner.
 
-    The VAE is independent of SpeedKit's DiT attention choice.  Dense INT8 is
+    The VAE is independent of SpeedKit's DiT attention choice. Dense INT8 is
     the historical A/B path; Sage is the production-compatible qualification
-    path.  PyOpt INT8 remains dense-only because its existing graph contract
-    and qualification are separate.
+    path. The optional guard is retained for graph-structure validation, while
+    direct production runners can request the native loader without it.
     """
     if attention_backend == "dense_int8":
         result = apply_speedkit_sm120(graph, release_embeddings=release_embeddings)
@@ -626,14 +627,16 @@ def apply_speedkit_native_int8_vae(
     result["105:11"]["inputs"]["vae_name"] = (
         "minimax_h3_video_vae_int8_convrot.safetensors"
     )
-    result["160"] = {
-        "class_type": "H3VAEInt8Guard",
-        "inputs": {"vae": ["105:11", 0]},
-    }
     for node_id in ("105:10", "105:104"):
         if result[node_id]["inputs"].get("vae") != ["105:11", 0]:
             raise WorkflowContractError(f"{node_id} does not use the video VAE loader")
-        result[node_id]["inputs"]["vae"] = ["160", 0]
+        if include_vae_guard:
+            result[node_id]["inputs"]["vae"] = ["160", 0]
+    if include_vae_guard:
+        result["160"] = {
+            "class_type": "H3VAEInt8Guard",
+            "inputs": {"vae": ["105:11", 0]},
+        }
     LOGGER.info(
         "configured SpeedKit %s DiT with ComfyUI native INT8 ConvRot video VAE",
         attention_backend,

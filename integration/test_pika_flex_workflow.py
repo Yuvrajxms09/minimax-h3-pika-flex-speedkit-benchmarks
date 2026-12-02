@@ -153,6 +153,18 @@ class PikaFlexWorkflowTest(unittest.TestCase):
         self.assertEqual(graph["105:10"]["inputs"]["vae"], ["160", 0])
         self.assertEqual(graph["105:104"]["inputs"]["vae"], ["160", 0])
 
+    def test_native_int8_vae_can_use_direct_loader_path(self):
+        from .pika_flex_workflow import apply_speedkit_native_int8_vae
+
+        graph = apply_speedkit_native_int8_vae(
+            self.graph,
+            attention_backend="sage",
+            include_vae_guard=False,
+        )
+        self.assertNotIn("160", graph)
+        self.assertEqual(graph["105:10"]["inputs"]["vae"], ["105:11", 0])
+        self.assertEqual(graph["105:104"]["inputs"]["vae"], ["105:11", 0])
+
     def test_comfystreamer_output_preserves_native_vae_and_replaces_only_output_boundary(self):
         from .pika_flex_workflow import apply_speedkit_native_int8_vae
 

@@ -48,8 +48,10 @@ quality was materially worse than native INT8 ConvRot.
 The source graph is [`integration/workflows/i2v_v1_pika_flex.json`](../integration/workflows/i2v_v1_pika_flex.json).
 [`apply_speedkit_native_int8_vae`](../integration/pika_flex_workflow.py) places
 SpeedKit after the fixed LoRA and routes both first-frame I2V encode and final
-video decode through the guarded native INT8 VAE. It preserves the audio VAE,
-prompt, input, six sigmas, frame count and sampler.
+video decode through the native INT8 VAE loader. The standalone Modal runners
+use this direct loader path; the shared helper's optional guard is only a
+structure-validation aid. It preserves the audio VAE, prompt, input, six
+sigmas, frame count and sampler.
 [`apply_comfystreamer_output_stream`](../integration/pika_flex_workflow.py)
 replaces the original video decode, audio decode and `CreateVideo`/`SaveVideo`
 boundary with registered streaming nodes. The DiT and conditioning graph
