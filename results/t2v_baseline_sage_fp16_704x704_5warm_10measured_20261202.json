@@ -1,0 +1,230 @@
+{
+  "app": "h3-pika-flex-t2v-baseline-v039",
+  "comfy_execution_summary": {
+    "max": 17.02,
+    "mean": 16.834,
+    "median": 16.825,
+    "min": 16.74
+  },
+  "configuration": {
+    "attention": "sage",
+    "duration_seconds": 5.0,
+    "fps": 24,
+    "frames": 124,
+    "height": 704,
+    "lora": "minimax/pika_h3_flex_fl2va_v1_bf16.safetensors",
+    "lora_strength": 1.0,
+    "native_int8_vae_revision": null,
+    "output": "native_save_video",
+    "sampler": "lcm",
+    "speedkit": false,
+    "speedkit_source_commit": null,
+    "steps": 6,
+    "video_vae": "native_fp16",
+    "width": 704,
+    "workflow": "t2v_v1_pika_flex.json"
+  },
+  "graph_sha256": "4fe8b521082fec04f37f26dfc071008d75c14cc9653e4ef7841feb5a8e66863e",
+  "measured": [
+    {
+      "comfy_execution_seconds": 16.74,
+      "label": "measured-1",
+      "outputs": [
+        {
+          "bytes": 890725,
+          "filename": "measured_1_257954614085187_00001_.mp4",
+          "subfolder": "benchmark/t2v_baseline",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "c95ea679-da60-4c3a-8c94-3751918261a3",
+      "seed": 257954614085187,
+      "wall_seconds": 17.184358484
+    },
+    {
+      "comfy_execution_seconds": 16.84,
+      "label": "measured-2",
+      "outputs": [
+        {
+          "bytes": 804232,
+          "filename": "measured_2_257954614085188_00001_.mp4",
+          "subfolder": "benchmark/t2v_baseline",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "e09ec817-7e4c-4f97-9fc5-72dcc0b23332",
+      "seed": 257954614085188,
+      "wall_seconds": 17.279368878000014
+    },
+    {
+      "comfy_execution_seconds": 16.85,
+      "label": "measured-3",
+      "outputs": [
+        {
+          "bytes": 886687,
+          "filename": "measured_3_257954614085189_00001_.mp4",
+          "subfolder": "benchmark/t2v_baseline",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "2e2871a2-0983-4ccb-932a-689430343881",
+      "seed": 257954614085189,
+      "wall_seconds": 17.27457029200002
+    },
+    {
+      "comfy_execution_seconds": 16.9,
+      "label": "measured-4",
+      "outputs": [
+        {
+          "bytes": 731467,
+          "filename": "measured_4_257954614085190_00001_.mp4",
+          "subfolder": "benchmark/t2v_baseline",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "cfdfd56d-fc5d-437a-bb3d-252672ccc7d0",
+      "seed": 257954614085190,
+      "wall_seconds": 17.333653372999976
+    },
+    {
+      "comfy_execution_seconds": 16.77,
+      "label": "measured-5",
+      "outputs": [
+        {
+          "bytes": 787470,
+          "filename": "measured_5_257954614085191_00001_.mp4",
+          "subfolder": "benchmark/t2v_baseline",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "b6eb01ec-9567-415b-b98d-075783fe133f",
+      "seed": 257954614085191,
+      "wall_seconds": 17.220142647999978
+    },
+    {
+      "comfy_execution_seconds": 16.8,
+      "label": "measured-6",
+      "outputs": [
+        {
+          "bytes": 767597,
+          "filename": "measured_6_257954614085192_00001_.mp4",
+          "subfolder": "benchmark/t2v_baseline",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "1a2f7d30-178d-4f6b-9be9-19df628a6de9",
+      "seed": 257954614085192,
+      "wall_seconds": 17.240369842999996
+    },
+    {
+      "comfy_execution_seconds": 16.81,
+      "label": "measured-7",
+      "outputs": [
+        {
+          "bytes": 874953,
+          "filename": "measured_7_257954614085193_00001_.mp4",
+          "subfolder": "benchmark/t2v_baseline",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "8bf7e5e6-8b19-447a-888b-f1e5ec9f7be4",
+      "seed": 257954614085193,
+      "wall_seconds": 17.241535035
+    },
+    {
+      "comfy_execution_seconds": 17.02,
+      "label": "measured-8",
+      "outputs": [
+        {
+          "bytes": 889486,
+          "filename": "measured_8_257954614085194_00001_.mp4",
+          "subfolder": "benchmark/t2v_baseline",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "b6f31455-6e05-4497-bf25-8b2cd3bac303",
+      "seed": 257954614085194,
+      "wall_seconds": 17.46383486199997
+    },
+    {
+      "comfy_execution_seconds": 16.77,
+      "label": "measured-9",
+      "outputs": [
+        {
+          "bytes": 713100,
+          "filename": "measured_9_257954614085195_00001_.mp4",
+          "subfolder": "benchmark/t2v_baseline",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "9938b797-2d38-4bb6-b4cb-7cad0798bbfc",
+      "seed": 257954614085195,
+      "wall_seconds": 17.22564016299998
+    },
+    {
+      "comfy_execution_seconds": 16.84,
+      "label": "measured-10",
+      "outputs": [
+        {
+          "bytes": 872240,
+          "filename": "measured_10_257954614085196_00001_.mp4",
+          "subfolder": "benchmark/t2v_baseline",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "3e197083-a397-480d-8495-f73af6575d74",
+      "seed": 257954614085196,
+      "wall_seconds": 17.275518771999998
+    }
+  ],
+  "measured_runs": 10,
+  "preview_artifact": "/weights/benchmark_results/pika_flex_t2v_baseline_native_save_video_704x704_preview.mp4",
+  "remote_result": "/weights/benchmark_results/pika_flex_t2v_baseline_native_save_video_704x704.json",
+  "runtime": {
+    "comfy_kitchen": "0.2.36",
+    "comfyui_commit": "b0b743566f65daafc423b4fea8a2fbda94b3384a",
+    "comfyui_ref": "v0.39.0",
+    "cuda": "13.0",
+    "gpu": {
+      "driver_version": "620.70.06",
+      "memory_total_mib": 97887,
+      "memory_used_mib": 39943,
+      "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    },
+    "gpu_request": "RTX-PRO-6000",
+    "torch_prefix": "2.12.0",
+    "triton": "3.7.0"
+  },
+  "summary": {
+    "count": 10,
+    "max": 17.46383486199997,
+    "mean": 17.273899234999995,
+    "median": 17.25805266350001,
+    "min": 17.184358484,
+    "stdev": 0.07823540400575917
+  },
+  "timestamp_utc": "2026-12-02T14:21:17.296384+00:00",
+  "warmup": [
+    {
+      "label": "warmup-1",
+      "wall_seconds": 48.685401492
+    },
+    {
+      "label": "warmup-2",
+      "wall_seconds": 17.132792406
+    },
+    {
+      "label": "warmup-3",
+      "wall_seconds": 17.101811842000004
+    },
+    {
+      "label": "warmup-4",
+      "wall_seconds": 17.198781980999996
+    },
+    {
+      "label": "warmup-5",
+      "wall_seconds": 17.252530403999998
+    }
+  ],
+  "warmup_runs": 5
+}

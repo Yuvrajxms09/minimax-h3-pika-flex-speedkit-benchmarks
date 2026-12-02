@@ -1,6 +1,6 @@
 # MiniMax H3 Pika Flex · SpeedKit and MagicHour benchmarks
 
-Private handoff repository for the fixed MiniMax H3 Pika Flex I2V workflow on an RTX PRO 6000 Blackwell (SM120).
+Reproducible handoff repository for the fixed MiniMax H3 Pika Flex workflows on an RTX PRO 6000 Blackwell (SM120).
 
 **New chat? Read [`docs/HANDOFF.md`](docs/HANDOFF.md) first.** It gives the
 fixed contract, measured and untested states, code map, profiler bottlenecks,
@@ -11,7 +11,7 @@ for implementation, benchmarking and evidence rules.
 
 This repository contains the actual SpeedKit integration used for the ComfyUI 0.39 benchmark, the repeatable Modal and MagicHour harnesses, pinned compatibility data, and the raw JSON timing evidence. It does not contain model weights, API keys, compiled CUDA binaries, or production deployment credentials.
 
-The [exact best measured configuration](docs/BEST_CONFIG.md) is SpeedKit dense INT8, native INT8 ConvRot video VAE, and ComfyStreamerH3 output: **15.493 s median**. Its native `SaveVideo` control measured 15.709 s (**1.38% lower latency**); the fastest retained Sage-preserving stack measured 16.589912 s. The current retained top three deliberately exclude the rejected PyOpt INT8 VAE arm; the handoff decision and complete tried/rejected optimization list are in [`docs/OPTIMIZATION_STATUS.md`](docs/OPTIMIZATION_STATUS.md).
+The [exact best measured configuration](docs/BEST_CONFIG.md) is SpeedKit dense INT8, native INT8 ConvRot video VAE, and ComfyStreamerH3 output: **15.493 s median**. Its native `SaveVideo` control measured 15.709 s (**1.38% lower latency**); the fastest retained Sage-preserving stack measured 16.589912 s. **Dense SpeedKit + native INT8 VAE is now the finalized Priority 1 optimized stack.** The five-case visual/audio review found no human-visible quality regression; Sage + FP16 remains the rollback/reference path. The current retained top three deliberately exclude the rejected PyOpt INT8 VAE arm; the handoff decision and complete tried/rejected optimization list are in [`docs/OPTIMIZATION_STATUS.md`](docs/OPTIMIZATION_STATUS.md), with the quality evidence in [`docs/QUALITY_REVIEW_2026-12-02.md`](docs/QUALITY_REVIEW_2026-12-02.md).
 
 The attached Colab notebook can use the same two native-`SaveVideo` arms through the added `/content` setup and execution cells. See [`docs/COLAB_NOTEBOOK_INTEGRATION.md`](docs/COLAB_NOTEBOOK_INTEGRATION.md); model weights stay in `/content/ComfyUI/models` and are never committed to this repository.
 
@@ -27,7 +27,9 @@ same-image VAE A/B and selected native INT8 ConvRot candidate are in
 
 All qualification tests are hard-gated to CUDA 13.0, PyTorch `2.12.0+cu130`,
 Triton 3.7.0, ComfyUI 0.39.0 at the pinned commit, Comfy-Kitchen 0.2.36,
-SageAttention 2.2.0, and the RTX PRO 6000/SM120. The compatibility-port rule
+and the RTX PRO 6000/SM120. SageAttention 2.2.0 is installed only for the
+baseline and Sage-preserving arms; the Dense SpeedKit arm removes the Sage
+override and uses Comfy-Kitchen's dense INT8 attention. The compatibility-port rule
 for candidates that fail on 0.39 is documented in the assessment and
 implementation notes: reproduce upstream first, diff the API/forward/patcher
 contracts, then add an explicit v0.39 port with runtime evidence.
@@ -40,7 +42,7 @@ contracts, then add an explicit v0.39 port with runtime evidence.
 - LoRA: `minimax/pika_h3_flex_fl2va_v1_bf16.safetensors`, strength `1.0`.
 - No Sol Attention and no alternate turbo LoRA.
 - No intentional offloading.
-- SageAttention is the production default. Dense INT8 is an explicit A/B arm only.
+- SageAttention remains the baseline/rollback default. The finalized Priority 1 optimized arm uses SpeedKit dense INT8.
 
 The Pika Flex LoRA is fixed at strength `1.0`; changing it invalidates the comparison. The six-step LCM sigma schedule is also fixed. Repository examples using Turbo, Larry, FastH3, sparse attention, or another sampler are research references only.
 
@@ -89,7 +91,7 @@ from this ranking because it was rejected as a VAE choice.
 
 Relative to the ComfyUI 0.39 Sage baseline at **18.406 s**, the fastest complete configuration measures **15.493 s**: **2.913 s / 15.83% lower latency**. The native-output version measures **15.709 s**, and the Sage-preserving SpeedKit + native INT8 VAE configuration measures **16.590 s**. The streaming output change was directly tested against the 15.709 s native-output configuration.
 
-The VAE comparison used a later isolated Modal image; its **17.311 s** FP16 arm is the valid direct control for the **15.709 s** dense INT8 + native INT8 arm, a **9.25%** end-to-end reduction. The separate **16.590 s** Sage + native INT8 run establishes the fastest Sage-preserving stack. Native INT8 ConvRot is selected for further SpeedKit optimization, but video and audio quality were only checked on limited evidence; production still uses the FP16 VAE and SageAttention until broader qualification. The native INT8 change affects only the video VAE; it preserves the fixed Pika Flex LoRA, six-step schedule, and audio VAE.
+The VAE comparison used a later isolated Modal image; its **17.311 s** FP16 arm is the valid direct control for the **15.709 s** dense INT8 + native INT8 arm, a **9.25%** end-to-end reduction. The separate **16.590 s** Sage + native INT8 run establishes the fastest Sage-preserving stack. Dense SpeedKit + native INT8 VAE is now the finalized Priority 1 stack after the five-case visual/audio review documented in [`docs/QUALITY_REVIEW_2026-12-02.md`](docs/QUALITY_REVIEW_2026-12-02.md). The native INT8 change affects only the video VAE; it preserves the fixed Pika Flex LoRA, six-step schedule, and audio VAE. Sage + FP16 remains the rollback/reference path pending broader production qualification.
 
 The ComfyStreamerH3 output-boundary A/B measured **15.493 s** median on the same dense/native-INT8 stack, **0.217 s / 1.38% lower** than the `15.709 s` native `SaveVideo` reference. It changes output decode/packing/encoding only; dense INT8 DiT, native INT8 VAE, LoRA and six-step sampling remain fixed. Audio overlap is explicitly disabled for ComfyUI 0.39 because its side-thread VAE load races the global model cache; audio remains serial and the result report records that choice.
 
@@ -170,6 +172,34 @@ modal run integration/modal_pika_flex_sage_native_int8.py \
 ```
 
 The Modal image builds SageAttention 2.2.0 for SM120 and SpeedKit's CUTLASS 4.5 kernels. Model files are loaded from the existing `h3-weights` Modal Volume through `snapshot_download`; the benchmark app is ephemeral and does not alter the production `h3-render` deployment.
+
+### T2V resolution sweep and runner files
+
+The T2V sweep measured Sage + FP16 VAE against Dense SpeedKit + native INT8
+ConvRot VAE with five warmups and ten measured requests at both 704×704 and
+1024×1024. Dense SpeedKit was approximately 13.3% faster by ratio at 704×704
+and 13.6% faster at 1024×1024. The exact means, medians and raw records are
+in [`docs/RESULTS.md`](docs/RESULTS.md#t2v-resolution-sweep-704704-and-10241024).
+
+Individual Modal files:
+
+- [`integration/modal_pika_flex_t2v_baseline.py`](integration/modal_pika_flex_t2v_baseline.py)
+  — SageAttention + FP16 VAE benchmark control.
+- [`integration/modal_pika_flex_t2v_dense_native_int8.py`](integration/modal_pika_flex_t2v_dense_native_int8.py)
+  — Dense SpeedKit + native INT8 VAE benchmark arm.
+- [`integration/modal_pika_flex_t2v_dense_native_int8_inference.py`](integration/modal_pika_flex_t2v_dense_native_int8_inference.py)
+  — one-shot Dense SpeedKit + native INT8 VAE inference without benchmark loops.
+- [`integration/modal_pika_flex_dense_native_int8_inference.py`](integration/modal_pika_flex_dense_native_int8_inference.py)
+  — one-shot optimized I2V inference without benchmark loops.
+
+The optimized runner does not install this entire Git repository as a Python
+package. Modal copies this repository's `speedkit/` directory directly into
+the image at `/opt/ComfyUI/custom_nodes/ComfyUI-H3-SpeedKit`, where ComfyUI
+loads it as the custom node. The image then clones NVIDIA CUTLASS v4.5.0 into
+`/opt/cutlass` only to compile the native SM120 kernels. It does not clone the
+upstream SpeedKit repository at runtime. The native INT8 VAE is loaded from
+the existing `h3-weights` Modal Volume; it is not downloaded by these runner
+files.
 
 Profile the fastest measured complete configuration with PyTorch Profiler in an isolated app. This runs five ordinary warmups and one diagnostic trace; the traced wall time is not a replacement for the unprofiled 15.493 s median.
 

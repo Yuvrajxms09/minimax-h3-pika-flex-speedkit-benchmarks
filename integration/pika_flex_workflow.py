@@ -14,6 +14,8 @@ Every transform is explicit about its boundary:
 * TensorRT engine construction, strict H3 FlashAttention A/B, and the fixed
   PyOpt VAE CUDA-graph boundary are explicit opt-in paths. The full dynamic
   ComfyUI graph is never captured.
+* The supplied Pika Flex T2V graph has its own node-ID contract and is adapted
+  explicitly rather than being treated as an I2V graph.
 
 No transform changes the Pika Flex LoRA, sampler, sigma schedule, or frame
 shape. Sol attention and alternate LoRAs are intentionally absent.
@@ -641,6 +643,123 @@ def apply_speedkit_native_int8_vae(
         "configured SpeedKit %s DiT with ComfyUI native INT8 ConvRot video VAE",
         attention_backend,
     )
+    return result
+
+
+def validate_t2v_production_graph(graph: Mapping[str, Any]) -> None:
+    """Validate the API graph contract used by the supplied Pika Flex T2V workflow."""
+
+    expected_nodes = {
+        "105:6": "UNETLoader",
+        "105:9": "ManualSigmas",
+        "105:10": "VAEDecode",
+        "105:11": "VAELoader",
+        "105:13": "CLIPLoader",
+        "105:14": "SamplerCustomAdvanced",
+        "105:15": "RandomNoise",
+        "105:16": "BasicGuider",
+        "105:17": "KSamplerSelect",
+        "105:23": "VAEDecodeAudio",
+        "105:24": "VAELoader",
+        "105:91": "CreateVideo",
+        "105:104": "MiniMaxH3ImageToVideo",
+        "105:107": "ComfyMathExpression",
+        "105:111": "PrimitiveFloat",
+        "116": "PathchSageAttentionKJ",
+        "117": "LoraLoaderModelOnly",
+        "118": "PrimitiveInt",
+        "119": "PrimitiveInt",
+        "92": "SaveVideo",
+    }
+    for node_id, class_type in expected_nodes.items():
+        _node(graph, node_id, class_type)
+
+    expected_inputs = (
+        ("105:6", "UNETLoader", "unet_name", "minimax_h3_fl2va_pruned_int8_convrot.safetensors"),
+        ("105:9", "ManualSigmas", "sigmas", "1.0, 0.972973, 0.923077, 0.8, 0.571429, 0.333333, 0.0"),
+        ("105:11", "VAELoader", "vae_name", "minimax_h3_video_vae_fp16.safetensors"),
+        ("105:13", "CLIPLoader", "clip_name", "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"),
+        ("105:13", "CLIPLoader", "type", "minimax"),
+        ("105:17", "KSamplerSelect", "sampler_name", "lcm"),
+        ("105:24", "VAELoader", "vae_name", "minimax_h3_audio_vae_fp32.safetensors"),
+        ("105:91", "CreateVideo", "fps", 24),
+        ("105:111", "PrimitiveFloat", "value", 5),
+        ("116", "PathchSageAttentionKJ", "sage_attention", "auto"),
+        ("116", "PathchSageAttentionKJ", "allow_compile", False),
+        ("117", "LoraLoaderModelOnly", "strength_model", 1.0),
+    )
+    for node_id, class_type, key, expected in expected_inputs:
+        _require_input(graph, node_id, class_type, key, expected)
+
+    lora_name = graph["117"]["inputs"].get("lora_name")
+    if lora_name not in {
+        "minimax/pika_h3_flex_fl2va_v1_bf16.safetensors",
+        "minimax_h3_flex_fl2va_v1_bf16.safetensors",
+    }:
+        raise WorkflowContractError(
+            "T2V graph must use the fixed Pika Flex LoRA; accepted loader names are "
+            "the canonical nested path and its exported basename alias"
+        )
+
+    _require_input(graph, "116", "PathchSageAttentionKJ", "model", ["105:6", 0])
+    _require_input(graph, "117", "LoraLoaderModelOnly", "model", ["116", 0])
+    _require_input(graph, "105:16", "BasicGuider", "model", ["117", 0])
+    _require_input(graph, "105:16", "BasicGuider", "conditioning", ["105:104", 0])
+    _require_input(graph, "105:14", "SamplerCustomAdvanced", "latent_image", ["105:104", 1])
+    if graph["105:104"]["inputs"].get("vae") != ["105:11", 0]:
+        raise WorkflowContractError("T2V conditioning must use the production video VAE")
+    if graph["105:10"]["inputs"].get("vae") != ["105:11", 0]:
+        raise WorkflowContractError("T2V decode must use the production video VAE")
+    if graph["105:23"]["inputs"].get("vae") != ["105:24", 0]:
+        raise WorkflowContractError("T2V audio decode must use the production audio VAE")
+
+
+def apply_t2v_speedkit_native_int8_vae(
+    graph: Mapping[str, Any],
+    *,
+    release_embeddings: bool = False,
+    attention_backend: str = "dense_int8",
+) -> dict[str, dict[str, Any]]:
+    """Apply the qualified Dense SpeedKit + native INT8 VAE arm to the T2V graph."""
+
+    validate_t2v_production_graph(graph)
+    if attention_backend not in {"dense_int8", "sage"}:
+        raise WorkflowContractError(
+            "T2V SpeedKit qualification supports only dense_int8 or sage attention"
+        )
+    if any(
+        isinstance(node, Mapping) and node.get("class_type") == SPEEDKIT_NODE
+        for node in graph.values()
+    ):
+        raise WorkflowContractError("T2V graph already contains a SpeedKit patch")
+
+    result = copy.deepcopy(graph)
+    lora = _node(result, "117", "LoraLoaderModelOnly")
+    lora["inputs"]["lora_name"] = "minimax/pika_h3_flex_fl2va_v1_bf16.safetensors"
+    if attention_backend == "dense_int8":
+        del result["116"]
+        lora["inputs"]["model"] = ["105:6", 0]
+    else:
+        lora["inputs"]["model"] = ["116", 0]
+
+    speedkit_id = _allocate_node_id(result)
+    result[speedkit_id] = {
+        "class_type": SPEEDKIT_NODE,
+        "inputs": {
+            "enabled": True,
+            "strict": True,
+            "attention_backend": attention_backend,
+            "release_embeddings": release_embeddings,
+            "model": ["117", 0],
+        },
+    }
+    result["105:16"]["inputs"]["model"] = [speedkit_id, 0]
+    result["105:11"]["inputs"]["vae_name"] = "minimax_h3_video_vae_int8_convrot.safetensors"
+
+    for node_id in ("105:10", "105:104"):
+        if result[node_id]["inputs"].get("vae") != ["105:11", 0]:
+            raise WorkflowContractError(f"{node_id} must remain connected to the T2V video VAE loader")
+
     return result
 
 

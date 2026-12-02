@@ -1,0 +1,230 @@
+{
+  "app": "h3-pika-flex-t2v-dense-int8-vae-v039",
+  "comfy_execution_summary": {
+    "max": 38.57,
+    "mean": 37.99,
+    "median": 37.785,
+    "min": 37.66
+  },
+  "configuration": {
+    "attention": "dense_int8",
+    "duration_seconds": 5.0,
+    "fps": 24,
+    "frames": 124,
+    "height": 1024,
+    "lora": "minimax/pika_h3_flex_fl2va_v1_bf16.safetensors",
+    "lora_strength": 1.0,
+    "native_int8_vae_revision": "4b53a35191437de05370da548e59aeabe2a5a09a",
+    "output": "native_save_video",
+    "sampler": "lcm",
+    "speedkit": true,
+    "speedkit_source_commit": "c96d05099ef67fd4594655c51180cc929f82bccc",
+    "steps": 6,
+    "video_vae": "native_int8_convrot",
+    "width": 1024,
+    "workflow": "t2v_v1_pika_flex.json"
+  },
+  "graph_sha256": "8412ab3c573cf2d74b6a8c69816b2ff6c81e25e19bb8e29baf1a48b64d453d0e",
+  "measured": [
+    {
+      "comfy_execution_seconds": 37.66,
+      "label": "measured-1",
+      "outputs": [
+        {
+          "bytes": 1512518,
+          "filename": "measured_1_257954614085187_00001_.mp4",
+          "subfolder": "benchmark/t2v_dense",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "dea2c5a7-3850-48fc-9478-2d43fbd4331f",
+      "seed": 257954614085187,
+      "wall_seconds": 38.100762497999995
+    },
+    {
+      "comfy_execution_seconds": 38.38,
+      "label": "measured-2",
+      "outputs": [
+        {
+          "bytes": 1390270,
+          "filename": "measured_2_257954614085188_00001_.mp4",
+          "subfolder": "benchmark/t2v_dense",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "65e7be7a-1f48-40b1-b107-913022324df3",
+      "seed": 257954614085188,
+      "wall_seconds": 38.93445473100002
+    },
+    {
+      "comfy_execution_seconds": 38.01,
+      "label": "measured-3",
+      "outputs": [
+        {
+          "bytes": 1276678,
+          "filename": "measured_3_257954614085189_00001_.mp4",
+          "subfolder": "benchmark/t2v_dense",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "ce9ada0b-2a0e-4b51-ae6b-0da550cb71ec",
+      "seed": 257954614085189,
+      "wall_seconds": 38.54596596499999
+    },
+    {
+      "comfy_execution_seconds": 37.77,
+      "label": "measured-4",
+      "outputs": [
+        {
+          "bytes": 1435072,
+          "filename": "measured_4_257954614085190_00001_.mp4",
+          "subfolder": "benchmark/t2v_dense",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "812e146b-556c-4e3c-9c61-a17e47aba4a9",
+      "seed": 257954614085190,
+      "wall_seconds": 38.295666178999966
+    },
+    {
+      "comfy_execution_seconds": 37.75,
+      "label": "measured-5",
+      "outputs": [
+        {
+          "bytes": 1280609,
+          "filename": "measured_5_257954614085191_00001_.mp4",
+          "subfolder": "benchmark/t2v_dense",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "a3975f30-9f15-48c1-b327-ebd2bddd4054",
+      "seed": 257954614085191,
+      "wall_seconds": 38.27101489300003
+    },
+    {
+      "comfy_execution_seconds": 37.78,
+      "label": "measured-6",
+      "outputs": [
+        {
+          "bytes": 1535633,
+          "filename": "measured_6_257954614085192_00001_.mp4",
+          "subfolder": "benchmark/t2v_dense",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "1e4521e6-1084-40d7-9516-562c028879b0",
+      "seed": 257954614085192,
+      "wall_seconds": 38.194027484
+    },
+    {
+      "comfy_execution_seconds": 37.79,
+      "label": "measured-7",
+      "outputs": [
+        {
+          "bytes": 1321649,
+          "filename": "measured_7_257954614085193_00001_.mp4",
+          "subfolder": "benchmark/t2v_dense",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "2c82653b-bb61-44d8-99e1-be36cbe6f608",
+      "seed": 257954614085193,
+      "wall_seconds": 38.278149940999924
+    },
+    {
+      "comfy_execution_seconds": 38.46,
+      "label": "measured-8",
+      "outputs": [
+        {
+          "bytes": 1455074,
+          "filename": "measured_8_257954614085194_00001_.mp4",
+          "subfolder": "benchmark/t2v_dense",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "539c8190-2807-4c84-b0e8-50c12004eb4c",
+      "seed": 257954614085194,
+      "wall_seconds": 38.90004982300002
+    },
+    {
+      "comfy_execution_seconds": 37.73,
+      "label": "measured-9",
+      "outputs": [
+        {
+          "bytes": 1154307,
+          "filename": "measured_9_257954614085195_00001_.mp4",
+          "subfolder": "benchmark/t2v_dense",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "2fab6b62-db40-49cc-a449-2c70ec473c2e",
+      "seed": 257954614085195,
+      "wall_seconds": 38.159211425999956
+    },
+    {
+      "comfy_execution_seconds": 38.57,
+      "label": "measured-10",
+      "outputs": [
+        {
+          "bytes": 1435291,
+          "filename": "measured_10_257954614085196_00001_.mp4",
+          "subfolder": "benchmark/t2v_dense",
+          "type": "output"
+        }
+      ],
+      "prompt_id": "647af87a-340c-42b6-8467-7004776969a5",
+      "seed": 257954614085196,
+      "wall_seconds": 38.988557945000025
+    }
+  ],
+  "measured_runs": 10,
+  "preview_artifact": "/weights/benchmark_results/pika_flex_t2v_dense_native_save_video_1024x1024_preview.mp4",
+  "remote_result": "/weights/benchmark_results/pika_flex_t2v_dense_native_save_video_1024x1024.json",
+  "runtime": {
+    "comfy_kitchen": "0.2.36",
+    "comfyui_commit": "b0b743566f65daafc423b4fea8a2fbda94b3384a",
+    "comfyui_ref": "v0.39.0",
+    "cuda": "13.0",
+    "gpu": {
+      "driver_version": "620.70.06",
+      "memory_total_mib": 97887,
+      "memory_used_mib": 37632,
+      "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    },
+    "gpu_request": "RTX-PRO-6000",
+    "torch_prefix": "2.12.0",
+    "triton": "3.7.0"
+  },
+  "summary": {
+    "count": 10,
+    "max": 38.988557945000025,
+    "mean": 38.466786088499994,
+    "median": 38.286908059999945,
+    "min": 38.100762497999995,
+    "stdev": 0.3481875970396997
+  },
+  "timestamp_utc": "2026-12-02T14:50:04.973281+00:00",
+  "warmup": [
+    {
+      "label": "warmup-1",
+      "wall_seconds": 106.064840746
+    },
+    {
+      "label": "warmup-2",
+      "wall_seconds": 50.21604364199999
+    },
+    {
+      "label": "warmup-3",
+      "wall_seconds": 38.00909080299999
+    },
+    {
+      "label": "warmup-4",
+      "wall_seconds": 38.93068575699999
+    },
+    {
+      "label": "warmup-5",
+      "wall_seconds": 38.70484619300004
+    }
+  ],
+  "warmup_runs": 5
+}

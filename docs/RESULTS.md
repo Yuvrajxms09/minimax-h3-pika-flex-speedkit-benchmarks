@@ -4,8 +4,11 @@ Benchmark dates: 2026-12-01; best-configuration PyTorch profile: 2026-12-02
 (Asia/Kolkata).
 
 The exact selected contract and direct output-path evidence are in
-[`BEST_CONFIG.md`](BEST_CONFIG.md). The profiler breakdown and its different
-timing boundary are in [`E2E_PROFILE_2026-12-02.md`](E2E_PROFILE_2026-12-02.md).
+[`BEST_CONFIG.md`](BEST_CONFIG.md). Dense SpeedKit + native INT8 VAE is the
+finalized Priority 1 optimized stack; its five-case visual/audio review is in
+[`QUALITY_REVIEW_2026-12-02.md`](QUALITY_REVIEW_2026-12-02.md). The profiler
+breakdown and its different timing boundary are in
+[`E2E_PROFILE_2026-12-02.md`](E2E_PROFILE_2026-12-02.md).
 
 For the repository-level evidence assessment and remaining optimization plan, see [`REPOSITORY_ASSESSMENT.md`](REPOSITORY_ASSESSMENT.md). This results file records measured runs; it does not promote alternate repository recipes into production.
 
@@ -57,6 +60,45 @@ Raw rerun files:
 - [`rerun_2warm_5measured_baseline_sage_fp16_704x704.json`](../results/rerun_2warm_5measured_baseline_sage_fp16_704x704.json)
 - [`rerun_2warm_5measured_dense_native_int8_704x704.json`](../results/rerun_2warm_5measured_dense_native_int8_704x704.json)
 - [`rerun_2warm_5measured_sage_native_int8_704x704.json`](../results/rerun_2warm_5measured_sage_native_int8_704x704.json)
+
+## T2V resolution sweep: 704×704 and 1024×1024
+
+On 2026-12-02, the supplied Pika Flex T2V graph was measured on the same
+CUDA 13 / ComfyUI 0.39 / Comfy-Kitchen 0.2.36 / RTX PRO 6000 environment at
+both requested square resolutions. Each arm used five warmups followed by ten
+measured complete prompt-to-MP4 requests, with the same base seed and seed
+sequence between the baseline and optimized arms. The first warmup includes
+model initialization and kernel compilation; it is excluded from the measured
+statistics.
+
+| Resolution | Arm | Warmups (s) | Measured mean | Median | Min–max | Stdev | Comfy mean / median |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 704×704 | Sage + FP16 VAE baseline | 48.685, 17.133, 17.102, 17.199, 17.253 | 17.273899 s | **17.258053 s** | 17.184358–17.463835 s | 0.078235 s | 16.834 / 16.825 s |
+| 704×704 | Dense SpeedKit + native INT8 ConvRot VAE | 60.572, 19.191, 15.130, 15.099, 15.309 | 15.224006 s | **15.234889 s** | 15.076796–15.359722 s | 0.082530 s | 14.768 / 14.795 s |
+| 1024×1024 | Sage + FP16 VAE baseline | 70.947, 42.994, 43.336, 43.167, 43.887 | 43.500935 s | **43.496960 s** | 43.377994–43.624225 s | 0.089516 s | 43.103 / 43.100 s |
+| 1024×1024 | Dense SpeedKit + native INT8 ConvRot VAE | 106.065, 50.216, 38.009, 38.931, 38.705 | 38.466786 s | **38.286908 s** | 38.100762–38.988558 s | 0.348188 s | 37.990 / 37.785 s |
+
+Relative to the matched Sage + FP16 baseline:
+
+- **704×704:** Dense SpeedKit + native INT8 VAE reduced median latency by
+  **2.023164 s / 11.7230%** and was **13.2798% faster by ratio**. By mean,
+  the reduction was **2.049893 s / 11.8670%**, or **13.4649% faster by ratio**.
+- **1024×1024:** Dense SpeedKit + native INT8 VAE reduced median latency by
+  **5.210052 s / 11.9780%** and was **13.6079% faster by ratio**. By mean,
+  the reduction was **5.034148 s / 11.5725%**, or **13.0870% faster by ratio**.
+
+All 40 measured requests produced one MP4 output. The optimized arm remained
+strict: SpeedKit was configured with `strict=True`, so an unsupported layout
+or kernel preflight failure would abort the request rather than silently use
+the original model. These T2V measurements do not change the fixed I2V
+Priority 1 ranking.
+
+Raw records:
+
+- [`t2v_baseline_sage_fp16_704x704_5warm_10measured_20261202.json`](../results/t2v_baseline_sage_fp16_704x704_5warm_10measured_20261202.json)
+- [`t2v_dense_native_int8_704x704_5warm_10measured_20261202.json`](../results/t2v_dense_native_int8_704x704_5warm_10measured_20261202.json)
+- [`t2v_baseline_sage_fp16_1024x1024_5warm_10measured_20261202.json`](../results/t2v_baseline_sage_fp16_1024x1024_5warm_10measured_20261202.json)
+- [`t2v_dense_native_int8_1024x1024_5warm_10measured_20261202.json`](../results/t2v_dense_native_int8_1024x1024_5warm_10measured_20261202.json)
 
 ## Modal timings
 
@@ -127,7 +169,7 @@ just denoising time.
 
 | Rank | Configuration | Median | Difference vs Sage baseline | Relative speed | Status |
 | ---: | --- | ---: | ---: | ---: | --- |
-| 1 | **SpeedKit dense INT8 + native INT8 ConvRot VAE + ComfyStreamerH3 output** | **15.492775 s** | **2.912973 s lower / 15.83% lower latency** | **18.80% faster by ratio** | Fastest measured complete output path; dense attention remains experimental |
+| 1 | **P1: SpeedKit dense INT8 + native INT8 ConvRot VAE + ComfyStreamerH3 output** | **15.492775 s** | **2.912973 s lower / 15.83% lower latency** | **18.80% faster by ratio** | Finalized Priority 1 complete output path; broader production qualification remains |
 | 2 | **SpeedKit dense INT8 + native INT8 ConvRot VAE + native `SaveVideo`** | **15.709350 s** | **2.696398 s lower / 14.65% lower latency** | **17.16% faster by ratio** | Direct output-path control |
 | 3 | **SpeedKit fused kernels + SageAttention + native INT8 ConvRot VAE** | **16.589912 s** | **1.815836 s lower / 9.87% lower latency** | **10.95% faster by ratio** | Fastest retained Sage-preserving configuration |
 
